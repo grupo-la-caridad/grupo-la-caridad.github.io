@@ -1,0 +1,7 @@
+Escudos de los clubes. Cada uno pertenece a su club; aquí solo identifican a los equipos.
+
+Hacen falta dos archivos por equipo, con el escudo centrado y el fondo transparente:
+- <equipo>.webp, de 480 x 560
+- m/<equipo>.webp, de 216 x 252
+
+Los prepara herramientas/escudo.py a partir de una foto o una captura. Los códigos de equipo están en datos/equipos.json (car, tap, pil...). Mientras falte alguno de los dos, la web enseña un dibujo propio.

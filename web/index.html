@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Grupo de La Caridad</title>
+<meta name="description" content="Resultados, clasificación, goleadores y previsiones del Grupo 3 de la Tercera Asturfútbol, el de La Caridad CF.">
+<meta name="theme-color" content="#1b2833">
+<!--web-->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="Grupo de La Caridad">
+<meta property="og:description" content="Resultados, clasificación, goleadores y previsiones de la Tercera Asturfútbol, Grupo 3.">
+<meta property="og:image" content="__WEB__img/previa.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="__WEB__">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icono-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="img/app-180.png">
+<meta name="apple-mobile-web-app-title" content="La Caridad">
+<link rel="preload" href="datos/liga.json" as="fetch" crossorigin>
+<!--/web-->
+<link rel="preload" href="fuentes/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/web.css">
+<script>{ // el tema que ha elegido cada uno, antes de pintar nada y otra vez si algo lo cambia por fuera
+  const r = document.documentElement, pon = () => { let t = window.TEMA; try { t ??= JSON.parse(localStorage.getItem('grupo-caridad:tema')); } catch { /* sin almacenamiento */ } if (t && r.dataset.theme !== t) r.dataset.theme = t; };
+  pon(); new MutationObserver(pon).observe(r, { attributeFilter: ['data-theme'] });
+}</script>
+</head>
+<body>
+<div id="simbolos"></div>
+<div class="marco cabecera"><div class="ancho">
+  <nav id="nav" aria-label="Principal"></nav>
+  <button class="icono" id="tema" type="button"></button>
+</div></div>
+<main id="vista"><noscript><p style="padding:24px">Esta web necesita JavaScript para mostrar los datos.</p></noscript></main>
+<footer class="fin"><div class="ancho">
+  <p><span id="cuando"></span> Resultados de <a href="https://www.futbolasturiano.es/" target="_blank" rel="noopener">futbolasturiano.es</a> y goleadores de <a href="https://www.laminadelfutbol.es/3rffpa/g3" target="_blank" rel="noopener">La Mina del Fútbol</a>. Los escudos son de cada club. Web de aficionado, sin relación con la federación ni con los clubes.</p>
+</div></footer>
+<nav class="pie-nav" id="pie-nav" aria-label="Principal"></nav>
+<div id="globo" role="status"></div>
+<div id="aviso" role="status"></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+ "tap": {"n":"Real Tapia","c":"Tapia","campo":"A Xungueira","lugar":"Tapia de Casariego","slug":"real-tapia","fid":18329,"xy":[-6.944,43.5701]},
+ "sal": {"n":"Salas CD","c":"Salas","campo":"El Zaguán","lugar":"Salas","slug":"salas-cd","fid":18328,"xy":[-6.258,43.4079]},
+ "ver": {"n":"CF Versalles","c":"Versalles","campo":"La Toba","lugar":"Avilés","slug":"cf-versalles","fid":18317,"xy":[-5.9188,43.548]},
+ "pil": {"n":"CD Pillarno","c":"Pillarno","campo":"Las Torres","lugar":"Pillarno, Castrillón","slug":"cd-pillarno","fid":18323,"xy":[-5.9797,43.5245]},
+ "lla": {"n":"Llaranes CF","c":"Llaranes","campo":"Muro de Zaro","lugar":"Llaranes, Avilés","slug":"llaranes-cf","fid":490,"xy":[-5.8966,43.5543]},
+ "pod": {"n":"Podes CF","c":"Podes","campo":"Buylla","lugar":"Podes, Gozón","slug":"podes-cf","fid":18324,"xy":[-5.8972,43.6143]},
+ "cam": {"n":"CD Los Campos","c":"Los Campos","campo":"La Marzaniella","lugar":"Los Campos, Corvera","slug":"cd-los-campos","fid":18330,"xy":[-5.8854,43.537]},
+ "car": {"n":"La Caridad CF","c":"La Caridad","campo":"El Este","lugar":"La Caridad, El Franco","slug":"la-caridad-cf","fid":18320,"juega":"El Marón (Valdepares) o El Este, según vayan las obras","nota":"El Este está en obras para poner hierba sintética. A 5 de noviembre el equipo jugaba en El Marón, en Valdepares.","xy":[-6.829,43.551]},
+ "his": {"n":"Hispano ‘B’","c":"Hispano B","campo":"Ferrota","lugar":"Piedras Blancas, Castrillón","slug":"hispano-b","fid":18322,"xy":[-5.9755,43.5565]},
+ "boa": {"n":"Boal CF","c":"Boal","campo":"Llaviada","lugar":"Boal","slug":"boal-cf","fid":18325,"xy":[-6.8183,43.4286]},
+ "cas": {"n":"UD Castros","c":"Castros","campo":"Coaña","lugar":"Coaña","slug":"ud-castros","fid":18326,"xy":[-6.7472,43.5171]},
+ "mar": {"n":"Marino de Cudillero","c":"Marino","campo":"La Roja","lugar":"Cudillero","slug":"marino-de-cudillero","fid":18321,"xy":[-6.1458,43.5633]},
+ "rai": {"n":"CD Raíces","c":"Raíces","campo":"Raimundo Álvarez","lugar":"Raíces, Castrillón","slug":"cd-raices","fid":18319,"xy":[-5.9421,43.5743]},
+ "bel": {"n":"UD Belmonte 2026","c":"Belmonte","campo":"El Molín","lugar":"Belmonte de Miranda","slug":"ud-belmonte-2026","fid":18318,"xy":[-6.2176,43.2831]},
+ "esp": {"n":"UD La Espina","c":"La Espina","campo":"Nuevo Ranón","lugar":"La Espina, Salas","slug":"ud-la-espina","fid":18331,"xy":[-6.3346,43.3956]},
+ "bar": {"n":"Barcia CF ‘B’","c":"Barcia B","campo":"San Sebastián","lugar":"Barcia, Valdés","slug":"barcia-cf-b","fid":18327,"xy":[-6.5081,43.5388]}
+}

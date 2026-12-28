@@ -1,0 +1,16 @@
+{
+  "name": "grupo-la-caridad",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Resultados, clasificación, estadísticas y previsiones de la Tercera Asturfútbol, Grupo 3",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test \"pruebas/*.test.mjs\"",
+    "actualiza": "node herramientas/actualiza.mjs",
+    "prevision": "node herramientas/prevision.mjs",
+    "construye": "node herramientas/construye.mjs",
+    "comprueba": "node herramientas/comprueba.mjs",
+    "ver": "node herramientas/construye.mjs && node herramientas/sirve.mjs 8080"
+  }
+}

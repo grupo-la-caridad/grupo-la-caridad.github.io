@@ -1,0 +1,88 @@
+name: Actualizar y publicar la web
+
+# Las horas van en UTC: en invierno, una menos que aquí; en verano, dos.
+on:
+  schedule:
+    - cron: '7,37 15-22 * * 6'       # sábado por la tarde, cada media hora
+    - cron: '7,37 11-22 * * 0'       # domingo desde el mediodía, cada media hora
+    - cron: '11 6,12,19 * * 1'       # lunes: lo que falte y los horarios de la jornada siguiente
+    - cron: '41 12,17,20 * * 2'      # martes: comunicado de sanciones
+    - cron: '41 12,19 * * 3-5'       # miércoles a viernes: cambios de horario
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      antes:
+        description: Solo si la web se acaba de mudar, la dirección de antes
+        required: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: web
+  cancel-in-progress: false
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.publica.outputs.page_url || steps.otra.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }} # lo último de la rama, que puede traer datos guardados mientras esta pasada esperaba
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Buscar datos nuevos
+        env:
+          ANTES: ${{ inputs.antes }}
+        run: node herramientas/actualiza.mjs
+      - name: Comprobar que todo cuadra
+        run: node --test "pruebas/*.test.mjs"
+      - name: Rehacer las previsiones
+        run: node herramientas/prevision.mjs
+      - name: Guardar los datos
+        run: |
+          if [ -n "$(git status --porcelain datos)" ]; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add datos
+            git commit -m "Datos a $(TZ=Europe/Madrid date '+%d/%m/%Y %H:%M')"
+            git pull --rebase --autostash -X theirs
+            git push
+          fi
+      - name: Ver si hay algo que publicar
+        id: falta
+        run: node herramientas/falta.mjs >> "$GITHUB_OUTPUT"
+      - name: Preparar la web
+        if: steps.falta.outputs.publica == 'true'
+        run: |
+          node herramientas/construye.mjs
+          node herramientas/previas.mjs || echo '::warning::Sin vistas previas de los partidos'
+      - name: Abrir todas las páginas
+        if: steps.falta.outputs.publica == 'true'
+        run: node herramientas/comprueba.mjs
+      - uses: actions/configure-pages@v6
+        if: steps.falta.outputs.publica == 'true'
+      - uses: actions/upload-pages-artifact@v5
+        if: steps.falta.outputs.publica == 'true'
+        with:
+          path: dist
+      - name: Publicar
+        id: publica
+        if: steps.falta.outputs.publica == 'true'
+        continue-on-error: true # a veces GitHub contesta que se pruebe más tarde
+        uses: actions/deploy-pages@v5
+      - name: Esperar para el segundo intento
+        if: steps.publica.outcome == 'failure'
+        run: sleep 60
+      - name: Publicar, segundo intento
+        id: otra
+        if: steps.publica.outcome == 'failure'
+        uses: actions/deploy-pages@v5
