@@ -37,7 +37,7 @@ Hacen falta Node 22 o más nuevo y Chrome. No hay dependencias ni nada que compi
 - El nombre de un jugador, salga donde salga, lleva a su ficha.
 - Las camisetas llevan en el pecho el escudo de verdad de cada club.
 - En la clasificación, los cinco últimos resultados por colores al lado del nombre. La vista normal es la que hay: probó una más apretada con todas las cifras y le gustaba más esta. Lo demás sale con el botón «Vista extendida».
-- Al añadir la web al móvil sale el logo que mandó el 28 de diciembre de 2026: escudo en un aro, brochazos rojos y azules y «LA CARIDAD CF» (`web/img/app-*.png`; el «-m» es el mismo, más pequeño, para los móviles que recortan en círculo). Si se cambia, hay que subir el `?2` de `index.html` y del manifiesto para que los móviles lo vuelvan a pedir. En la pestaña del navegador, el escudo solo.
+- Al añadir la web al móvil sale el logo que mandó el 28 de diciembre de 2026: escudo en un aro, fondo rojo, blanco y azul y «LA CARIDAD CF» (con las letras rectas y sin los dos brochazos de abajo, como pidió después; `web/img/app-*.png`; el «-m» es el mismo, más pequeño, para los móviles que recortan en círculo). Si se cambia, hay que subir el `?3` de `index.html` y del manifiesto para que los móviles lo vuelvan a pedir. En la pestaña del navegador, el escudo solo.
 - Quitado a petición suya, y no se vuelve a poner:
   - el dibujo de la portería con los goles, «Dónde se esperan más goles», «El resultado que más se repite», «Marcan los dos», «Tres o más», «Todos los cruces» y la página «Datos y método»;
   - la tira de escudos de arriba, en el móvil y en el ordenador;
