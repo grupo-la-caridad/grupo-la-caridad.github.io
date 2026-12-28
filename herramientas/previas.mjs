@@ -1,6 +1,6 @@
 // Hace las vistas previas que enseña WhatsApp al pegar el enlace de un partido: una foto y una página mínima que lleva a su ficha.
 // Se hacen para la última jornada y para lo que queda hasta la próxima. Si no hay Chrome, la web funciona igual, con la imagen general.
-// Uso: node herramientas/previas.mjs [--fijas]   (--fijas rehace los iconos y la imagen general, que se guardan en web/img)
+// Uso: node herramientas/previas.mjs [--fijas]   (--fijas rehace el icono de la pestaña y la imagen general, que se guardan en web/img; los app-*.png son el logo que mandó el dueño)
 import fs from 'node:fs';
 import path from 'node:path';
 import { ruta, direccion, datos } from './comun.mjs';
@@ -14,9 +14,7 @@ try {
   if (process.argv.includes('--fijas')) {
     let c = await abre(1200, 630); await c.foto(`${s.url}previa.html`, ruta('web', 'img', 'previa.png')); await c.cierra();
     c = await abre(192, 192); await c.foto(`${s.url}previa.html?icono=192`, ruta('web', 'img', 'icono-192.png')); await c.cierra();
-    // El de la pantalla de inicio: el escudo y el nombre. En el «-m», más pequeño, para los móviles que recortan en círculo
-    for (const [lado, f, parte] of [[180, 'app-180', 1], [192, 'app-192', 1], [512, 'app-512', 1], [512, 'app-512-m', 0.76]]) { c = await abre(lado, lado); await c.foto(`${s.url}previa.html?app=${lado}&parte=${parte}`, ruta('web', 'img', `${f}.png`)); await c.cierra(); }
-    console.log('Iconos e imagen general rehechos en web/img.');
+    console.log('Icono de la pestaña e imagen general rehechos en web/img.');
   } else {
     const c = await abre(1200, 630); if (!c) { console.log('::warning::No hay Chrome: se quedan sin vista previa propia los partidos.'); process.exitCode = 0; } else {
       const j = path.join(dist, 'datos', 'liga.json'), d = JSON.parse(fs.readFileSync(j, 'utf8')); L.pon(d); const { S, N } = L, l = S.partidos.filter(p => p.j === S.ult || p.j === S.jSig || (!N.jugado(p) && p.j <= S.jSig)), hechas = [];
