@@ -33,7 +33,8 @@ export async function reloj(modo, { ahora = Date.now(), partidos = datos().parti
     if (espera >= 20) await lanza('reloj.yml'); else dice('::warning::El reloj no se da cuerda: falta poner «Wait timer: 30 minutes» en Settings → Environments → media-hora.');
     return { toca, sigue: espera >= 20 };
   }
-  const vivo = (await pasadas('reloj.yml')).some(r => r.event === 'workflow_dispatch' && r.status !== 'completed' && hace(r) < 100); // una vuelta de más de hora y media está atascada
-  if (!vivo) await lanza('reloj.yml'); return { toca, sigue: true };
+  const vueltas = (await pasadas('reloj.yml')).filter(r => r.event === 'workflow_dispatch' && r.status !== 'completed'), atascadas = vueltas.filter(r => hace(r) >= 100); // más de hora y media
+  for (const r of atascadas) await api(`runs/${r.id}/cancel`, {});
+  if (vueltas.length === atascadas.length) await lanza('reloj.yml'); return { toca, sigue: true };
 }
 if (process.argv[1]?.endsWith('reloj.mjs')) await reloj(process.argv[2]);

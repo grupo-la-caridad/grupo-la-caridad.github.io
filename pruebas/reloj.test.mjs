@@ -19,7 +19,7 @@ const ahora = Date.parse('2026-12-28T21:00:00Z'), hace = m => new Date(ahora - m
 async function gira(modo, { web = 200, yo = 31, vueltas = [] }) {
   const lanzadas = [], avisos = [], s = http.createServer((q, r) => {
     const f = q.url.match(/workflows\/(\w+)\.yml\/(\w+)/); r.setHeader('content-type', 'application/json');
-    if (q.method === 'POST') { lanzadas.push(f[1]); r.writeHead(204).end(); return; }
+    if (q.method === 'POST') { lanzadas.push(f ? f[1] : q.url.replace(/.*runs\//, '')); r.writeHead(f ? 204 : 202).end(f ? '' : '{}'); return; }
     r.end(JSON.stringify(f ? { workflow_runs: f[1] === 'web' ? [{ event: 'push', status: 'completed', created_at: hace(web) }] : vueltas } : { created_at: hace(yo) }));
   });
   await new Promise(ok => s.listen(0, '127.0.0.1', ok));
@@ -33,9 +33,9 @@ test('sin la espera puesta no se queda girando', async () => {
   const o = await gira('vuelta', { yo: 0.3 }); assert.deepEqual(o.lanzadas, ['web']); assert.equal(o.sigue, false); assert.ok(o.avisos.some(a => /media-hora/.test(a)), 'lo avisa');
 });
 test('se arranca solo si está parado', async () => {
-  const v = (status, m, event = 'workflow_dispatch') => ({ status, event, created_at: hace(m) });
+  const v = (status, m, event = 'workflow_dispatch') => ({ id: m, status, event, created_at: hace(m) });
   assert.deepEqual((await gira('arranca', { web: 5, vueltas: [v('waiting', 12), v('completed', 43)] })).lanzadas, [], 'ya está en marcha');
   assert.deepEqual((await gira('arranca', { web: 5, vueltas: [v('completed', 43)] })).lanzadas, ['reloj'], 'parado');
-  assert.deepEqual((await gira('arranca', { web: 5, vueltas: [v('waiting', 300)] })).lanzadas, ['reloj'], 'atascado');
+  assert.deepEqual((await gira('arranca', { web: 5, vueltas: [v('waiting', 300)] })).lanzadas, ['300/cancel', 'reloj'], 'atascado: se corta y se empieza otra');
   assert.deepEqual((await gira('arranca', { web: 5, vueltas: [v('in_progress', 0, 'schedule')] })).lanzadas, ['reloj'], 'la que mira no cuenta como vuelta');
 });
