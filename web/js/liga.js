@@ -79,6 +79,12 @@ export function recalcula() {
 }
 export const suyos = i => S.partidos.filter(p => p.a === i || p.b === i);
 export const proximos = i => N.orden(suyos(i).filter(p => !N.jugado(p)));
+// Quién se pierde un partido por sanción y quién llega a él a una amarilla. La sanción se cumple en los siguientes partidos del
+// equipo, por fechas; `antes` son los que juega hasta ese, y con alguno por medio no se sabe quién llegará a una amarilla.
+export function bajasDe(i, p) {
+  const l = proximos(i), n = l.findIndex(x => x.id === p.id), c = S.castigos.filter(x => x.e === i); if (n < 0) return null;
+  return { antes: l.slice(0, n), fuera: c.filter(x => x.pend > n), justos: n ? [] : c.filter(x => x.aper && !x.pend) };
+}
 export const jornada = j => N.orden(S.partidos.filter(p => p.j === j));
 // Mientras no hay horarios, la web de origen pone los ocho partidos a las 12:00 del mismo día: esa hora no vale como dato,
 // salvo que La Mina del Fútbol ya tenga la buena (`ok`).

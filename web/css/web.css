@@ -215,6 +215,7 @@ select, input[type=search] { width: 100%; min-height: 48px; font-size: 16px; pad
 .dosl { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } .dosl ul { list-style: none; display: grid; align-content: start; }
 .dosl li { display: grid; grid-template-columns: 24px minmax(0, 1fr); align-items: baseline; min-height: 34px; line-height: 1.2; font-size: 15px; } .dosl li b { font-weight: 800; font-stretch: 108%; }
 .dosl ul + ul { text-align: right; } .dosl ul + ul li { grid-template-columns: minmax(0, 1fr) 24px; } .dosl ul + ul b { order: 2; }
+.dosl li:has(.tar) { align-items: start; } .dosl .tar { margin: 0; } .dosl ul + ul .tar { margin-left: 14px; } .dosl small { display: block; font-size: 13px; color: var(--suave); } .dosl .nadie { color: var(--suave); }
 
 /* ---------- tablas ---------- */
 table { border-collapse: collapse; width: 100%; font-size: 15px; }

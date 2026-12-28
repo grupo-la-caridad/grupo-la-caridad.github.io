@@ -24,6 +24,10 @@ test('las tarjetas son números sueltos, sin nombres', () => {
   assert.deepEqual(Object.keys(D.tarjetas.equipos).sort(), [...IDS].sort());
   for (const t of Object.values(D.tarjetas.equipos)) { assert.deepEqual(Object.keys(t).sort(), ['aper', 'bajas', 'por']); for (const v of Object.values(t.por)) assert.ok(v.length === 3 && v.every(Number.isInteger)); }
 });
+test('las bajas de un partido cuentan los que se juegan antes', () => {
+  const [a, b, c] = L.proximos('car'), son = S.castigos; S.castigos = [{ n: 'Uno', e: 'car', pend: 1 }, { n: 'Dos', e: 'car', pend: 2 }, { n: 'Tres', e: 'car', pend: 0, aper: 1 }]; const q = p => { const x = L.bajasDe('car', p); return [x.antes.length, x.fuera.map(y => y.n).join(), x.justos.length]; };
+  assert.deepEqual([q(a), q(b), q(c)], [[0, 'Uno,Dos', 1], [1, 'Dos', 0], [2, '', 0]]); assert.equal(L.bajasDe('bar', a), null); S.castigos = son;
+});
 test('las horas del calendario respetan el cambio de hora', () => {
   assert.equal(utc('2027-01-10', '12:00'), '20270110T110000Z'); assert.equal(utc('2027-04-04', '12:00'), '20270404T100000Z'); assert.equal(utc('2026-10-25', '12:00'), '20261025T110000Z'); assert.equal(utc('2026-10-24', '12:00'), '20261024T100000Z');
   const t = ics('La Caridad', L.suyos('car').map(p => ({ ...p, provisional: L.provisional(p) })), { nom: L.nom, campo: L.campo, sello: '20261227T030000Z', web: 'https://x.y/' });

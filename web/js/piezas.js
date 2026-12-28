@@ -1,5 +1,5 @@
 // Piezas que se repiten en todas las páginas: filas de partido, barras, cabeceras… Cada una devuelve HTML.
-import { S, CASA, EQUIPOS, IDS, N, KM, MINUTOS, nom, nomT, pc, n1, plural, fCorta, fDia, fLarga, diasHasta, pron, provisional, jornada } from './liga.js';
+import { S, CASA, EQUIPOS, IDS, N, KM, MINUTOS, nom, nomT, pc, n1, plural, fCorta, fDia, fLarga, diasHasta, pron, provisional, jornada, MINA } from './liga.js';
 import { escudo, cosido } from './escudos.js';
 import { tela, color, mezcla, contraste, parecidos } from './camisetas.js';
 
@@ -79,11 +79,16 @@ export function suyo(p, i) {
   return `<a class="suyo" href="#partido-${p.id}"><span class="jn">J${p.j}</span>${escudo(r, 28)}<span class="q"><b>${nomT(r)}</b><span>${casa ? 'En casa' : 'Fuera'}</span></span><span class="r p">${fDia(p.f)}<small>gana el ${pc(g)}</small></span></a>`;
 }
 export const lista = (l, f) => `<div class="lista">${l.map(f).join('')}</div>`;
+// Lo que se ha cogido de La Mina del Fútbol va siempre firmado y con enlace: es la condición de su permiso
+export const deLaMina = ps => {
+  const h = ps.some(p => p.ok && !N.jugado(p)), r = ps.some(p => p.solo); if (!h && !r) return '';
+  return `<p class="nota">${h && r ? 'Horarios y resultados' : h ? 'Horarios' : 'Resultados'} de <a href="${MINA}" target="_blank" rel="noopener">La Mina del Fútbol</a>.</p>`;
+};
 export function porDias(ps, op) {
   return [...new Set(ps.map(p => p.f))].map(f => {
     const l = ps.filter(p => p.f === f), pv = l.every(p => provisional(p));
     return `<p class="dia">${May(fLarga(f))}${pv ? ', horas por confirmar' : ''}</p>${lista(l, p => fila(p, op))}`;
-  }).join('');
+  }).join('') + deLaMina(ps);
 }
 
 /* ---------- barras y cifras ---------- */
