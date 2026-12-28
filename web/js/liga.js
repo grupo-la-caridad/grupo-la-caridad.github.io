@@ -103,7 +103,6 @@ export function sim() {
   const c = lee('sim', null); if (c?.f === f) return S.sim_ = c.s;
   S.sim_ = N.simular({ partidos: S.partidos, ids: IDS, modelo: S.modelo, n: 10000 }); guarda('sim', { f, s: S.sim_ }); return S.sim_;
 }
-export const historia = () => DATOS.prevision?.historia || null;
 // La meta de cada equipo: ser campeón si ya casi seguro acaba entre los cinco primeros; si no, entrar en ellos
 export const metaDe = i => { const e = sim().eq[i]; return e.top5 >= .97 ? { k: 'camp', corte: 1, t: 'acabar primero', de: 'de acabar primero', v: e.camp } : { k: 'top5', corte: 5, t: 'acabar entre los cinco primeros', de: 'de acabar entre los cinco primeros', v: e.top5 }; };
 export function calculaPalancas(i, n = 10000) {

@@ -44,7 +44,8 @@ Hacen falta Node 22 o más nuevo y Chrome. No hay dependencias ni nada que compi
   - en Inicio, «Opciones de acabar entre los cinco primeros» y «Lo que se juega» (este sigue en la página del partido, y en el móvil va al final), el gráfico del puesto con los cinco últimos, los goles a favor y en contra con quién los marca, «En qué se distingue» y «Tarjetas del equipo»: todo eso está en la ficha del equipo o en Estadísticas;
   - la pestaña Récords: de ella quedan las rachas más largas, en «Rachas»;
   - en Partidos, «Tu quiniela» y «El calendario de un equipo» (el de cada uno está en su ficha); en Tabla, «Puntos de más y de menos»; en Tarjetas, «Juego limpio» y «Tarjetas en cada jornada»;
-  - en Goles, los goleadores (tienen su apartado), «Gol a gol», «En casa», «Fuera» y «Racha marcando».
+  - en Goles, los goleadores (tienen su apartado), «Gol a gol», «En casa», «Fuera» y «Racha marcando»;
+  - en Previsión, «Cómo han cambiado las opciones».
 
 ## Los datos
 

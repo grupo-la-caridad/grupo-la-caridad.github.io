@@ -85,24 +85,6 @@ export function barras(items, { alto = 170, fmt = v => v, titulo = '', valores =
   };
 }
 
-/* ---------- opciones a lo largo de la liga ---------- */
-// series: [{ id, color, v: [{ j, v }] }] con v entre 0 y 1
-export function opciones(series, { alto = 230, nombre }) {
-  return w => {
-    const js = series[0].v.map(p => p.j), n = js.length, L = 46, R = 46, T = 12, B = 26, h = alto, x = i => L + (w - L - R) * (n > 1 ? i / (n - 1) : 0.5), y = v => T + (h - T - B) * (1 - v), an = (w - L - R) / Math.max(1, n - 1);
-    let s = [0, 0.5, 1].map(v => `<line class="guia" x1="${L}" x2="${w - R + 8}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 7}" y="${y(v) + 4.5}" text-anchor="end">${v * 100}${v === 1 ? ' %' : ''}</text>`).join('');
-    for (const q of series) s += `<path class="lin" stroke="${q.color}" stroke-width="3" d="${q.v.map((p, i) => `${i ? 'L' : 'M'}${f1(x(i))} ${f1(y(p.v))}`).join('')}"/><circle cx="${f1(x(n - 1))}" cy="${f1(y(q.v[n - 1].v))}" r="5" fill="${q.color}" stroke="var(--papel)" stroke-width="2"/>`;
-    // las cifras del final se separan para no pisarse
-    const et = series.map(q => ({ n: Math.round(q.v[n - 1].v * 100), y: y(q.v[n - 1].v) })).sort((a, b) => a.y - b.y);
-    for (let i = 1; i < et.length; i++) if (et[i].y - et[i - 1].y < 18) et[i].y = et[i - 1].y + 18;
-    const so = et[et.length - 1].y - (h - B); if (so > 0) for (const e of et) e.y -= so;
-    for (const e of et) s += `<text class="t" x="${f1(x(n - 1) + 12)}" y="${f1(e.y + 5)}" style="font-size:16px">${e.n}</text>`;
-    const paso = Math.max(1, Math.ceil(32 / an));
-    js.forEach((j, i) => { if ((n - 1 - i) % paso === 0) s += `<text x="${f1(x(i))}" y="${h - 4}" text-anchor="middle">J${j}</text>`; s += toque(x(i) - an / 2, 0, an, h, `Tras la jornada ${j}\n${series.map(q => `${nombre(q.id)}: ${Math.round(q.v[i].v * 100)} %`).join('\n')}`); });
-    return svg(w, h, s, 'Opciones de acabar entre los cinco primeros tras cada jornada');
-  };
-}
-
 /* ---------- gol a gol ---------- */
 // Una columna por partido, con el escudo del rival en medio. Arriba los marcados, abajo los encajados. l: [{ j, rival, gf, gc, tip }]
 export function golAgol(l, { color = 'var(--yo)' } = {}) {
