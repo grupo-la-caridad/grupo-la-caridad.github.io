@@ -32,10 +32,12 @@ export const fDia = f => { const d = aFecha(f); return `${DIAS[d.getDay()].slice
 export const hoy = () => new Date();
 export const diasHasta = f => { const a = hoy(), b = aFecha(f); return Math.round((new Date(b.getFullYear(), b.getMonth(), b.getDate()) - new Date(a.getFullYear(), a.getMonth(), a.getDate())) / 864e5); };
 
-// Cuándo se pusieron al día los datos: «domingo 27 de diciembre a las 5:00», en la hora de aquí
+// Cuándo se miró por última vez si había datos nuevos: «hoy a las 17:05», «ayer a las 22:40» o «el domingo 27 de diciembre a las 20:38», en la hora de aquí
 export function alDia() {
-  const d = new Date(S.hecho.actualizado), o = { timeZone: 'Europe/Madrid' }; if (isNaN(d)) return '';
-  return `${d.toLocaleDateString('es-ES', { ...o, weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '')} a las ${d.toLocaleTimeString('es-ES', { ...o, hour: 'numeric', minute: '2-digit' })}`;
+  const d = new Date(S.hecho.revisado || S.hecho.actualizado), o = { timeZone: 'Europe/Madrid' }; if (isNaN(d)) return '';
+  const dia = x => x.toLocaleDateString('sv-SE', o), h = d.toLocaleTimeString('es-ES', { ...o, hour: 'numeric', minute: '2-digit' });
+  const q = dia(d) === dia(hoy()) ? 'hoy' : dia(d) === dia(new Date(hoy() - 864e5)) ? 'ayer' : `el ${d.toLocaleDateString('es-ES', { ...o, weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '')}`;
+  return `${q} a la${h.startsWith('1:') ? '' : 's'} ${h}`;
 }
 
 /* ---------- números ---------- */

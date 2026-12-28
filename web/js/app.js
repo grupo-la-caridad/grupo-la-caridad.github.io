@@ -24,7 +24,7 @@ let ahora = null, vuelo = null;
 function marco() {
   $('#nav').innerHTML = NAV.map(([k, t, h]) => `<a href="#${h}" data-nav="${k}">${t}</a>`).join('');
   $('#pie-nav').innerHTML = NAV.map(([k, t, h]) => `<a href="#${h}" data-nav="${k}">${icono(k)}${t}</a>`).join('');
-  $('#cuando').textContent = alDia() ? `Datos del ${alDia()}.` : '';
+  $('#cuando').textContent = alDia() ? `Datos revisados ${alDia()}.` : '';
   raiz.style.setProperty('--yo', S.yo === 'car' ? 'var(--rojo)' : tinte(S.yo));
 }
 
@@ -109,7 +109,7 @@ function pideActas() {
 }
 async function refresca() { // al volver a la web después de un rato, por si hay resultados nuevos
   if (window.LIGA || document.hidden || Date.now() - visto < 6e5) return; visto = Date.now();
-  try { const d = await trae(); if (d.hecho.actualizado !== S.hecho.actualizado) { pon(d); actas = null; marco(); repinta(); avisa('Hay datos nuevos.'); } } catch { /* sin conexión: valen los de antes */ }
+  try { const d = await trae(); if (d.hecho.actualizado !== S.hecho.actualizado) { pon(d); actas = null; marco(); repinta(); avisa('Hay datos nuevos.'); } else { S.hecho = d.hecho; marco(); } } catch { /* sin conexión: valen los de antes */ }
 }
 // Al publicarse una versión nueva, la página se recarga sola: en cuanto llega, si aún no se ha tocado nada, o al salir de la web y volver
 function renueva(sw) {

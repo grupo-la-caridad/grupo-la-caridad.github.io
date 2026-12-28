@@ -93,7 +93,8 @@ await intenta('Actas', async () => {
 });
 
 escribeJson('partidos.json', filas); if (mina) escribeJson('mina.json', mina); escribeJson('tarjetas.json', tarjetas); if (escribeJson('noticias.json', noticias)) cambios.push('Titulares');
-const hecho = { actualizado: cambios.length ? new Date().toISOString().replace(/\.\d+/, '') : h.actualizado, distinta: dif ?? h.distinta ?? [], mina: toca ? ahora : leida }; escribeJson('hecho.json', hecho);
+// actualizado: la última vez que cambió algo. revisado: la última vez que futbolasturiano.es contestó, hubiera novedades o no
+const hecho = { actualizado: cambios.length ? new Date().toISOString().replace(/\.\d+/, '') : h.actualizado, revisado: api ? ahora : h.revisado ?? h.actualizado, distinta: dif ?? h.distinta ?? [], mina: toca ? ahora : leida }; escribeJson('hecho.json', hecho);
 
 console.log(cambios.length ? `Cambios:\n${cambios.map(c => `- ${c}`).join('\n')}` : 'Sin cambios.'); for (const a of avisos) console.log(`::warning::${a}`);
 if (!api && !horas) { // un fallo suelto no importa; si dura y La Mina tampoco contesta, que el aviso llegue

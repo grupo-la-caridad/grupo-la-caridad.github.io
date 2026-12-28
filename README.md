@@ -18,7 +18,9 @@ Web con los resultados, la clasificación, las estadísticas y las previsiones d
 
 ## Se actualiza sola
 
-`.github/workflows/web.yml` busca datos nuevos cada media hora los sábados por la tarde y los domingos, y dos o tres veces al día entre semana. Si no hay nada nuevo, no vuelve a publicar. Si hay cambios los guarda en `datos/`, rehace las previsiones y publica la web. Se puede lanzar a mano en la pestaña *Actions* → *Actualizar y publicar la web* → *Run workflow*.
+`.github/workflows/web.yml` busca datos nuevos, los guarda en `datos/`, rehace las previsiones y publica la web. Al pie se ve cuándo se miró por última vez. Se puede lanzar a mano en la pestaña *Actions* → *Actualizar y publicar la web* → *Run workflow*.
+
+La lanza `.github/workflows/reloj.yml`: cada media hora mientras falte el resultado de un partido que ya ha acabado, cada dos horas en día de partido y cada tres el resto del tiempo, menos de madrugada (`herramientas/reloj.mjs`). No se usa el horario de GitHub porque en un repositorio nuevo se salta la mayoría de las horas: cada vuelta del reloj espera media hora, mira si toca y deja en marcha la siguiente. La espera la pone GitHub, sin gastar máquina: en *Settings → Environments → media-hora* tiene que estar marcado *Wait timer* con 30 minutos. Si el reloj se para, lo vuelve a arrancar cualquier publicación.
 
 Hay tres webs de origen. A las dos primeras, cada pasada les hace nueve o diez consultas en total, con pausas y diciendo quién pregunta:
 

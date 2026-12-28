@@ -32,7 +32,7 @@ Hacen falta Node 22 o más nuevo y Chrome. No hay dependencias ni nada que compi
 - Todo automático: nada que haya que apuntar, pegar o mandar cada semana.
 - No le gusta ver lo mismo en dos sitios.
 - Los resultados, siempre con los mismos colores: verde, ganado; amarillo, empatado; rojo, perdido.
-- El menú, igual en el ordenador y en el móvil: Inicio, Partidos, Tabla, Estadísticas, Previsión y Equipos. «Campos y viajes» va dentro de Equipos. Arriba solo están el menú y el botón del tema, sin título; al pie solo va la fecha de los datos (mandó quitar las fuentes y el aviso de web de aficionado).
+- El menú, igual en el ordenador y en el móvil: Inicio, Partidos, Tabla, Estadísticas, Previsión y Equipos. «Campos y viajes» va dentro de Equipos. Arriba solo están el menú y el botón del tema, sin título; al pie solo va cuándo se revisaron los datos por última vez, haya cambios o no (mandó quitar las fuentes y el aviso de web de aficionado).
 - Botón de tema claro u oscuro arriba a la derecha.
 - El nombre de un jugador, salga donde salga, lleva a su ficha.
 - Las camisetas llevan en el pecho el escudo de verdad de cada club.
@@ -56,6 +56,7 @@ Hacen falta Node 22 o más nuevo y Chrome. No hay dependencias ni nada que compi
 - asturfutbol.es, la web de la federación: el dueño confirmó el 27 de diciembre de 2026 que hay permiso. De allí salen solo las actas de los partidos del Grupo 3 (goles con su minuto, cambios, tarjetas y alineaciones), poniendo que son suyas y con enlace. Las lee `herramientas/actas.mjs`, despacio y una sola vez cada una. Los marcadores que da a un programa son falsos a propósito: no los uses ni intentes descifrarlos.
 - No leas lapreferente.com, ceroacero.es ni BeSoccer: no lo permiten.
 - Si toda una jornada sale el domingo a las 12:00, es que aún no hay horario: se enseña como «hora por confirmar».
+- Cuándo se buscan datos lo decide `herramientas/reloj.mjs`, que se da cuerda solo desde `reloj.yml`. No lo cambies por un `schedule` de GitHub: el 27 y el 28 de diciembre de 2026 solo hizo 3 de 17 pasadas. Si la web deja de revisarse, mira en *Actions* → *Reloj* si hay una vuelta esperando y si el entorno `media-hora` conserva su espera de 30 minutos.
 
 ## Estilo
 

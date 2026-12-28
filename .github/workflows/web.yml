@@ -1,13 +1,7 @@
 name: Actualizar y publicar la web
 
-# Las horas van en UTC: en invierno, una menos que aquí; en verano, dos.
+# Cuándo se buscan datos lo decide el reloj (reloj.yml y herramientas/reloj.mjs), que lanza esto cuando toca
 on:
-  schedule:
-    - cron: '7,37 15-22 * * 6'       # sábado por la tarde, cada media hora
-    - cron: '7,37 11-22 * * 0'       # domingo desde el mediodía, cada media hora
-    - cron: '11 6,12,19 * * 1'       # lunes: lo que falte y los horarios de la jornada siguiente
-    - cron: '41 12,17,20 * * 2'      # martes: comunicado de sanciones
-    - cron: '41 12,19 * * 3-5'       # miércoles a viernes: cambios de horario
   push:
     branches: [main]
   workflow_dispatch:
@@ -17,6 +11,7 @@ on:
         required: false
 
 permissions:
+  actions: write # para poner en marcha el reloj
   contents: write
   pages: write
   id-token: write
@@ -86,3 +81,9 @@ jobs:
         id: otra
         if: steps.publica.outcome == 'failure'
         uses: actions/deploy-pages@v5
+      - name: Poner en marcha el reloj, si se ha parado
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node herramientas/reloj.mjs arranca

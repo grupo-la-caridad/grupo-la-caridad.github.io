@@ -1,0 +1,44 @@
+name: Reloj
+
+# GitHub no cumple el horario de un repositorio nuevo: se salta la mayoría de las horas o llega con horas de retraso. Por eso el
+# reloj se da cuerda solo: cada vuelta espera media hora en el entorno «media-hora» (es una espera de GitHub, que no ocupa ninguna
+# máquina), mira si toca buscar datos y deja en marcha la vuelta siguiente. El horario de abajo solo está para arrancarlo si se para.
+on:
+  schedule:
+    - cron: '4,14,24,34,44,54 * * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+env:
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  vuelta:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment:
+      name: media-hora # en Settings → Environments, con «Wait timer: 30 minutes»
+      deployment: false
+    concurrency:
+      group: reloj
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: node herramientas/reloj.mjs vuelta
+  arranca:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: node herramientas/reloj.mjs arranca
