@@ -35,7 +35,7 @@ Hacen falta Node 22 o más nuevo y Chrome. No hay dependencias ni nada que compi
 - Los resultados, siempre con los mismos colores: verde, ganado; amarillo, empatado; rojo, perdido.
 - El menú, igual en el ordenador y en el móvil: Inicio, Partidos, Tabla, Estadísticas, Previsión y Equipos. «Campos y viajes» va dentro de Equipos. Arriba solo están el menú y el botón del tema, sin título; al pie solo va cuándo se revisaron los datos por última vez, haya cambios o no (mandó quitar las fuentes y el aviso de web de aficionado).
 - Botón de tema claro u oscuro arriba a la derecha.
-- En la cabecera de un partido, la caja lleva el día encima y la hora en grande (la eligió él entre cuatro); debajo solo va cuántos días faltan. Los escudos se colocan desde la caja, para que ni el más ancho quede pegado a ella.
+- En la cabecera de un partido, la caja lleva el día encima y la hora en grande (la eligió él entre cuatro); debajo solo va cuántos días faltan. Los escudos se colocan desde la caja, para que ni el más ancho quede pegado a ella. Vio varias ideas para el resultado final (casillas, franja de color, goleadores) y prefirió dejarlo como estaba. En las listas, el resultado lleva guion en medio.
 - El nombre de un jugador, salga donde salga, lleva a su ficha.
 - Las camisetas llevan en el pecho el escudo de verdad de cada club.
 - En la clasificación, los cinco últimos resultados por colores al lado del nombre. La vista normal es la que hay: probó una más apretada con todas las cifras y le gustaba más esta. Lo demás sale con el botón «Vista extendida».

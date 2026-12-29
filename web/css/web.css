@@ -160,6 +160,8 @@ select, input[type=search] { width: 100%; min-height: 48px; font-size: 16px; pad
 .partido > span:first-child { text-align: right; }
 .partido .perd { font-weight: 450; color: var(--suave); }
 .partido .m { text-align: center; font-weight: 800; font-stretch: 108%; font-size: 19px; display: flex; justify-content: center; gap: 9px; }
+/* El guion, siempre en el centro, aunque un lado lleve dos cifras */
+.partido .m.r { display: grid; grid-template-columns: 1fr auto 1fr; gap: 5px; } .partido .m.r b:first-child { text-align: right; } .partido .m.r b:last-child { text-align: left; }
 .partido .m.h { font-size: 15px; font-weight: 700; font-stretch: 100%; }
 .partido .m.h.prov { color: var(--suave); font-weight: 500; }
 .partido .trozos { grid-column: 1 / -1; height: 5px; margin-top: 9px; }

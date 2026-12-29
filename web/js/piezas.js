@@ -65,7 +65,7 @@ export const reparto = (p, q, noche) => `<div class="reparto"><div class="n"><sp
 // Un partido visto desde fuera: local, marcador u hora, visitante
 export function fila(p, { extra = '', barra = true, fecha = false } = {}) {
   const j = N.jugado(p), q = j || !barra ? null : pron(p), c = i => `${mio(i) ? 'yo' : ''}${j && (i === p.a ? p.x < p.y : p.y < p.x) ? ' perd' : ''}`;
-  const pv = !j && provisional(p), medio = j ? `<span class="m"><b>${p.x}</b><b>${p.y}</b></span>` : `<span class="m h${pv ? ' prov' : ''}">${fecha ? fCorta(p.f) : pv ? '–' : p.h}</span>`;
+  const pv = !j && provisional(p), medio = j ? `<span class="m r"><b>${p.x}</b>–<b>${p.y}</b></span>` : `<span class="m h${pv ? ' prov' : ''}">${fecha ? fCorta(p.f) : pv ? '–' : p.h}</span>`;
   return `<a class="partido" href="#partido-${p.id}"><span class="${c(p.a)}">${nomT(p.a)}</span>${escudo(p.a, 27)}${medio}${escudo(p.b, 27)}<span class="${c(p.b)}">${nomT(p.b)}</span>${q ? `${trozos(p, q)}<span class="por"><span>${pc(q.p1)}</span><span>empate ${pc(q.px)}</span><span>${pc(q.p2)}</span></span>` : ''}${extra ? `<span class="extra">${extra}</span>` : ''}</a>`;
 }
 // El mismo partido visto desde un equipo
