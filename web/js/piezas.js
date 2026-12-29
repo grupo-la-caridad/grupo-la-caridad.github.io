@@ -116,7 +116,7 @@ export function cuandoTxt(p) {
 }
 export function duelo(p, { h1 = '', dentro = '' } = {}) {
   const j = N.jugado(p), d = new Date(p.f + 'T12:00:00'), pv = !j && provisional(p);
-  const hoja = j ? `<span class="hoja tanteo"><b><span class="sr">Resultado: </span>${p.x}–${p.y}</b></span>` : `<span class="hoja" aria-hidden="true"><b>${d.getDate()}</b><span>${fCorta(p.f).split('\u00a0')[1]}</span>${pv ? '' : `<span>${p.h}</span>`}</span>`;
+  const hoja = j ? `<span class="hoja tanteo"><b><span class="sr">Resultado: </span>${p.x}–${p.y}</b></span>` : `<span class="hoja" aria-hidden="true"><b>${d.getDate()}</b><span>${fCorta(p.f).split('\u00a0')[1]}</span>${pv ? '' : `<span class="hora">${p.h}</span>`}</span>`;
   const lado = (i, l) => `<a class="${l}" href="#equipo-${i}" data-vuela tabindex="-1" aria-hidden="true">${tela(i)}${cosido(i)}</a>`, pie = i => `<a href="#equipo-${i}"><b>${nomT(i)}</b><span>${S.fila[i].pos}.º, ${plural(S.fila[i].pts, 'punto', 'puntos')}</span></a>`;
   return `<section class="duelo marco-oscuro"><div class="telas">${lado(p.a, 'iz')}${lado(p.b, 'de')}${hoja}</div><div class="dentro">${h1}<div class="nombres">${pie(p.a)}${pie(p.b)}</div>${dentro}</div></section>`;
 }
