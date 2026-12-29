@@ -1,5 +1,5 @@
 // Busca resultados, horarios, sanciones y titulares nuevos en futbolasturiano.es, los comprueba con La Mina del Fútbol,
-// que además pone los goleadores, añade las actas de la federación y lo guarda todo en datos/.
+// que además pone los goleadores, añade los horarios y las actas de la federación y lo guarda todo en datos/.
 // Pide lo mínimo: ocho o nueve consultas en cada pasada, con pausas, y los comunicados y los goleadores solo cuando toca.
 // Si una web de origen no contesta o lo que llega no cuadra, se queda con lo que había.
 // Uso: node herramientas/actualiza.mjs [--comunicados] [--goleadores]
@@ -7,7 +7,7 @@ import { datos, leeJson, escribeJson, conMina, direccion } from './comun.mjs';
 import { pide, UA } from './red.mjs';
 import * as L from './lee.mjs';
 import * as M from './mina.mjs';
-import { pideActas } from './actas.mjs';
+import * as F from './actas.mjs';
 import * as N from '../web/js/nucleo.js';
 
 const API = 'https://www.futbolasturiano.es/wp-json', LIGA = 650, TEMPORADA = 403, TABLA = 18572, CATEGORIA = 23, PAGINA = 'https://www.futbolasturiano.es/categoria/3asturfutbol/';
@@ -40,8 +40,16 @@ if (cruce) {
   mina = cruce;
 }
 
+/* los horarios de la federación: salen antes que en ningún sitio y mandan sobre los demás */
+const aObjetos = l => l.map(([j, f, h, a, x, y, b]) => ({ id: `${j}-${a}-${b}`, j, f, h, a, b, x, y })), tocaFed = F.toca(h.federacion); let fed = D.federacion;
+await intenta('Horarios de la federación', async () => {
+  const ps = aObjetos(conMina(filas, mina && { ...mina, horas: {}, solo: {} })), n = F.ponHoras(ps, tocaFed ? await F.pideHoras(ps, D.equipos, { aviso: a => avisos.push(a) }) : {}, fed);
+  for (const id of new Set([...Object.keys(fed?.horas || {}), ...Object.keys(n.horas)])) if (JSON.stringify(fed?.horas[id]) !== JSON.stringify(n.horas[id]) && ps.some(p => p.id === id && p.x === null)) cambios.push(`hora de la federación, ${id}: ${n.horas[id]?.slice(0, 2).join(' ') ?? 'ya no'}`);
+  fed = n;
+});
+
 /* comprobación con la tabla publicada, solo con lo que sale de la misma web */
-const aObjetos = l => l.map(([j, f, h, a, x, y, b]) => ({ id: `${j}-${a}-${b}`, j, f, h, a, b, x, y })), objetos = aObjetos(conMina(filas, mina)), tabla = N.tabla(aObjetos(filas), ids);
+const objetos = aObjetos(conMina(filas, mina, fed)), tabla = N.tabla(aObjetos(filas), ids);
 const oficial = await intenta('Clasificación', async () => L.tablaApi((await pide(`${API}/sportspress/v2/sp_table/${TABLA}?_fields=id,data`)).d, D.equipos)), dif = L.compara(tabla, oficial);
 if (dif?.length) avisos.push(`La clasificación no coincide con la publicada en: ${dif.map(i => D.equipos[i].c).join(', ')}`);
 
@@ -89,12 +97,12 @@ if (gol) escribeJson('goleadores.json', gol);
 /* actas de la federación: también llevan nombres, así que se guardan igual que los goleadores, solo en la web publicada */
 await intenta('Actas', async () => {
   const antes = await publicado('actas.json') ?? leeJson('actas.json', null); if (antes) escribeJson('actas.json', antes);
-  const { actas, nuevas } = await pideActas(objetos, D.equipos, antes, { aviso: a => avisos.push(a) }); escribeJson('actas.json', actas); if (nuevas.length) cambios.push(`Actas: ${nuevas.join(', ')}`);
+  const { actas, nuevas } = await F.pideActas(objetos, D.equipos, antes, { aviso: a => avisos.push(a) }); escribeJson('actas.json', actas); if (nuevas.length) cambios.push(`Actas: ${nuevas.join(', ')}`);
 });
 
-escribeJson('partidos.json', filas); if (mina) escribeJson('mina.json', mina); escribeJson('tarjetas.json', tarjetas); if (escribeJson('noticias.json', noticias)) cambios.push('Titulares');
+escribeJson('partidos.json', filas); if (mina) escribeJson('mina.json', mina); if (fed) escribeJson('federacion.json', fed); escribeJson('tarjetas.json', tarjetas); if (escribeJson('noticias.json', noticias)) cambios.push('Titulares');
 // actualizado: la última vez que cambió algo. revisado: la última vez que futbolasturiano.es contestó, hubiera novedades o no
-const hecho = { actualizado: cambios.length ? new Date().toISOString().replace(/\.\d+/, '') : h.actualizado, revisado: api ? ahora : h.revisado ?? h.actualizado, distinta: dif ?? h.distinta ?? [], mina: toca ? ahora : leida }; escribeJson('hecho.json', hecho);
+const hecho = { actualizado: cambios.length ? new Date().toISOString().replace(/\.\d+/, '') : h.actualizado, revisado: api ? ahora : h.revisado ?? h.actualizado, distinta: dif ?? h.distinta ?? [], mina: toca ? ahora : leida, federacion: tocaFed ? ahora : h.federacion }; escribeJson('hecho.json', hecho);
 
 console.log(cambios.length ? `Cambios:\n${cambios.map(c => `- ${c}`).join('\n')}` : 'Sin cambios.'); for (const a of avisos) console.log(`::warning::${a}`);
 if (!api && !horas) { // un fallo suelto no importa; si dura y La Mina tampoco contesta, que el aviso llegue

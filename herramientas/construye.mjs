@@ -13,13 +13,14 @@ export function oficiales(dir = ruta('web', 'escudos')) { // equipos con su escu
 }
 export function liga() { const d = datos(); return { ...d, prevision: prevision(d), oficiales: oficiales(), conActa: Object.keys(leeJson('actas.json', { partidos: {} }).partidos) }; }
 
+// porConfirmar: los partidos que aún no tienen hora. Es para el widget del móvil, que lee liga.json
 export function construye(dist = ruta('dist')) {
-  const web = direccion(), d = liga(); fs.rmSync(dist, { recursive: true, force: true }); fs.cpSync(ruta('web'), dist, { recursive: true });
+  const web = direccion(), d = liga(); L.pon(d); d.porConfirmar = L.S.partidos.filter(L.provisional).map(p => p.id); fs.rmSync(dist, { recursive: true, force: true }); fs.cpSync(ruta('web'), dist, { recursive: true });
   fs.mkdirSync(path.join(dist, 'datos'), { recursive: true }); fs.writeFileSync(path.join(dist, 'datos', 'liga.json'), JSON.stringify(d));
   fs.writeFileSync(path.join(dist, 'datos', 'actas.json'), JSON.stringify(leeJson('actas.json', { partidos: {} })));
 
   // Calendarios: uno por equipo
-  L.pon(d); const { S, N, IDS } = L, sello = d.hecho.actualizado.replace(/[-:]|\.\d+/g, ''); fs.mkdirSync(path.join(dist, 'calendario'), { recursive: true });
+  const { S, N, IDS } = L, sello = d.hecho.actualizado.replace(/[-:]|\.\d+/g, ''); fs.mkdirSync(path.join(dist, 'calendario'), { recursive: true });
   for (const i of IDS) fs.writeFileSync(path.join(dist, 'calendario', `${i}.ics`), ics(`${L.nom(i)} 2026/27`, N.orden(L.suyos(i)).map(p => ({ ...p, provisional: L.provisional(p) })), { nom: L.nom, campo: L.campo, sello, web }));
 
   for (const f of ['index.html', '404.html']) { const r = path.join(dist, f); if (fs.existsSync(r)) fs.writeFileSync(r, fs.readFileSync(r, 'utf8').replaceAll('__WEB__', web)); }

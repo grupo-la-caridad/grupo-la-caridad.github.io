@@ -26,9 +26,11 @@ Hay tres webs de origen. A las dos primeras, cada pasada les hace nueve o diez c
 
 - [futbolasturiano.es](https://www.futbolasturiano.es/): resultados, calendario, campos, sanciones y titulares. La clasificación se recalcula partido a partido y se compara con la que publica.
 - [La Mina del Fútbol](https://www.laminadelfutbol.es/3rffpa/g3), con su permiso: los goleadores, y los resultados y horarios para comprobar los de la otra. Si un marcador o una hora sale antes allí, se coge de allí. De La Mina no se lee nada más, los resultados son una sola petición y la lista de goleadores, que cambia los miércoles, solo se mira entre semana.
-- [asturfutbol.es](https://www.asturfutbol.es/), la federación, con su permiso: las actas, de las que salen los goles con su minuto, los cambios, las tarjetas y las alineaciones. Cada acta se lee una vez, con diez segundos entre una y otra y con un tope de treinta en cada pasada. El marcador no se coge de allí: los goles del acta tienen que cuadrar con el que ya hay y, si no, no se enseñan.
+- [asturfutbol.es](https://www.asturfutbol.es/), la federación, con su permiso: el día y la hora de los próximos partidos, que salen allí antes que en ningún sitio, y las actas, de las que salen los goles con su minuto, los cambios, las tarjetas y las alineaciones. Cada acta se lee una vez, con diez segundos entre una y otra y con un tope de treinta en cada pasada. El marcador no se coge de allí: los goles del acta tienen que cuadrar con el que ya hay y, si no, no se enseñan.
 
-Cuando no dicen lo mismo, en los marcadores vale futbolasturiano.es, y en la hora y el campo, La Mina. El campo lo dice el partido de la ida, y el de la vuelta se juega en el otro. La ficha del partido lo avisa hasta que alguien que lo sabe lo confirma en `datos/aclarado.json`.
+Los horarios se miran cada dos horas o más, solo los de las jornadas cercanas.
+
+Cuando no dicen lo mismo, en los marcadores vale futbolasturiano.es; en el día y la hora, la federación, y si allí aún no están, La Mina, y en el campo, La Mina. El campo lo dice el partido de la ida, y el de la vuelta se juega en el otro. La ficha del partido lo avisa hasta que alguien que lo sabe lo confirma en `datos/aclarado.json`.
 
 Si una de las dos no contesta, o si lo que llega no cuadra (desaparecen resultados, las tarjetas bajan de golpe, a un equipo le salen más goleadores que goles), se queda con los últimos datos buenos.
 
@@ -41,7 +43,7 @@ Sin dependencias: HTML, CSS y JavaScript a pelo, y Node 22 para preparar los dat
 | Carpeta | Qué hay |
 | --- | --- |
 | `web/` | La web: `js/nucleo.js` son las cuentas, `js/liga.js` junta los datos, `js/paginas/` es cada página |
-| `datos/` | Equipos, partidos, lo que cambia con La Mina, lo confirmado a mano, tarjetas contadas por equipo, titulares y previsiones |
+| `datos/` | Equipos, partidos, lo que cambia con La Mina, los horarios de la federación, lo confirmado a mano, tarjetas contadas por equipo, titulares y previsiones |
 | `herramientas/` | Buscar datos, calcular previsiones, preparar la web y las vistas previas |
 | `pruebas/` | Pruebas de la lectura de datos y de las cuentas, con dos webs de origen de mentira |
 

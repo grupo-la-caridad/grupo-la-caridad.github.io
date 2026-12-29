@@ -1,6 +1,6 @@
 // Ficha de un partido: pronóstico, cómo llegan los dos, lo que se juega y dónde.
 import { S, N, CASA, EQUIPOS, NUM, MINA, marcan, nom, nomT, el, al, del, pc, n1, pron, previo, apoyos, metaDe, campo, delC, fLarga, tarjetas, bajasDe, plural } from '../liga.js';
-import { esc, May, panel, enlace, duelo, cuandoTxt, reparto, suyo, lista, frente, trayecto, mapaDe, icono, cifras, pareja, fila, casilla, oscuro, deLaMina } from '../piezas.js';
+import { esc, May, panel, enlace, duelo, cuandoTxt, reparto, suyo, lista, frente, trayecto, mapaDe, icono, cifras, pareja, fila, casilla, oscuro, deQuienEs } from '../piezas.js';
 import { ganchos } from '../ui.js';
 import { escudo } from '../escudos.js';
 import { deDos } from './goleadores.js';
@@ -62,7 +62,7 @@ export function partido(id) {
   ${ganchos.partido?.(p) || ''}
   ${[p.a, p.b].map(i => { const l = antes(i); return l.length ? panel(`Los ${NUM[l.length]} ${j ? 'anteriores' : 'últimos'} ${del(i)}`, lista(l, m => suyo(m.p, i)), { mas: enlace(`#equipo-${i}`, 'Ficha'), cl: 'o4' }) : ''; }).join('')}
   ${otro ? panel(otro.j < p.j ? 'El de la primera vuelta' : 'El de la segunda vuelta', fila(otro, { barra: false, fecha: true }), { cl: 'o5' }) : ''}
-  ${panel('Dónde', `<p>${esc(campo(p.a))}.${p.b === CASA ? ` Desde La Caridad, ${trayecto(CASA, p.a)}.` : p.a === CASA ? ` Para ${esc(nomT(p.b))} son ${trayecto(p.b, CASA)}.` : ''}</p><div class="bots">${j ? `<a class="bot sec" href="${mapaDe(p.a)}" target="_blank" rel="noopener">Cómo llegar</a>` : ''}<a class="bot sec" href="https://www.futbolasturiano.es/evento/${(p.gira ? [p.b, p.a] : [p.a, p.b]).map(i => EQUIPOS[i].slug).join('-')}/" target="_blank" rel="noopener">En futbolasturiano.es</a>${p.solo || p.duda ? `<a class="bot sec" href="${MINA}" target="_blank" rel="noopener">En La Mina</a>` : ''}</div>${deLaMina([p])}`, { cl: 'o6' })}
+  ${panel('Dónde', `<p>${esc(campo(p.a))}.${p.b === CASA ? ` Desde La Caridad, ${trayecto(CASA, p.a)}.` : p.a === CASA ? ` Para ${esc(nomT(p.b))} son ${trayecto(p.b, CASA)}.` : ''}</p><div class="bots">${j ? `<a class="bot sec" href="${mapaDe(p.a)}" target="_blank" rel="noopener">Cómo llegar</a>` : ''}<a class="bot sec" href="https://www.futbolasturiano.es/evento/${(p.gira ? [p.b, p.a] : [p.a, p.b]).map(i => EQUIPOS[i].slug).join('-')}/" target="_blank" rel="noopener">En futbolasturiano.es</a>${p.solo || p.duda ? `<a class="bot sec" href="${MINA}" target="_blank" rel="noopener">En La Mina</a>` : ''}</div>${deQuienEs([p])}`, { cl: 'o6' })}
 </div></div>`;
   return { titulo: `${nom(p.a)} – ${nom(p.b)}`, nav: 'partidos', html };
 }

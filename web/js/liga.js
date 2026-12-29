@@ -55,11 +55,13 @@ export function pon(datos, mas) { DATOS = datos; EQUIPOS = datos.equipos; IDS = 
 export function sigue(i) { if (!EQUIPOS[i]) return; S.yo = i; guarda('equipo', i); recalcula(); }
 export function recalcula() {
   S.yo = EQUIPOS[S.yo] ? S.yo : EQUIPOS[lee('equipo', CASA)] ? lee('equipo', CASA) : CASA;
-  const mina = DATOS.mina || {};
+  const mina = DATOS.mina || {}, fed = DATOS.federacion || {};
   S.partidos = DATOS.partidos.map(([j, f, h, a, x, y, b]) => {
     const id = idP(j, a, b), p = { id, j, f, h, a, b, x, y }, r = extra.resultados[id], t = extra.horarios[id];
     if (mina.solo?.[id]) p.solo = true; if (mina.dudas?.[id]) p.duda = mina.dudas[id]; if (mina.gira?.includes(idP(j, b, a))) p.gira = true;
-    const hm = mina.horas?.[id]; if (hm) { p.ok = true; p.relleno = !hm[2]; } // la hora es de La Mina; `relleno`, que en la otra web aún no la hay
+    // De dónde es la hora: de la federación, que manda, o de La Mina. `relleno`, que en futbolasturiano.es aún no la hay; `sin`, que en la federación tampoco
+    const hf = fed.horas?.[id], hm = mina.horas?.[id]; if (hf || hm) { p.ok = hf ? 'fed' : 'mina'; p.relleno = !(hf || hm)[2]; } else if (fed.sin?.[id]) p.sin = true;
+    if (hf && p.duda?.h) { const { h: _, ...d } = p.duda; p.duda = Object.keys(d).length ? d : null; } // con la hora oficial ya no hay duda
     if (t && /^\d{4}-\d\d-\d\d$/.test(t.f || '')) p.f = t.f; if (t && /^\d\d:\d\d$/.test(t.h || '')) p.h = t.h;
     if (r && entero(r.x) && entero(r.y)) { p.x = r.x; p.y = r.y; } return p;
   });
@@ -89,12 +91,12 @@ export function bajasDe(i, p) {
 }
 export const jornada = j => N.orden(S.partidos.filter(p => p.j === j));
 // Mientras no hay horarios, la web de origen pone los ocho partidos a las 12:00 del mismo día: esa hora no vale como dato,
-// salvo que La Mina del Fútbol ya tenga la buena (`ok`).
-export const provisional = p => p.h === '12:00' && !p.ok && !N.jugado(p) && jornada(p.j).filter(o => o.relleno || (o.h === '12:00' && o.f === p.f)).length > 5;
+// salvo que la federación o La Mina del Fútbol ya tengan la buena (`ok`).
+export const provisional = p => p.h === '12:00' && !p.ok && !N.jugado(p) && (p.sin || jornada(p.j).filter(o => o.relleno || (o.h === '12:00' && o.f === p.f)).length > 5);
 export const pron = p => S.pron_[p.id] ||= N.pronostico(S.modelo, p.a, p.b);
 
 /* ---------- goleadores ---------- */
-export const MINA = 'https://www.laminadelfutbol.es/3rffpa/g3';
+export const MINA = 'https://www.laminadelfutbol.es/3rffpa/g3', FEDERACION = j => `https://www.asturfutbol.es/pnfg/NPcd/NFG_CmpJornada?cod_primaria=1000120&CodCompeticion=22880347&CodGrupo=23036378&CodTemporada=22&Sch_Codigo_Delegacion=1&CodJornada=${j}`;
 export const marcan = i => S.marcan.filter(x => x.e === i);
 // Goles de un equipo que no son de nadie de la lista: en propia puerta, o de alguien que La Mina no tiene apuntado
 export const sinDueno = i => Math.max(0, S.hist[i].filter(m => m.p.j <= (S.marcanHasta || 30)).reduce((a, m) => a + m.gf, 0) - marcan(i).reduce((a, x) => a + x.g, 0));

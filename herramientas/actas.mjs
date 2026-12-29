@@ -1,4 +1,5 @@
-// Lo que pasa en cada partido, según las actas de la federación (asturfutbol.es), con su permiso: goles, cambios, tarjetas y alineaciones.
+// Lo que se lee de la federación (asturfutbol.es), con su permiso: el día y la hora de los próximos partidos, que salen allí antes que en
+// ningún sitio, y las actas de los jugados, con los goles, los cambios, las tarjetas y las alineaciones.
 // El marcador no se lee de allí, porque el que recibe un programa no es el de verdad: manda siempre el de aquí, y sirve para comprobar los goles.
 import { corto, deQuien, letras } from './lee.mjs';
 import { UA, espera } from './red.mjs';
@@ -18,6 +19,27 @@ export function actasDe(html, equipos) {
   const orden = [...html.matchAll(/NFG_VisEquipos\?[^"']*["'][^>]*>([\s\S]*?)<\/a>/g)].map(m => ({ k: m.index, i: club(m[1], equipos) }));
   const vistas = new Set();
   return [...html.matchAll(/NFG_CmpPartido\?[^"']*?CodActa=(\d+)/g)].filter(m => !vistas.has(m[1]) && vistas.add(m[1])).map(m => ({ c: +m[1], a: orden.filter(q => q.k < m.index).pop()?.i, b: orden.find(q => q.k > m.index)?.i })).filter(x => x.a && x.b && x.a !== x.b);
+}
+// Los horarios de una jornada: [{ a, b, f, h }]. Mientras no hay hora, sale solo el día, y `h` es null
+export function horasDe(html, equipos) {
+  const q = [...html.matchAll(/NFG_VisEquipos\?[^"']*["'][^>]*>([\s\S]*?)<\/a>/g)].map(m => ({ k: m.index, i: club(m[1], equipos) })), o = [];
+  for (let n = 0; n + 1 < q.length; n += 2) { // van de dos en dos, con el día y la hora en medio
+    const t = [...html.slice(q[n].k, q[n + 1].k).matchAll(/class=["']?horario\b[^>]*>([\s\S]*?)<\/span>/g)].map(m => limpio(m[1])).join(' '), d = /(?:^|\s)(\d\d)-(\d\d)-(20\d\d)(?=\s|$)/.exec(t), h = /(?:^|\s)([01]?\d|2[0-3]):([0-5]\d)(?=\s|$)/.exec(t);
+    if (q[n].i && q[n + 1].i && q[n].i !== q[n + 1].i && d) o.push({ a: q[n].i, b: q[n + 1].i, f: `${d[3]}-${d[2]}-${d[1]}`, h: h && +h[1] > 7 ? `${h[1].padStart(2, '0')}:${h[2]}` : null });
+  }
+  return o;
+}
+// Lo que cambia con esos horarios. partidos: como se conocen sin la federación. antes: lo que se sabía de otras jornadas
+//   horas  { id: [día, hora, 1 si en futbolasturiano.es ponen otra] }
+//   sin    { id: día }: allí tampoco hay hora todavía, así que las 12:00 de la otra web son de relleno
+export function ponHoras(partidos, leidas, antes) {
+  const o = { horas: {}, sin: {} };
+  for (const p of partidos) {
+    if (p.x !== null) continue; const l = leidas[p.j], q = l?.find(x => (x.a === p.a && x.b === p.b) || (x.a === p.b && x.b === p.a));
+    if (!q) { for (const k of ['horas', 'sin']) if (antes?.[k]?.[p.id]) o[k][p.id] = antes[k][p.id]; } // no se ha leído: vale lo de antes
+    else if (q.h) o.horas[p.id] = [q.f, q.h, ...(p.h !== '12:00' && (p.h !== q.h || p.f !== q.f) ? [1] : [])]; else o.sin[p.id] = q.f;
+  }
+  return o;
 }
 // Un acta: { a, b, g: [[minuto, lado, quién, tipo, id]], c: [[minuto, lado, entra, sale, id, id]], t: [[minuto, lado, color, quién, id]], l: [[titulares], [suplentes]] por lado, cada uno [dorsal, quién, id] }
 // El id es el número de la ficha del jugador: el nombre no basta, porque en un mismo equipo hay dos que se llaman igual. Si no se sabe de quién es algo, 0
@@ -68,6 +90,18 @@ async function pagina(url) {
     const t = r.ok ? new TextDecoder('latin1').decode(await r.arrayBuffer()) : ''; if (t.length > 500) return t;
     if (k === 2) throw new Error(r.ok ? 'contesta vacío' : `contesta ${r.status}`);
   }
+}
+// Los horarios de las jornadas con algún partido en las próximas dos semanas y pico: una petición por jornada, y tres como mucho.
+// Se miran cada dos horas o más: `toca` recibe la última vez
+export const toca = (ultima, hoy = Date.now()) => !(hoy - Date.parse(ultima) < 110 * 6e4);
+export const cercanas = (partidos, hoy = Date.now()) => [...new Set(partidos.filter(p => p.x === null && Date.parse(p.f) - hoy < 16 * DIA).map(p => p.j))].sort((a, b) => a - b).slice(-3);
+export async function pideHoras(partidos, equipos, { hoy = Date.now(), aviso = () => {} } = {}) {
+  const o = {};
+  for (const j of cercanas(partidos, hoy)) {
+    try { const l = horasDe(await pagina(JORNADA(j)), equipos), ids = partidos.filter(p => p.j === j), bien = l.filter(x => ids.some(p => (x.a === p.a && x.b === p.b) || (x.a === p.b && x.b === p.a))); if (bien.length < 6) throw new Error(`solo se reconocen ${bien.length} partidos`); o[j] = l; }
+    catch (e) { aviso(`Horarios de la federación, jornada ${j}: ${e.message}`); break; } // si no quiere contestar, no se insiste
+  }
+  return o;
 }
 const DIA = 864e5, V = 3; // al cambiar lo que se saca de un acta se sube V, y se vuelven a leer todas
 // antes: { mirado: { jornada: día }, partidos: { id: acta } }. Pide solo las que faltan, las más nuevas primero y con un tope en cada pasada

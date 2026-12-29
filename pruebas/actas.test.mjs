@@ -1,10 +1,13 @@
 // Lectura de las actas de la federación, con un acta de mentira del mismo formato y jugadores inventados.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { actasDe, leeActa, encaja } from '../herramientas/actas.mjs';
+import { actasDe, leeActa, encaja, horasDe, ponHoras, cercanas, toca } from '../herramientas/actas.mjs';
 import { corto } from '../herramientas/lee.mjs';
 import { jugadores, empareja } from '../web/js/jugadores.js';
-import { leeJson } from '../herramientas/comun.mjs';
+import { leeJson, conMina } from '../herramientas/comun.mjs';
+import * as L from '../web/js/liga.js';
+import { deQuienEs } from '../web/js/piezas.js';
+import { partidos } from './partidos.mjs';
 
 const EQ = leeJson('equipos.json'), once = l => Array.from({ length: 11 }, (_, k) => [k + 1, `INVENTADO ${'ABCDEFGHIJK'[k]}${l}, PEPE`]);
 const id = (l, n, q) => (/Z,/.test(l[0]?.[1]) ? 200 : 100) + n; // la ficha de cada uno
@@ -22,6 +25,25 @@ test('los nombres se quedan en el nombre y el primer apellido', () => {
 test('cada acta va con el local de antes y el visitante de después', () => {
   const e = n => `<a href="NFG_VisEquipos?cod=1&Codigo_Equipo=2"> ${n} </a>`, c = n => `<a href="/pnfg/NPcd/NFG_CmpPartido?cod_primaria=1&CodActa=${n}&cod_acta=${n}"></a>`;
   assert.deepEqual(actasDe(`${e('Real Tapia C.F. "A"')}${c(11)}${e('U.D. La Espina "A"')}${e('Podes C.F. "A"')}${e('C.D. Los Campos "A"')}${e('La Caridad C.F. "A"')}${c(12)}${e('Boal C.F. "A"')}`, EQ), [{ c: 11, a: 'tap', b: 'esp' }, { c: 12, a: 'car', b: 'boa' }]);
+});
+const horario = (...l) => l.map(t => `<span class=horario style="x"> ${t} </span>`).join(' '), equipo = n => `<a style="x" href="NFG_VisEquipos?cod=1&Codigo_Equipo=2"> ${n} </a>`, cruceFed = (a, b, ...h) => `<table>${equipo(a)}<h4><strong> <span style="display:none;">7</span> </strong></h4>${horario(...h)}${equipo(b)}<a href="NFG_VisCampos?Codigo_Campo=1"> LAS TORRES </a></table>`;
+test('el día y la hora se leen de la jornada, y sin hora sale solo el día', () => {
+  assert.deepEqual(horasDe(cruceFed('Real Tapia C.F. "A"', 'Salas C.D. "A"', '10-01-2027') + cruceFed('C.D. Pillarno "A"', 'La Caridad C.F. "A"', '10-01-2027', '15:45') + cruceFed('Boal C.F. "A"', 'C. Hispano "B"', '09-01-2027', '00:00'), EQ),
+    [{ a: 'tap', b: 'sal', f: '2027-01-10', h: null }, { a: 'pil', b: 'car', f: '2027-01-10', h: '15:45' }, { a: 'boa', b: 'his', f: '2027-01-09', h: null }]); assert.deepEqual(horasDe('<html></html>', EQ), []);
+});
+test('la hora de la federación manda, y las demás de la jornada siguen por confirmar', () => {
+  const filas = partidos.map(p => [p.j, p.f, p.j === 20 ? '12:00' : p.h, p.a, p.j === 20 ? null : p.x, p.j === 20 ? null : p.y, p.b]), J = partidos.filter(p => p.j === 20), k = p => `${p.j}-${p.a}-${p.b}`, ob = filas.map(([j, f, h, a, x, y, b]) => ({ id: `${j}-${a}-${b}`, j, f, h, a, b, x, y }));
+  const F = ponHoras(ob, { 20: J.map((p, n) => ({ a: p.a, b: p.b, f: p.f, h: ['12:00', '15:45', '17:00'][n] || null })) }, { horas: { '21-no-esta': ['2027-01-01', '10:00'] }, sin: {} });
+  assert.deepEqual(F.horas, { [k(J[0])]: [J[0].f, '12:00'], [k(J[1])]: [J[1].f, '15:45'], [k(J[2])]: [J[2].f, '17:00'] }); assert.equal(Object.keys(F.sin).length, 5); assert.deepEqual(ponHoras(ob, {}, F), F, 'si no contesta, vale lo de antes');
+  const mina = { gira: [], solo: {}, horas: { [k(J[1])]: [J[1].f, '16:30'], [k(J[4])]: [J[4].f, '18:00'] }, dudas: { [k(J[1])]: { h: [J[1].f, '11:00'] } } };
+  L.pon({ equipos: EQ, partidos: conMina(filas, mina, F), mina, federacion: F, tarjetas: leeJson('tarjetas.json') });
+  assert.deepEqual(J.map(p => L.S.porId[k(p)].h), ['12:00', '15:45', '17:00', '12:00', '18:00', '12:00', '12:00', '12:00']); assert.deepEqual(J.map(p => L.provisional(L.S.porId[k(p)])), [false, false, false, true, false, true, true, true]);
+  assert.equal(L.S.porId[k(J[1])].duda, null); const t = deQuienEs(L.jornada(20)); assert.match(t, /Horarios de la <a [^>]*CodJornada=20"[^>]*>Federación Asturiana<\/a> y de <a [^>]*>La Mina del Fútbol<\/a>\./); assert.ok(!/&(?!amp;)/.test(t));
+});
+test('se miran las jornadas cercanas con partidos por jugar, cada dos horas', () => {
+  const p = (j, f, x = null) => ({ j, f, x }), hoy = Date.parse('2026-12-29T10:00:00Z');
+  assert.deepEqual(cercanas([p(12, '2026-12-13', 1), p(13, '2026-12-20', 0), p(13, '2027-01-03'), p(14, '2027-01-10'), p(14, '2027-01-10'), p(15, '2027-01-17')], hoy), [13, 14]); assert.deepEqual(cercanas([5, 7, 9, 14].map(j => p(j, '2026-12-20')), hoy), [7, 9, 14]);
+  assert.deepEqual([undefined, '2026-12-29T09:00:00Z', '2026-12-29T08:00:00Z'].map(t => toca(t, hoy)), [true, false, true]);
 });
 test('el acta da goles, cambios, tarjetas y alineaciones', () => {
   const e = encaja(leeActa(acta(GOLES), EQ), { a: 'car', b: 'his', x: 2, y: 1 });
