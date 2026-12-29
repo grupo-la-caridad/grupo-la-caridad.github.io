@@ -22,7 +22,7 @@ export function fichaDe(x) {
 }
 export const adonde = x => { const id = fichaDe(x); return id ? `#jugador-${id}` : `#equipo-${x.e}`; }; // para las filas enteras
 export const conLink = x => { const id = fichaDe(x); return id ? `<a class="ju" href="#jugador-${id}">${esc(x.n)}</a>` : esc(x.n); };
-const fuente = i => { const a = conFicha(i).length, b = S.hist[i].length; return `<p class="nota">${a < b ? `Contados ${a} de los ${b} partidos del equipo: ${b - a === 1 ? 'falta el acta de uno' : `faltan las actas de ${b - a}`}. ` : ''}Según las actas de la <a href="https://www.asturfutbol.es/" target="_blank" rel="noopener">Federación Asturiana</a>.</p>`; };
+export const fuente = (i, a = conFicha(i).length) => { const b = S.hist[i].length; return `<p class="nota">${a < b ? `Contados ${a} de los ${b} partidos del equipo: ${b - a === 1 ? 'falta el acta de uno' : `faltan las actas de ${b - a}`}. ` : ''}Según las actas de la <a href="https://www.asturfutbol.es/" target="_blank" rel="noopener">Federación Asturiana</a>.</p>`; };
 
 const deBanquillo = j => j.pj - j.tit;
 const filaJug = j => `<a class="suyo gol juga" href="#jugador-${j.id}"><b class="dor">${j.d || ''}</b><span class="q"><b>${esc(j.n)}</b><span>${j.pj ? `${plural(j.pj, 'partido', 'partidos')}, ${j.tit} de titular` : `${plural(j.conv, 'convocatoria', 'convocatorias')}, sin jugar`}</span></span><span class="r p">${j.min ? `${miles(j.min)} min` : ''}</span></a>`;

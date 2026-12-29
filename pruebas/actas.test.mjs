@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { actasDe, leeActa, encaja, horasDe, ponHoras, cercanas, toca } from '../herramientas/actas.mjs';
 import { corto } from '../herramientas/lee.mjs';
-import { jugadores, empareja } from '../web/js/jugadores.js';
+import { jugadores, empareja, porCuartos } from '../web/js/jugadores.js';
 import { leeJson, conMina } from '../herramientas/comun.mjs';
 import * as L from '../web/js/liga.js';
 import { deQuienEs } from '../web/js/piezas.js';
@@ -69,4 +69,8 @@ test('cada nombre de las otras listas va a su ficha, y ante la duda a ninguna', 
   assert.deepEqual(v([['Dani Uno', 3], ['María Diez', 9], ['Pepe Tres', 5], ['Lolo Seis', 7], ['Luis Siete', 1], ['Dani Siete', 9]], false), [1, 2, 0, 0, 0, 0]);
   assert.deepEqual(v([['Dani Uno', 3], ['María Diez', 9], ['Pepe Tres', 5], ['Lolo Seis', 7], ['Luis Siete', 1], ['Dani Siete', 9]], true), [1, 2, 4, 5, 0, 0]);
   assert.deepEqual(v([['Luis Seis', 4]], true), [6]); // mismo nombre y mismos goles: es el segundo apellido
+});
+test('los goles van a su cuarto de hora, y el descuento al último de su parte', () => {
+  const g = [1, 15, 16, 45, 45.02, 46, 60, 61, 90.05].map((m, k) => [m, k % 2]), A = { a: { g }, b: { g: null }, c: { g: [[30, 1]] } }, h = [['a', true], ['b', true], ['c', false], ['d', true]].map(([id, casa]) => ({ p: { id }, casa }));
+  assert.deepEqual(porCuartos(A, h), { n: 2, f: [1, 2, 1, 1, 0, 1], c: [1, 0, 1, 1, 1, 0] }); assert.equal(porCuartos(null, h).n, 0);
 });

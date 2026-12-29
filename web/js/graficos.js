@@ -85,6 +85,22 @@ export function barras(items, { alto = 170, fmt = v => v, titulo = '', valores =
   };
 }
 
+/* ---------- goles por cuartos de hora ---------- */
+// Una columna por tramo, con su rótulo en medio. Arriba los marcados; abajo, huecos, los encajados. l: [{ x, f, c, tip }]
+export function espejo(l, { color = 'var(--yo)' } = {}) {
+  return w => {
+    const a = w / l.length, m = Math.max(1, ...l.flatMap(d => [d.f, d.c])), k = Math.min(16, 120 / m), mf = Math.max(0, ...l.map(d => d.f)), mc = Math.max(0, ...l.map(d => d.c)), bw = Math.min(52, a - 8), ya = 22 + k * mf, yb = ya + 28, h = Math.round(yb + k * mc + 22);
+    let s = `<line class="guia" stroke-dasharray="3 4" x1="${f1(w / 2)}" x2="${f1(w / 2)}" y1="0" y2="${h}"/>`;
+    l.forEach((d, i) => {
+      const x = a * (i + 0.5), b = x - bw / 2;
+      if (d.f) s += `<path d="M${f1(b)} ${f1(ya)}V${f1(ya - k * d.f + 3)}q0 -3 3 -3h${f1(bw - 6)}q3 0 3 3V${f1(ya)}z" fill="${color}"/>`;
+      if (d.c) s += `<path d="M${f1(b + 1)} ${f1(yb + 1)}V${f1(yb + k * d.c - 4)}q0 3 3 3h${f1(bw - 8)}q3 0 3 -3V${f1(yb + 1)}z" fill="none" stroke="var(--suave)" stroke-width="1.6"/>`;
+      s += `<text class="t" x="${f1(x)}" y="${f1(ya - k * d.f - 6)}" text-anchor="middle">${d.f}</text><text x="${f1(x)}" y="${f1(yb + k * d.c + 16)}" text-anchor="middle">${d.c}</text><text x="${f1(x)}" y="${f1(ya + 18.5)}" text-anchor="middle">${d.x}</text>${toque(a * i, 0, a, h, d.tip)}`;
+    });
+    return svg(w, h, s, 'Goles marcados y encajados en cada cuarto de hora');
+  };
+}
+
 /* ---------- gol a gol ---------- */
 // Una columna por partido, con el escudo del rival en medio. Arriba los marcados, abajo los encajados. l: [{ j, rival, gf, gc, tip }]
 export function golAgol(l, { color = 'var(--yo)' } = {}) {

@@ -1,14 +1,15 @@
 // Los dieciséis equipos, sus camisetas, sus campos y la ficha de cada uno.
-import { S, N, CASA, IDS, EQUIPOS, KM, MINUTOS, COORD, marcan, nom, nomT, largo, el, delC, pc, plural, puesto, campo, sim, proximos, frases, tarjetas } from '../liga.js';
+import { S, N, CASA, IDS, EQUIPOS, KM, MINUTOS, COORD, marcan, nom, nomT, largo, el, delC, pc, plural, puesto, campo, sim, proximos, frases, tarjetas, lista as enLista } from '../liga.js';
 import { TIERRA } from '../viajes.js';
 import { esc, titulo, pestanas, panel, enlace, insignia, forma, suyo, lista, fila, cifras, frasesHtml, conRes, datosGol, mio, trayecto, durac, mapaDe, selector, barraEq, May, racha } from '../piezas.js';
-import { lineaPuesto, golAgol, barras, dispersion, mapa } from '../graficos.js';
+import { lineaPuesto, golAgol, espejo, barras, dispersion, mapa } from '../graficos.js';
 import { escudo, esOficial } from '../escudos.js';
 import { camiseta, KITS, FUENTE_KIT, sinColor } from '../camisetas.js';
 import { calendario } from './partidos.js';
 import { camino } from './inicio.js';
 import { deEquipo } from './goleadores.js';
-import { plantilla } from './jugador.js';
+import { plantilla, fuente } from './jugador.js';
+import { porCuartos } from '../jugadores.js';
 import { RACHAS } from './estadisticas.js';
 import { ui, ganchos } from '../ui.js';
 
@@ -37,6 +38,15 @@ ${panel('Kilómetros en toda la temporada', `<div class="en-dos" style="--v:62px
 }
 
 /* ---------- ficha ---------- */
+const TRAMOS = ['1–15', '16–30', '31–45', '46–60', '61–75', '76–90'], tramo = k => `del ${TRAMOS[k].replace('–', ' al ')}`;
+// En qué momento caen los goles. Sale de las actas, que llegan un poco después que la página
+function cuando(i) {
+  if (!S.conActa.size) return ''; const t = 'Cuándo marca y cuándo encaja'; if (!S.actas) return panel.o(5)(t, '<p class="nota" style="min-height:330px">Un momento…</p>');
+  const { n, f, c } = porCuartos(S.actas, S.hist[i]), sum = l => l.reduce((a, v) => a + v, 0), tot = sum(f); if (tot + sum(c) < 5) return '';
+  const pico = (l, que) => { const m = Math.max(...l), k = l.flatMap((v, j) => v === m ? [j] : []); return m > 1 && k.length < 3 ? `Cuando más ${que} es ${enLista(k.map(tramo)).replace('del', 'del minuto')}: ${m} goles${k.length > 1 ? ' en cada tramo' : ''}.` : ''; };
+  const tras = sum(f.slice(3)), txt = [pico(f, 'marca'), pico(c, 'encaja'), tot > 4 ? `Después del descanso ${tras === 1 ? 'llega' : 'llegan'} ${tras} de sus ${tot} goles.` : ''].filter(Boolean).join(' ');
+  return panel.o(5)(t, `${txt ? `<p>${txt}</p>` : ''}<div data-graf="cuando"></div><p class="nota">Por cuartos de hora: arriba, los que marca; abajo, los que encaja. El descuento cuenta con el último tramo de cada parte.</p>${fuente(i, n)}`);
+}
 export function equipo(i) {
   if (!EQUIPOS[i]) return null;
   const e = EQUIPOS[i], f = S.fila[i], h = S.hist[i], m = sim().eq[i], q = proximos(i), T = tarjetas(i), R = N.rachas(h), rs = RACHAS.filter(([k]) => R[k].max > 1).sort((a, b) => R[b[0]].max - R[a[0]].max), k = KITS[i];
@@ -47,6 +57,7 @@ export function equipo(i) {
   ${panel.o(1)('Balance', `<table><thead><tr><th class="l"><span class="sr">Dónde</span></th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>GF</th><th>GC</th><th>Pts</th></tr></thead><tbody>${B.map(([t, r]) => `<tr><td class="l" style="font-weight:620">${t}</td><td>${r.pj}</td><td>${r.g}</td><td>${r.e}</td><td>${r.p}</td><td>${r.gf}</td><td>${r.gc}</td><td style="font-weight:800">${r.pts}</td></tr>`).join('')}</tbody></table>`)}
   ${panel.o(4)(camino(i), '<div data-graf="puesto"></div><p class="nota">Verde, ganado; amarillo, empatado; rojo, perdido.</p>')}
   ${panel.o(5)('Gol a gol', '<div class="rueda" data-graf="gg"></div><p class="nota">Bolas llenas, los que marca; huecas, los que encaja. En medio, el rival.</p>')}
+  ${cuando(i)}
   ${panel.o(7)('Cómo puede acabar', `<div data-graf="fin"></div><p>${m.top5 >= 0.005 ? `Acaba entre los cinco primeros el ${pc(m.top5)} de las veces${m.camp >= 0.005 ? ` y primero, el ${pc(m.camp)}` : ''}. ` : 'Ya casi no puede llegar a los cinco primeros. '}Lo normal es que termine con unos ${Math.round(m.pts)} puntos.</p>`, { mas: enlace('#prevision', 'Previsión') })}
   ${panel.o(6)('En qué se distingue', frasesHtml(frases(i).slice(0, 7)))}
 </div><div class="col">
@@ -59,6 +70,6 @@ export function equipo(i) {
   ${ganchos.equipo?.(i) || (T ? panel.o(10)('Tarjetas', cifras([[T.am, T.am === 1 ? 'amarilla' : 'amarillas'], [T.dob + T.roj, T.dob + T.roj === 1 ? 'expulsión' : 'expulsiones']], 2), { mas: enlace('#tarjetas', 'Todas') }) : '')}
   ${panel.o(12)('Camiseta y campo', `<div class="percha">${camiseta(i, 132)}<div><p>${sinColor(i) ? 'No he encontrado los colores de su camiseta, por eso sale en gris.' : `Dibujo aproximado${k.u ? ` de la de ${k.te}, según <a href="${FUENTE_KIT}${k.u}" target="_blank" rel="noopener">Football Kit Archive</a>` : k.m ? `: solo se saben los colores que le pone <a href="https://www.laminadelfutbol.es/equipos/${k.m}" target="_blank" rel="noopener">La Mina del Fútbol</a>` : ', con los colores que da Wikipedia'}.`}${esOficial(i) ? '' : ' El escudo es un diseño propio, no el oficial.'}</p></div></div><p>${esc(campo(i))}.${e.nota ? ` ${esc(e.nota)}` : ''}${i !== CASA ? ` Está a ${trayecto(CASA, i)}, desde La Caridad.` : ''}</p><div class="bots"><a class="bot sec" href="${mapaDe(i)}" target="_blank" rel="noopener">Cómo llegar</a><a class="bot sec" href="https://www.futbolasturiano.es/equipo/${e.slug}/" target="_blank" rel="noopener">En futbolasturiano.es</a></div>`, { mas: enlace(`#campos-${i}`, 'Sus viajes') })}
 </div></div>`;
-  const color = mio(i) ? 'var(--yo)' : 'var(--dato)';
-  return { titulo: nom(i), nav: 'equipos', html, graf: { puesto: lineaPuesto(conRes(i), { color }), gg: golAgol(datosGol(i), { color }), fin: barras(m.pos.map((v, n) => ({ x: n + 1, v, on: n < 5, tip: `${n + 1}.º: ${pc(v)}` })), { alto: 150, valores: false, titulo: 'Probabilidad de cada puesto final', color }) } };
+  const color = mio(i) ? 'var(--yo)' : 'var(--dato)', Q = porCuartos(S.actas, h);
+  return { titulo: nom(i), nav: 'equipos', html, graf: { puesto: lineaPuesto(conRes(i), { color }), gg: golAgol(datosGol(i), { color }), cuando: espejo(TRAMOS.map((x, k) => ({ x, f: Q.f[k], c: Q.c[k], tip: `${May(tramo(k))}\nMarca ${Q.f[k]} y encaja ${Q.c[k]}` })), { color }), fin: barras(m.pos.map((v, n) => ({ x: n + 1, v, on: n < 5, tip: `${n + 1}.º: ${pc(v)}` })), { alto: 150, valores: false, titulo: 'Probabilidad de cada puesto final', color }) } };
 }

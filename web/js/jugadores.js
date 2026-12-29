@@ -29,6 +29,14 @@ export function jugadores(actas, partidos) {
   return J;
 }
 
+// Los goles de un equipo por cuartos de hora: { n partidos contados, f: [los que marca en cada uno de los seis], c: [los que encaja] }.
+// El descuento va con el último cuarto de su parte: el 45.02 es el 45+2
+export function porCuartos(actas, historial) {
+  const o = { n: 0, f: Array(6).fill(0), c: Array(6).fill(0) };
+  for (const m of historial) { const g = actas?.[m.p.id]?.g; if (!g) continue; o.n++; for (const [min, lado] of g) o[(lado === 0) === m.casa ? 'f' : 'c'][Math.min(5, Math.max(0, Math.ceil(Math.floor(min) / 15) - 1))]++; }
+  return o;
+}
+
 /* ---------- quién es quién ---------- */
 // La Mina y los comunicados no llevan el número de ficha y escriben los nombres a su manera: «Dani Burgue» es Daniel Burgue
 const APODO = { alex: 'alejandro', nacho: 'ignacio', pepe: 'jose', paco: 'francisco', kiko: 'francisco', kike: 'enrique', quique: 'enrique', charly: 'carlos', jony: 'jonathan', jonatan: 'jonathan' };
