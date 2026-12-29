@@ -10,7 +10,7 @@ Contesta en español, corto y sin tecnicismos. Si lo que pide el dueño está cl
 2. Haz el cambio y míralo con `npm run ver` (http://127.0.0.1:8080), a 390 px y a 1180 px de ancho, en claro y en oscuro.
 3. `npm test`, `npm run construye` y `npm run comprueba`. El último abre todas las páginas con el Chrome del ordenador; `node herramientas/comprueba.mjs 320` lo hace a otro ancho.
 4. Un commit con el título en español y `git push` a `main`. Sin ramas ni pull requests, salvo que la sesión no pueda subir a `main`.
-5. El push lanza *Actions* → *Actualizar y publicar la web*, que tarda un minuto o dos y no publica si falla una prueba. Espera a que acabe y mira la web de verdad antes de decir que está. Si se sigue viendo lo de antes, es la copia que guarda el navegador: basta con volver a abrirla.
+5. El push lanza *Actions* → *Actualizar y publicar la web*, que tarda un minuto o dos y no publica si falla una prueba. Espera a que acabe y mira la web de verdad antes de decir que está. Un móvil que ya tenga la web abre primero su copia y cambia solo a la nueva en un segundo o dos; si ya se está usando, espera a que se salga y se vuelva.
 
 El dueño no quiere que salga su nombre: ni en la web, ni en el código, ni en la firma de los cambios. Antes del primer commit en una carpeta recién clonada: `git config user.name "Grupo de La Caridad"` y `git config user.email grupo-la-caridad@users.noreply.github.com`.
 
@@ -23,6 +23,7 @@ Hacen falta Node 22 o más nuevo y Chrome. No hay dependencias ni nada que compi
 - `web/js/paginas/`: cada página es una función que devuelve `{ titulo, nav, html, graf }`. `web/js/piezas.js`: lo que se repite (paneles, filas, iconos). `web/js/graficos.js`: los gráficos.
 - `web/js/jugadores.js`: las cuentas de cada jugador, sacadas de las actas; la plantilla y su página están en `web/js/paginas/jugador.js` (`#jugador-<número de ficha>`). Se le sigue por ese número, no por el nombre, porque hay compañeros que se llaman igual. Los goleadores y las tarjetas llegan sin número: `empareja` les busca la ficha y, ante la duda, los deja sin ella.
 - `web/js/compartir.js`: las imágenes que se comparten. `web/js/escudos.js` y `web/js/camisetas.js`: escudos, camisetas y telas.
+- `web/sw.js`: la copia que guarda cada móvil. Lleva la huella de cada archivo para bajar solo los que cambian y no mezclar nunca dos versiones; las pone `construye.mjs`. Lo prueba `pruebas/copia.test.mjs`.
 - `web/css/web.css`: todos los estilos. Primero el móvil; lo ancho, a partir de 620 y de 980 px.
 - Un partido se llama `<jornada>-<local>-<visitante>`: `14-pil-car`. Equipos: tap Tapia, sal Salas, ver Versalles, pil Pillarno, lla Llaranes, pod Podes, cam Los Campos, car La Caridad, his Hispano B, boa Boal, cas Castros, mar Marino, rai Raíces, bel Belmonte, esp La Espina, bar Barcia B.
 

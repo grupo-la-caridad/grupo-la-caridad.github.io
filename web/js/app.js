@@ -100,7 +100,7 @@ document.addEventListener('change', e => {
 
 /* ---------- datos ---------- */
 let visto = Date.now();
-export async function trae() { const r = await fetch('datos/liga.json', { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status); return r.json(); }
+export async function trae() { const pronto = await window.PRONTO; window.PRONTO = null; const r = pronto || await fetch('datos/liga.json', { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status); return r.json(); }
 // Las actas van aparte, para que la web abra igual de rápido: se piden al entrar en la primera página que las usa
 let actas = null;
 function pideActas() {
@@ -108,22 +108,23 @@ function pideActas() {
   actas ??= fetch('datos/actas.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => { S.actas = d.partidos; }).catch(() => { actas = null; S.actas ??= {}; }).then(() => { if (CON_ACTAS.includes(ahora?.n)) repinta(); });
 }
 async function refresca() { // al volver a la web después de un rato, por si hay resultados nuevos
-  if (window.LIGA || document.hidden || Date.now() - visto < 6e5) return; visto = Date.now();
+  if (window.LIGA || document.hidden || Date.now() - visto < 12e4) return; visto = Date.now();
   try { const d = await trae(); if (d.hecho.actualizado !== S.hecho.actualizado) { pon(d); actas = null; marco(); repinta(); avisa('Hay datos nuevos.'); } else { S.hecho = d.hecho; marco(); } } catch { /* sin conexión: valen los de antes */ }
 }
-// Al publicarse una versión nueva, la página se recarga sola: en cuanto llega, si aún no se ha tocado nada, o al salir de la web y volver
+// Al publicarse una versión nueva, la página se recarga sola en cuanto llega. Si llega tarde y ya se está usando, espera a que se salga de la web y se vuelva
 function renueva(sw) {
-  let tocada = false, nueva = false, mirado = Date.now(); const habia = !!sw.controller;
+  let tocada = false, nueva = false, mirado = Date.now(), desde = Date.now(); const habia = !!sw.controller;
   const recarga = () => { nueva = false; history.replaceState({ ...history.state, y: scrollY }, ''); location.reload(); };
   for (const e of ['pointerdown', 'keydown', 'wheel']) addEventListener(e, () => { tocada = true; }, { passive: true });
-  sw.addEventListener('controllerchange', () => { if (!habia) return; if (tocada && !document.hidden) nueva = true; else recarga(); });
+  sw.addEventListener('controllerchange', () => { if (!habia) return; if (tocada && !document.hidden && Date.now() - desde > 8000) nueva = true; else recarga(); });
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) return; if (nueva) return recarga(); tocada = false;
+    if (document.hidden) return; if (nueva) return recarga(); tocada = false; desde = Date.now();
     if (Date.now() - mirado > 6e4) { mirado = Date.now(); sw.getRegistration().then(r => r?.update()).catch(() => {}); }
   });
-  sw.register('sw.js').catch(() => {});
+  sw.register('sw.js').then(r => habia && r.update()).catch(() => {});
 }
 export async function arranca(extra) {
+  const sw = $('link[rel=manifest]') && navigator.serviceWorker, copia = !!sw?.controller; if (copia) renueva(sw); // abierta desde la copia: a mirar ya si hay versión nueva
   try { pon(window.LIGA || await trae(), extra); } catch {
     $('#vista').innerHTML = '<div class="cuerpo"><section class="panel"><h1>No han llegado los datos</h1><p>Comprueba la conexión y vuelve a cargar la página.</p><div class="bots"><button class="bot" onclick="location.reload()">Volver a cargar</button></div></section></div>'; return;
   }
@@ -133,7 +134,7 @@ export async function arranca(extra) {
   addEventListener('hashchange', () => va(history.state?.y || 0)); // al volver atrás, a la altura en la que estaba
   const colores = () => { marco(); tema(); repinta(); }; matchMedia('(prefers-color-scheme: dark)').addEventListener('change', colores); new MutationObserver(colores).observe(raiz, { attributeFilter: ['data-theme'] });
   document.addEventListener('visibilitychange', refresca); document.fonts?.ready.then(centra);
-  if ('serviceWorker' in navigator && document.querySelector('link[rel=manifest]')) renueva(navigator.serviceWorker);
+  if (sw && !copia) renueva(sw); // primera visita: la copia se hace al final, sin quitarle sitio a lo que se está viendo
 }
 export function rehace(extra) { pon(window.LIGA, extra); marco(); repinta(); }
 if (!window.LIGA?.privada) arranca();

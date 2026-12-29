@@ -23,12 +23,12 @@ export function construye(dist = ruta('dist')) {
   for (const i of IDS) fs.writeFileSync(path.join(dist, 'calendario', `${i}.ics`), ics(`${L.nom(i)} 2026/27`, N.orden(L.suyos(i)).map(p => ({ ...p, provisional: L.provisional(p) })), { nom: L.nom, campo: L.campo, sello, web }));
 
   for (const f of ['index.html', '404.html']) { const r = path.join(dist, f); if (fs.existsSync(r)) fs.writeFileSync(r, fs.readFileSync(r, 'utf8').replaceAll('__WEB__', web)); }
-  // Copia para usarla sin conexión: la lista de archivos y una versión que cambia cuando cambia algo
+  // Copia para usarla sin conexión: los archivos con su huella y una versión que cambia cuando cambia alguno
   const sw = path.join(dist, 'sw.js');
   if (fs.existsSync(sw)) {
     const l = [], anda = x => { for (const e of fs.readdirSync(path.join(dist, x), { withFileTypes: true })) { const r = path.posix.join(x, e.name); if (e.isDirectory()) anda(r); else if (/\.(js|css|woff2|svg|webp|json|webmanifest)$/.test(r) && r !== 'sw.js' && !r.startsWith('datos/')) l.push(r); } }; anda('');
-    const h = createHash('sha256'); for (const f of [...l, 'index.html']) h.update(fs.readFileSync(path.join(dist, f)));
-    fs.writeFileSync(sw, fs.readFileSync(sw, 'utf8').replace("'__VERSION__'", JSON.stringify(h.digest('hex').slice(0, 12))).replace("'__ARCHIVOS__'", JSON.stringify(['./', ...l])));
+    const huella = x => createHash('sha256').update(x).digest('hex').slice(0, 12), todos = Object.fromEntries(['./', ...l].map(f => [f, huella(fs.readFileSync(path.join(dist, f === './' ? 'index.html' : f)))]));
+    const t = fs.readFileSync(sw, 'utf8'); fs.writeFileSync(sw, t.replace("'__VERSION__'", JSON.stringify(huella(t + JSON.stringify(todos)))).replace("'__ARCHIVOS__'", JSON.stringify(todos)));
   }
   fs.writeFileSync(path.join(dist, '.nojekyll'), ''); return { web, dist, partidos: S.partidos.filter(N.jugado).length };
 }
