@@ -112,11 +112,12 @@ export function cuandoTxt(p) {
   const f = d > 1 ? `Faltan ${d} días.` : d === 1 ? 'Es mañana.' : d === 0 ? 'Es hoy.' : 'Falta el resultado.';
   // Si en la otra web pone otra hora, se avisa: mejor preguntar que llegar tarde
   const o = p.duda?.h ? ` Ojo: en futbolasturiano.es pone ${p.duda.h[0] === p.f ? 'las' : `el ${fLarga(p.duda.h[0])} a las`} ${p.duda.h[1]}.` : '';
-  return `${dia}${pv ? ', con la hora por confirmar' : ` a las ${p.h}`}. ${f}${o}`;
+  // El día y la hora ya se ven en la caja de arriba: aquí van solo para quien escucha la página
+  return `<span class="sr">${dia}${pv ? '' : ` a las ${p.h}`}. </span>${f}${pv ? ' La hora está por confirmar.' : ''}${o}`;
 }
 export function duelo(p, { h1 = '', dentro = '' } = {}) {
-  const j = N.jugado(p), d = new Date(p.f + 'T12:00:00'), pv = !j && provisional(p);
-  const hoja = j ? `<span class="hoja tanteo"><b><span class="sr">Resultado: </span>${p.x}–${p.y}</b></span>` : `<span class="hoja" aria-hidden="true"><b>${d.getDate()}</b><span>${fCorta(p.f).split('\u00a0')[1]}</span>${pv ? '' : `<span class="hora">${p.h}</span>`}</span>`;
+  const j = N.jugado(p), pv = !j && provisional(p);
+  const hoja = j ? `<span class="hoja tanteo${Math.max(p.x, p.y) > 9 ? ' diez' : ''}"><b><span class="sr">Resultado: </span>${p.x}–${p.y}</b></span>` : `<span class="hoja" aria-hidden="true"><span class="dia">${pv ? May(fLarga(p.f)).split(' ')[0] : May(fDia(p.f))}</span><b class="hora${pv ? ' fecha' : ''}">${pv ? fCorta(p.f) : p.h}</b></span>`;
   const lado = (i, l) => `<a class="${l}" href="#equipo-${i}" data-vuela tabindex="-1" aria-hidden="true">${tela(i)}${cosido(i)}</a>`, pie = i => `<a href="#equipo-${i}"><b>${nomT(i)}</b><span>${S.fila[i].pos}.º, ${plural(S.fila[i].pts, 'punto', 'puntos')}</span></a>`;
   return `<section class="duelo marco-oscuro"><div class="telas">${lado(p.a, 'iz')}${lado(p.b, 'de')}${hoja}</div><div class="dentro">${h1}<div class="nombres">${pie(p.a)}${pie(p.b)}</div>${dentro}</div></section>`;
 }

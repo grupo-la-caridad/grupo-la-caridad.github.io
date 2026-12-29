@@ -120,14 +120,17 @@ select, input[type=search] { width: 100%; min-height: 48px; font-size: 16px; pad
 .iz .tela { left: 0; } .de .tela { right: 0; }
 .cosido { position: absolute; top: 50%; --t: clamp(100px, 29vw, 172px); width: var(--t); height: calc(var(--t) * 7 / 6); overflow: visible; translate: -50% -50%; filter: drop-shadow(0 5px 9px rgb(4 18 28 / .38)); }
 .cosido.of { background: center / 100% 100% no-repeat; }
-.iz .cosido { left: 21%; } .de .cosido { left: 79%; }
-.duelo:has(.tanteo) .cosido { --t: clamp(92px, 26vw, 172px); }
-.hoja { position: absolute; left: 50%; top: 50%; translate: -50% -50%; background: var(--piz); color: var(--cal); min-width: 78px; padding: 9px 10px 10px; text-align: center; border-radius: 4px; display: grid; gap: 1px; line-height: 1; box-shadow: 0 0 0 4px var(--piz); }
+.hoja { position: absolute; left: 50%; top: 50%; translate: -50% -50%; background: var(--piz); color: var(--cal); padding: 9px 10px 10px; text-align: center; border-radius: 4px; display: grid; gap: 1px; line-height: 1; box-shadow: 0 0 0 4px var(--piz); }
 .hoja b { font-size: 40px; font-weight: 850; font-stretch: 116%; letter-spacing: -.03em; }
 .hoja span { font-size: 14px; font-weight: 650; }
-.hoja .hora { font-size: 20px; font-weight: 750; margin-top: 4px; }
-.hoja.tanteo { min-width: 104px; padding-inline: 12px; }
-.hoja.tanteo b { font-size: 40px; white-space: nowrap; }
+.hoja .hora { font-size: clamp(31px, 9.5vw, 37px); font-stretch: 104%; letter-spacing: -.02em; white-space: nowrap; } .hoja .hora.fecha { font-size: clamp(24px, 7.2vw, 28px); }
+/* La caja mide siempre lo mismo y los escudos se colocan desde ella: hasta el más ancho queda separado */
+.duelo { --caja: clamp(100px, 28.7vw, 112px); --aire: clamp(14px, 4.7vw, 28px); }
+.hoja:not(.tanteo) { width: var(--caja); padding: 13px 0 14px; gap: 7px; } .hoja .dia { font-size: 15px; font-weight: 700; color: #d8e1e7; }
+.duelo .cosido { --t: clamp(86px, 26.6vw, 164px); }
+.duelo .iz .cosido { left: calc(50% - var(--caja) / 2 - var(--aire) - var(--t) / 2); } .duelo .de .cosido { left: calc(50% + var(--caja) / 2 + var(--aire) + var(--t) / 2); }
+.hoja.tanteo { min-width: 104px; padding-inline: 8px; }
+.hoja.tanteo b { font-size: 40px; white-space: nowrap; } .hoja.tanteo.diez b { font-size: 32px; }
 .nombres { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; text-align: center; padding-top: 14px; }
 .nombres b { display: block; font-size: clamp(20px, 5.6vw, 32px); font-weight: 800; font-stretch: 112%; letter-spacing: -.015em; line-height: 1.1; }
 .nombres span { font-size: 14px; color: var(--cal2); }
@@ -400,8 +403,8 @@ abbr { text-decoration: none; }
   h2 { font-size: 22px; }
   .titulo .ancho { padding-block: 30px 28px; }
   .duelo .dentro { padding-bottom: 28px; max-width: 848px; }
-  .duelo .iz .cosido { left: calc(50% - 212px); } .duelo .de .cosido { left: calc(50% + 212px); }
-  .hoja b { font-size: 58px; } .hoja .hora { font-size: 26px; } .hoja { min-width: 118px; padding: 14px 16px; } .hoja.tanteo { min-width: 164px; } .hoja.tanteo b { font-size: 62px; }
+  .duelo { --caja: 196px; --aire: 30px; }
+  .hoja .hora { font-size: 58px; } .hoja .hora.fecha { font-size: 46px; } .hoja .dia { font-size: 21px; } .hoja:not(.tanteo) { padding: 22px 0 24px; gap: 12px; } .hoja.tanteo { min-width: 164px; } .hoja.tanteo b { font-size: 62px; } .hoja.tanteo.diez b { font-size: 56px; }
   .insignia .pano { height: 210px; }
   .fichas { flex-wrap: wrap; } /* con ratón no se arrastran */
   .album a:hover .esc { translate: 0 -4px; }

@@ -3,18 +3,18 @@
 <html lang="es" data-theme="light"><head><meta charset="utf-8"><link rel="stylesheet" href="css/web.css"><style>
 body { width: 100vw; height: 100vh; overflow: hidden; padding: 0; background: var(--piz); color: var(--cal); }
 .duelo { height: 630px; display: grid; grid-template-rows: 318px 1fr; }
-.duelo .telas { height: 318px; } .duelo .cosido { --t: 214px; } .duelo .iz .cosido { left: 25%; } .duelo .de .cosido { left: 75%; }
+.duelo .telas { height: 318px; } .duelo .cosido { --t: 214px; }
 .duelo .dentro { max-width: none; width: 100%; margin: 0; padding: 0 64px 34px; gap: 14px; align-content: space-between; } .nombres { padding-top: 22px; } .nombres b { font-size: 54px; } .nombres span { font-size: 25px; margin-top: 4px; display: block; }
-.hoja b { font-size: 96px; } .hoja span { font-size: 28px; margin-top: 4px; } .hoja { min-width: 190px; padding: 20px; } .hoja.tanteo { min-width: 250px; } .hoja.tanteo b { font-size: 108px; }
+.hoja .hora { font-size: 100px; } .hoja .hora.fecha { font-size: 78px; } .hoja .dia { font-size: 36px; } .hoja:not(.tanteo) { padding: 30px 0 34px; gap: 18px; } .duelo { --caja: 330px; --aire: 46px; } .hoja.tanteo { min-width: 250px; } .hoja.tanteo b { font-size: 108px; } .hoja.tanteo.diez b { font-size: 96px; }
 .duelo .reparto .n { font-size: 23px; } .duelo .reparto .n b { font-size: 44px; } .trozos { height: 16px; } .cuando { font-size: 26px; padding: 0; max-width: none; }
 .todos { height: 630px; padding: 62px 64px; display: grid; align-content: space-between; } .todos h1 { font-size: 78px; color: #fff; } .todos p { font-size: 32px; color: var(--cal2); max-width: none; margin-top: 10px; } .todos div.e { display: grid; grid-template-columns: repeat(8, 1fr); gap: 26px 0; justify-items: center; }
 .ico { width: 100vw; height: 100vh; display: grid; place-items: center; }
 </style></head><body><div id="simbolos"></div><div id="v"></div><script type="module">
-import { pon, S, N, pron } from './js/liga.js'; import { simbolos, escudo, usaOficiales } from './js/escudos.js'; import { duelo, reparto, cuandoTxt, May } from './js/piezas.js';
+import { pon, S, N, pron } from './js/liga.js'; import { simbolos, escudo, usaOficiales } from './js/escudos.js'; import { duelo, reparto } from './js/piezas.js';
 const q = new URLSearchParams(location.search), D = await (await fetch('datos/liga.json')).json(); pon(D); usaOficiales(D.oficiales); document.getElementById('simbolos').innerHTML = simbolos();
 const p = S.porId[q.get('id')], v = document.getElementById('v'), ic = +q.get('icono');
 v.innerHTML = ic ? `<div class="ico">${escudo('car', Math.round(ic * 0.74))}</div>`
-  : p ? duelo(p, { dentro: N.jugado(p) ? `<p class="cuando">Jornada ${p.j}, Tercera Asturfútbol, Grupo 3</p>` : `<p class="cuando">Jornada ${p.j}. ${cuandoTxt(p).replace(/\. (Faltan|Es|Falta) .*$/, '.')}</p>${reparto(p, pron(p), true)}` })
+  : p ? duelo(p, { dentro: `<p class="cuando">Jornada ${p.j}, Tercera Asturfútbol, Grupo 3</p>${N.jugado(p) ? '' : reparto(p, pron(p), true)}` })
   : `<div class="todos"><div><h1>Grupo de La Caridad</h1><p>Resultados, clasificación, goles y previsiones de la Tercera Asturfútbol, Grupo 3</p></div><div class="e">${S.tabla.map(r => escudo(r.id, 104)).join('')}</div></div>`;
 await document.fonts.load('800 40px Archivo'); await document.fonts.ready; await Promise.all([...document.images].map(i => i.decode().catch(() => {}))); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); window.lista = true;
 </script></body></html>
