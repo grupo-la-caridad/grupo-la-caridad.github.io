@@ -169,7 +169,7 @@ select, input[type=search] { width: 100%; min-height: 48px; font-size: 16px; pad
 .pano .cosido { left: 50%; --t: clamp(104px, 28vw, 168px); }
 .insignia .ancho { padding-block: 16px 20px; display: grid; gap: 8px; justify-items: center; text-align: center; }
 .insignia p { color: #ccd7de; }
-.insignia .pest { justify-self: stretch; justify-content: safe center; margin-bottom: -20px; }
+.insignia .pest { justify-self: stretch; justify-content: safe center; margin-bottom: -20px; } .duelo .pest { justify-content: safe center; margin-block: -4px -22px; }
 
 /* ---------- partidos ---------- */
 .dia { font-size: 15px; font-weight: 700; color: var(--suave); font-stretch: 100%; margin-bottom: -6px; }
@@ -249,6 +249,9 @@ select, input[type=search] { width: 100%; min-height: 48px; font-size: 16px; pad
 .dosl { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } .dosl ul { list-style: none; display: grid; align-content: start; }
 .dosl li { display: grid; grid-template-columns: 24px minmax(0, 1fr); align-items: baseline; min-height: 34px; line-height: 1.2; font-size: 15px; } .dosl li b { font-weight: 800; font-stretch: 108%; }
 .dosl ul + ul { text-align: right; } .dosl ul + ul li { grid-template-columns: minmax(0, 1fr) 24px; } .dosl ul + ul b { order: 2; }
+.cincos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } .cincos a { display: flex; align-items: center; gap: 8px; min-height: 52px; color: inherit; text-decoration: none; line-height: 1.25; } .cincos a + a { border-top: 1px solid var(--linea2); }
+.cincos a > span:last-child { min-width: 0; flex: 1; display: grid; font-size: 14px; white-space: nowrap; } .cincos a > span > b { font-weight: 650; font-stretch: 90%; } .cincos a > span > span { font-size: 13px; color: var(--suave); } .cincos a > span > span b { color: var(--tinta); font-weight: 750; }
+.cincos div + div a { flex-direction: row-reverse; text-align: right; }
 .dosl li:has(.tar) { align-items: start; } .dosl .tar { margin: 0; } .dosl ul + ul .tar { margin-left: 14px; } .dosl small { display: block; font-size: 13px; color: var(--suave); } .dosl .nadie { color: var(--suave); }
 
 /* ---------- tablas ---------- */

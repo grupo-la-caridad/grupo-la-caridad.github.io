@@ -1,6 +1,6 @@
 // Ficha de un partido: pronóstico, cómo llegan los dos, lo que se juega y dónde.
-import { S, N, CASA, EQUIPOS, NUM, MINA, marcan, nom, nomT, el, al, del, pc, n1, pron, previo, apoyos, metaDe, campo, delC, fLarga, tarjetas, bajasDe, plural } from '../liga.js';
-import { esc, May, panel, enlace, duelo, cuandoTxt, reparto, suyo, lista, frente, trayecto, mapaDe, icono, cifras, pareja, fila, casilla, oscuro, deQuienEs } from '../piezas.js';
+import { S, N, CASA, EQUIPOS, MINA, marcan, nom, nomT, el, al, del, pc, n1, pron, previo, apoyos, metaDe, campo, delC, fLarga, tarjetas, bajasDe, plural } from '../liga.js';
+import { esc, May, panel, enlace, duelo, cuandoTxt, reparto, gep, pestanas, frente, trayecto, mapaDe, icono, cifras, pareja, fila, casilla, oscuro, deQuienEs } from '../piezas.js';
 import { ganchos } from '../ui.js';
 import { escudo } from '../escudos.js';
 import { deDos } from './goleadores.js';
@@ -16,7 +16,7 @@ export function comparacion(a, b, { sede = false } = {}) {
   return frente(a, b, [
     ['Puntos', S.fila[a].pts, S.fila[b].pts], ['Goles a favor por partido', A.gfm, B.gfm, n1], ['Goles en contra por partido', A.gcm, B.gcm, n1, true],
     ...(sede ? [[`Puntos por partido: ${nomT(a)} en casa, ${nomT(b)} fuera`, p3(a, true), p3(b, false), n1], [`Goles por partido: ${nomT(a)} en casa, ${nomT(b)} fuera`, sa.gfm, sb.gfm, n1]] : []),
-    ['Puntos en los últimos cinco', pts5(a), pts5(b)], ['Partidos sin encajar', A.aCero, B.aCero], ['Jornadas sin perder ahora', N.rachas(S.hist[a]).invicto.act, N.rachas(S.hist[b]).invicto.act],
+    ...(sede ? [] : [['Puntos en los últimos cinco', pts5(a), pts5(b)]]), ['Partidos sin encajar', A.aCero, B.aCero], ['Jornadas sin perder ahora', N.rachas(S.hist[a]).invicto.act, N.rachas(S.hist[b]).invicto.act],
     ...(ta && tb ? [['Tarjetas por partido', ta.porP, tb.porP, n1, true]] : [])
   ]);
 }
@@ -39,32 +39,32 @@ function bajas(p) {
   const B = [p.a, p.b].map(i => ({ i, ...bajasDe(i, p) })); if (!S.castigos.length || B.every(b => b.antes.length)) return '';
   const dos = (t, k, tar, f) => `<h3>${t}</h3>${B.some(b => b[k].length) ? `<div class="dosl">${B.map(b => `<ul>${b[k].length ? b[k].map(x => `<li><b><i class="tar${tar}"></i></b><span>${conLink(x)}${f(x)}</span></li>`).join('') : `<li><b></b><span class="nadie">Nadie</span></li>`}</ul>`).join('')}</div>` : '<p>Nadie, en ninguno de los dos equipos.</p>'}`;
   const antes = B.filter(b => b.antes.length).map(b => `${May(el(b.i))} juega antes con ${el(b.antes[0].a === b.i ? b.antes[0].b : b.antes[0].a)}: sus bajas pueden cambiar.`).join(' ');
-  return panel('Bajas', `<div class="cabdos"><span>${escudo(p.a, 26)}${nomT(p.a)}</span><span>${nomT(p.b)}${escudo(p.b, 26)}</span></div>
+  return panel('Bajas', `${cabdos(p)}
     ${dos('Sancionados', 'fuera', ' r', x => x.pend > 1 ? `<small>le quedan ${plural(x.pend, 'partido', 'partidos')}</small>` : '')}${dos('A una amarilla de la sanción', 'justos', '', () => '')}
-    <p class="nota">${antes ? `${antes} ` : ''}Según los comunicados publicados hasta la jornada ${S.tarjetas.hasta}.</p>`, { mas: enlace('#goleadores-tarjetas', 'Tarjetas'), cl: 'o3' });
+    <p class="nota">${antes ? `${antes} ` : ''}Según los comunicados publicados hasta la jornada ${S.tarjetas.hasta}.</p>`, { mas: enlace('#goleadores-tarjetas', 'Tarjetas') });
 }
-export function partido(id) {
-  const p = S.porId[id]; if (!p) return null;
+// Los cinco últimos de cada uno, frente a frente
+const ultimos = p => panel('Los cinco últimos', `${cabdos(p)}<div class="cincos">${[p.a, p.b].map(i => `<div>${S.hist[i].slice(-5).reverse().map(m => `<a href="#partido-${m.p.id}">${gep(m.r)}${escudo(m.rival, 26)}<span><b>${nomT(m.rival)}</b><span><b>${m.p.x}\u2013${m.p.y}</b> ${m.casa ? 'en casa' : 'fuera'}</span></span></a>`).join('')}</div>`).join('')}</div>`);
+const cabdos = p => `<div class="cabdos"><span>${escudo(p.a, 26)}${nomT(p.a)}</span><span>${nomT(p.b)}${escudo(p.b, 26)}</span></div>`;
+// Un partido por jugar va en tres pestañas; el jugado, seguido
+const APARTADOS = [['', 'Previa'], ['jugadores', 'Jugadores'], ['pronostico', 'Pronóstico']];
+export function partido(arg) { // «14-pil-car», o «14-pil-car-jugadores» para otro apartado
+  const [, id, ap = ''] = /^(\d+-\w+-\w+?)(?:-(\w+))?$/.exec(arg) || [], p = S.porId[id]; if (!p || !APARTADOS.some(([k]) => k === ap)) return null;
   const j = N.jugado(p), q = j ? p.j > 5 ? N.pronostico(previo(p.j), p.a, p.b) : null : pron(p), sg = j ? N.signo(p) : null, otro = S.partidos.find(o => o.a === p.b && o.b === p.a);
   const top = q?.top?.slice(0, 3) || [];
   const bot = `<button class="bot sec" data-comparte="partido" data-id="${p.id}">${icono('comparte')}Compartir</button>`;
-  const cab = duelo(p, { h1: `<h1 class="sr">${nom(p.a)} – ${nom(p.b)}, jornada ${p.j}</h1>`, dentro: `<p class="cuando">${j ? `Jornada ${p.j}. ${May(fLarga(p.f))}.${p.solo ? ' Resultado de La Mina del Fútbol.' : p.duda?.r ? ` En La Mina del Fútbol pone ${p.duda.r.join('–')}.` : ''}` : `Jornada ${p.j}. ${cuandoTxt(p)}`}</p>${elTiempo(p)}${j ? '' : reparto(p, q, true)}<div class="bots" style="justify-content:center">${bot}${j ? '' : `<a class="bot sec" href="${mapaDe(p.a)}" target="_blank" rel="noopener">Cómo llegar</a>`}</div>` });
+  const cab = duelo(p, { h1: `<h1 class="sr">${nom(p.a)} – ${nom(p.b)}, jornada ${p.j}</h1>`, dentro: `<p class="cuando">${j ? `Jornada ${p.j}. ${May(fLarga(p.f))}.${p.solo ? ' Resultado de La Mina del Fútbol.' : p.duda?.r ? ` En La Mina del Fútbol pone ${p.duda.r.join('–')}.` : ''}` : `Jornada ${p.j}. ${cuandoTxt(p)}`}</p>${elTiempo(p)}${j ? '' : reparto(p, q, true)}<div class="bots" style="justify-content:center">${bot}${j ? '' : `<a class="bot sec" href="${mapaDe(p.a)}" target="_blank" rel="noopener">Cómo llegar</a>`}</div>${j ? '' : pestanas(APARTADOS.map(([k, t]) => [`partido-${id}${k && `-${k}`}`, t]), `partido-${id}${ap && `-${ap}`}`)}` });
   const acierto = q && j ? (() => { const v = sg === '1' ? q.p1 : sg === 'X' ? q.px : q.p2; return panel(q.fav === sg ? 'El pronóstico acertó' : v < 0.2 ? 'Una sorpresa' : 'El pronóstico falló', `<p>Antes de jugarse, ${sg === 'X' ? 'el empate tenía' : `la victoria ${delC(sg === '1' ? p.a : p.b)} ${nomT(sg === '1' ? p.a : p.b)} tenía`} un ${pc(v)} de opciones.</p>${reparto(p, q)}<p class="nota">Calculado solo con las jornadas anteriores.</p>`); })() : '';
-  const [pasa, onces] = j ? delActa(p) : ['', once(p)];
+  const vuelta = otro ? panel(otro.j < p.j ? 'El de la primera vuelta' : 'El de la segunda vuelta', fila(otro, { barra: false, fecha: true }), { cl: 'o5' }) : '';
+  const donde = panel('Dónde', `<p>${esc(campo(p.a))}.${p.b === CASA ? ` Desde La Caridad, ${trayecto(CASA, p.a)}.` : p.a === CASA ? ` Para ${esc(nomT(p.b))} son ${trayecto(p.b, CASA)}.` : ''}</p><div class="bots">${j ? `<a class="bot sec" href="${mapaDe(p.a)}" target="_blank" rel="noopener">Cómo llegar</a>` : ''}<a class="bot sec" href="https://www.futbolasturiano.es/evento/${(p.gira ? [p.b, p.a] : [p.a, p.b]).map(i => EQUIPOS[i].slug).join('-')}/" target="_blank" rel="noopener">En futbolasturiano.es</a>${p.solo || p.duda ? `<a class="bot sec" href="${MINA}" target="_blank" rel="noopener">En La Mina</a>` : ''}</div>${deQuienEs([p])}`, { cl: 'o6' });
+  const goles = () => marcan(p.a).length && marcan(p.b).length ? panel('Quién marca los goles', deDos(p.a, p.b), { mas: enlace('#goleadores', 'Goleadores') }) : '';
+  const [pasa, onces] = j ? delActa(p) : [];
+  const dentro = j ? [`${pasa}${acierto.replace('class="panel ', 'class="panel o3 ')}`, `${onces}${vuelta}${donde}`] : {
+    '': () => [panel('Cómo llegan', `${cabdos(p)}${comparacion(p.a, p.b, { sede: true })}`), `${ultimos(p)}${vuelta}${donde}`],
+    jugadores: () => [once(p) || goles(), once(p) ? `${bajas(p)}${goles()}` : bajas(p)],
+    pronostico: () => [panel('Marcadores más probables', `${cifras(top.map(([v, x, y]) => [`${x}\u2013${y}`, `sale el ${pc(v)} de las veces`]), 3).replace('--m:3', '--n:3;--m:3')}${marcadores(p, q)}<p class="nota">En vertical, los goles ${delC(p.a)} ${nomT(p.a)}; en horizontal, los ${delC(p.b)} ${nomT(p.b)}. Cada casilla, su probabilidad en tanto por ciento. De media se esperan ${n1(q.l1)} y ${n1(q.l2)} goles.</p>`), `${enJuego(p)}${ganchos.partido?.(p) || ''}`]
+  }[ap]();
   const html = `${cab}
-<div class="cuerpo dos mezcla"><div class="col">
-  ${pasa}
-  ${j ? acierto.replace('class="panel ', 'class="panel o3 ') : panel('Marcadores más probables', `${cifras(top.map(([v, x, y]) => [`${x}\u2013${y}`, `sale el ${pc(v)} de las veces`]), 3).replace('--m:3', '--n:3;--m:3')}${marcadores(p, q)}<p class="nota">En vertical, los goles ${delC(p.a)} ${nomT(p.a)}; en horizontal, los ${delC(p.b)} ${nomT(p.b)}. Cada casilla, su probabilidad en tanto por ciento. De media se esperan ${n1(q.l1)} y ${n1(q.l2)} goles.</p>`, { cl: 'o7 sube' })}
-  ${j ? '' : panel('Cómo llegan', `<div class="cabdos"><span>${escudo(p.a, 26)}${nomT(p.a)}</span><span>${nomT(p.b)}${escudo(p.b, 26)}</span></div>${comparacion(p.a, p.b, { sede: true })}`, { cl: 'o3' })}
-  ${j ? '' : bajas(p)}
-  ${!j && marcan(p.a).length && marcan(p.b).length ? panel('Quién marca los goles', deDos(p.a, p.b), { mas: enlace('#goleadores', 'Goleadores'), cl: 'o3' }) : ''}
-</div><div class="col">
-  ${onces}
-  ${j ? '' : enJuego(p).replace('class="panel ', 'class="panel o8 sube ')}
-  ${ganchos.partido?.(p) || ''}
-  ${j ? '' : [p.a, p.b].map(i => { const l = S.hist[i].slice(-5).reverse(); return l.length ? panel(`Los ${NUM[l.length]} últimos ${del(i)}`, lista(l, m => suyo(m.p, i)), { mas: enlace(`#equipo-${i}`, 'Ficha'), cl: 'o4' }) : ''; }).join('')}
-  ${otro ? panel(otro.j < p.j ? 'El de la primera vuelta' : 'El de la segunda vuelta', fila(otro, { barra: false, fecha: true }), { cl: 'o5' }) : ''}
-  ${panel('Dónde', `<p>${esc(campo(p.a))}.${p.b === CASA ? ` Desde La Caridad, ${trayecto(CASA, p.a)}.` : p.a === CASA ? ` Para ${esc(nomT(p.b))} son ${trayecto(p.b, CASA)}.` : ''}</p><div class="bots">${j ? `<a class="bot sec" href="${mapaDe(p.a)}" target="_blank" rel="noopener">Cómo llegar</a>` : ''}<a class="bot sec" href="https://www.futbolasturiano.es/evento/${(p.gira ? [p.b, p.a] : [p.a, p.b]).map(i => EQUIPOS[i].slug).join('-')}/" target="_blank" rel="noopener">En futbolasturiano.es</a>${p.solo || p.duda ? `<a class="bot sec" href="${MINA}" target="_blank" rel="noopener">En La Mina</a>` : ''}</div>${deQuienEs([p])}`, { cl: 'o6' })}
-</div></div>`;
+<div class="cuerpo dos${j ? ' mezcla' : ''}"><div class="col">${dentro[0]}</div><div class="col">${dentro[1]}</div></div>`;
   return { titulo: `${nom(p.a)} – ${nom(p.b)}`, nav: 'partidos', html };
 }
