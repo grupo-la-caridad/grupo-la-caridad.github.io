@@ -3,7 +3,7 @@ import { S, nomT, nom } from '../liga.js';
 import { esc, panel } from '../piezas.js';
 import { escudo } from '../escudos.js';
 import { coloca } from '../colocar.js';
-import { PUESTOS } from '../puestos.js';
+import { PUESTOS, ATRAS } from '../puestos.js';
 import { nombreDe } from './jugador.js';
 import { cesped, eligeEquipo } from './cesped.js';
 import { ui } from '../ui.js';
@@ -36,7 +36,7 @@ function alineaciones(p, A) {
   const carta = id => { const c = tar(id); return c ? `<i class="tar ${c}"><span class="sr">${c === 'a' ? 'Amarilla' : 'Expulsado'}</span></i>` : ''; };
   const cambio = id => [[entra(id), '↑', 'Entra', ''], [sale(id), '↓', 'Sale', ' sa']].filter(x => x[0] != null).map(([t, f, q, c]) => `<span class="cbo"><i class="fle${c}" aria-hidden="true">${f}</i><span class="sr">${q} en el </span>${m(t)}</span>`).join('');
   const lista = l => `<ul class="banco">${l.map(([d, q, id]) => `<li><b>${d || ''}</b>${id ? ju(q, id) : `<span>${esc(q)}</span>`}<span class="mar">${id ? gol(id) + carta(id) + cambio(id) : ''}</span></li>`).join('')}</ul>`;
-  const puede = once.length > 7 && once.every(x => x[2]), { filas, aprox } = puede ? coloca(once.slice(1).map(x => x[2]), S.actas, S.hist[i], PUESTOS[i]) : { filas: [], aprox: false }, dor = new Map(once.map(x => [x[2], x[0]]));
+  const puede = once.length > 7 && once.every(x => x[2]), { filas, aprox } = puede ? coloca(once.slice(1).map(x => x[2]), S.actas, S.hist[i], PUESTOS[i], ATRAS[i]) : { filas: [], aprox: false }, dor = new Map(once.map(x => [x[2], x[0]]));
   const orden = [...banco].sort((x, y) => (entra(x[2]) ?? 999) - (entra(y[2]) ?? 999)); // primero, los que entraron
   return panel('Alineaciones', `${eligeEquipo([p.a, p.b], i)}${puede ? cesped(i, [...filas, [once[0][2]]], id => ({ d: dor.get(id), en: gol(id) + carta(id), pie: cambio(id) })) : lista(once)}
     ${banco.length ? `<h3>Suplentes</h3>${lista(orden)}` : ''}${aprox ? '<p class="nota">Los puestos son aproximados: el acta no los dice y se deducen del dorsal, los cambios y los goles.</p>' : ''}`, { cl: 'o2' });

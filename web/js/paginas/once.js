@@ -3,7 +3,7 @@ import { S, bajasDe } from '../liga.js';
 import { esc, panel } from '../piezas.js';
 import { onceProbable, aciertoOnce } from '../jugadores.js';
 import { coloca } from '../colocar.js';
-import { PUESTOS } from '../puestos.js';
+import { PUESTOS, ATRAS } from '../puestos.js';
 import { fichaDe, quien } from './jugador.js';
 import { cesped, eligeEquipo } from './cesped.js';
 import { ui } from '../ui.js';
@@ -23,7 +23,7 @@ export function once(p) {
   const dos = [p.a, p.b]; if (!S.conActa.size || dos.every(i => bajasDe(i, p).antes.length)) return '';
   if (!S.actas) return panel('Once probable', '<p class="nota" style="min-height:560px">Un momento…</p>', { cl: 'o2' });
   const O = Object.fromEntries(dos.map(i => [i, onceProbable(S.actas, S.hist[i], { fuera: fuera(i, p), linea: linea(i) })])), hay = dos.filter(i => O[i]); if (!hay.length) return '';
-  const i = hay.includes(ui.once) ? ui.once : hay.includes(S.yo) ? S.yo : hay[0], o = O[i], { filas, aprox } = coloca(o.once, S.actas, S.hist[i], PUESTOS[i]);
+  const i = hay.includes(ui.once) ? ui.once : hay.includes(S.yo) ? S.yo : hay[0], o = O[i], { filas, aprox } = coloca(o.once, S.actas, S.hist[i], PUESTOS[i], ATRAS[i]);
   return panel('Once probable', `${eligeEquipo(hay, i)}
     ${cesped(i, [...filas, [o.por]], id => ({ d: quien(id).d, pie: `${o.de(id)} de ${o.n}` }))}
     ${o.duda ? `<p><b>Portero, en duda.</b> ${esc(quien(o.por).n)} ha sido titular en ${o.de(o.por)} de los ${o.n} últimos y ${esc(quien(o.duda).n)}, en ${o.de(o.duda)}.</p>` : ''}

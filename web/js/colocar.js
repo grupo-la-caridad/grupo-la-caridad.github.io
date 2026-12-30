@@ -51,10 +51,19 @@ function enLinea(l, X, dentro) {
   return o;
 }
 // puestos: { def, med, ext, del } con los números de ficha de los que ya se saben. Devuelve [delanteros, medios, defensas], cada línea de izquierda a derecha, y si es una deducción
-export function coloca(ids, actas, historial, puestos = {}) {
+// atras: { izq, der, lateral, central }, quién cubre cada banda y qué medios bajan a la defensa cuando falta gente
+export function coloca(ids, actas, historial, puestos = {}, atras) {
   const sabe = new Map(Object.entries(puestos).flatMap(([k, l]) => l.map((id, n) => [id, [k, n]]))), linea = id => sabe.get(id)?.[0], arriba = k => k === 'ext' ? 'del' : k;
   if (!ids.some(id => !sabe.has(id))) {
-    const de = k => ids.filter(id => linea(id) === k).sort((a, b) => sabe.get(a)[1] - sabe.get(b)[1]), ext = de('ext'), mitad = Math.ceil(ext.length / 2), med = de('med'), def = de('def'); let aprox = false;
+    const de = k => ids.filter(id => linea(id) === k).sort((a, b) => sabe.get(a)[1] - sabe.get(b)[1]), ext = de('ext'), mitad = Math.ceil(ext.length / 2), med = de('med'); let def = de('def'), aprox = false;
+    if (atras) {
+      const I = def.filter(id => atras.izq.includes(id)), D = def.filter(id => atras.der.includes(id)), C = def.filter(id => !I.includes(id) && !D.includes(id)), quien = k => med.find(id => atras[k].includes(id));
+      while (I.length + C.length + D.length < 4 && med.length > 3) {
+        const lat = quien('lateral'), cen = quien('central'), banda = !D.length ? D : !I.length ? I : null, a = lat && banda && (C.length > 1 || !cen) ? [lat, banda] : cen ? [cen, C] : null; if (!a) break;
+        a[1].push(a[0]); med.splice(med.indexOf(a[0]), 1); aprox = true;
+      }
+      def = [...I, ...C, ...D];
+    }
     if (def.length < 3 && med.length > 3) { // con menos de tres atrás, alguno del medio jugó ese día de defensa: el que más se parece a uno
       const X = deduce(actas, historial), n = med.sort((a, b) => X.get(b).p[0] - X.get(a).p[0]).splice(0, 3 - def.length); def.push(...n); med.sort((a, b) => sabe.get(a)[1] - sabe.get(b)[1]); aprox = true;
     }

@@ -124,6 +124,10 @@ test('los puestos: los que dicen, los dichos; si no, por el dorsal y los goles',
   assert.deepEqual([o.filas[0], o.filas[2][0], o.filas[2][3]], [[11, 9, 7], 3, 2]); // cada uno en su lado
   const s = coloca(ids, actas, h, { def: [9, 7, 11], med: [2, 3, 4, 5], ext: [6, 8], del: [10] }); assert.deepEqual(s, { filas: [[6, 10, 8], [2, 3, 4, 5], [9, 7, 11]], aprox: false });
   const r = coloca(ids, actas, h, { def: [2, 3], med: [4, 6, 8, 10, 7], ext: [], del: [9, 11, 5] }); assert.ok(r.aprox); assert.deepEqual(r.filas[2], [2, 3, 4]); assert.deepEqual(r.filas[1], [6, 8, 10, 7]); // con dos atrás, baja uno del medio
+  const P = { def: [3, 4, 5, 2], med: [6, 8, 10, 7], ext: [9], del: [11] }, B = { izq: [3], der: [2], lateral: [8], central: [6] }, sin = (...x) => coloca([...ids.filter(i => !x.includes(i)), ...x.map((_, k) => 20 + k)], actas, h, { ...P, del: [11, 20, 21] }, B).filas;
+  assert.deepEqual(coloca(ids, actas, h, P, B), { filas: [[9, 11], [6, 8, 10, 7], [3, 4, 5, 2]], aprox: false }); // con cuatro atrás, nadie baja
+  assert.deepEqual(sin(2)[2], [3, 4, 5, 8]); assert.deepEqual(sin(3)[2], [8, 4, 5, 2]); assert.deepEqual(sin(4)[2], [3, 5, 6, 2]); // falta una banda, el lateral; falta un central, el central
+  assert.deepEqual(sin(2), [[9, 11, 20], [6, 10, 7], [3, 4, 5, 8]]);
   const m = coloca(ids, actas, h, { def: [9] }); assert.ok(m.aprox && m.filas[2].includes(9)); // uno que no se sabe no mueve a los que sí
   for (const j of deduce(actas, h).values()) assert.ok(Math.abs(j.p.reduce((a, b) => a + b) - 1) < 1e-6);
 });
