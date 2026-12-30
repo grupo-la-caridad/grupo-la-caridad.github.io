@@ -6,7 +6,7 @@
   --fondo: #e9edf0; --papel: #fff; --papel2: #f4f6f8; --tinta: #15202a; --suave: #53636e; --linea: #cdd6dc; --linea2: #e3e8ec;
   --piz0: #111b24; --piz: #1b2833; --piz2: #263746; --piz3: #3a4e5f; --cal: #f3f6f8; --cal2: #a9bac6;
   --rojo: #c81e27; --yo: var(--rojo); --yo-fondo: color-mix(in srgb, var(--yo) 7%, var(--papel));
-  --dato: #46606f; --dato2: #a5b5c0; --gris: #c3ced5; --gana: #197a4b; --empata: #f0b41c; --pierde: #c4303a; --zona: #197a4b; --zona2: #8cc3a5; --ambar: #f2b91d; --agua: #1f78b8;
+  --dato: #46606f; --dato2: #a5b5c0; --gris: #c3ced5; --gana: #197a4b; --empata: #f0b41c; --pierde: #c4303a; --zona: #197a4b; --zona2: #8cc3a5; --ambar: #f2b91d;
   --s2: #2467b8; --s3: #b06a00; --s4: #6f4fb3;
   --lado: 16px; --radio: 6px; --barra: 60px;
   --sube: cubic-bezier(.2, .7, .2, 1);
@@ -15,7 +15,7 @@
   color-scheme: dark;
   --fondo: #0e151b; --papel: #18222b; --papel2: #1f2b35; --tinta: #edf2f5; --suave: #a3b3be; --linea: #33434f; --linea2: #26333e;
   --piz0: #0a1015; --piz: #131c24; --piz2: #1e2b36; --piz3: #3a4e5f;
-  --rojo: #f0616a; --dato: #8fa8b8; --dato2: #526878; --gris: #41525f; --gana: #237f53; --empata: #e6ac1f; --pierde: #c2434b; --zona: #35b27a; --zona2: #2b6a4d; --ambar: #f2b91d; --agua: #5fb0ea;
+  --rojo: #f0616a; --dato: #8fa8b8; --dato2: #526878; --gris: #41525f; --gana: #237f53; --empata: #e6ac1f; --pierde: #c2434b; --zona: #35b27a; --zona2: #2b6a4d; --ambar: #f2b91d;
   --s2: #6ba4ea; --s3: #e0a040; --s4: #a48be0;
 }
 @media (prefers-color-scheme: dark) {
@@ -23,7 +23,7 @@
     color-scheme: dark;
     --fondo: #0e151b; --papel: #18222b; --papel2: #1f2b35; --tinta: #edf2f5; --suave: #a3b3be; --linea: #33434f; --linea2: #26333e;
     --piz0: #0a1015; --piz: #131c24; --piz2: #1e2b36; --piz3: #3a4e5f;
-    --rojo: #f0616a; --dato: #8fa8b8; --dato2: #526878; --gris: #41525f; --gana: #237f53; --empata: #e6ac1f; --pierde: #c2434b; --zona: #35b27a; --zona2: #2b6a4d; --ambar: #f2b91d; --agua: #5fb0ea;
+    --rojo: #f0616a; --dato: #8fa8b8; --dato2: #526878; --gris: #41525f; --gana: #237f53; --empata: #e6ac1f; --pierde: #c2434b; --zona: #35b27a; --zona2: #2b6a4d; --ambar: #f2b91d;
     --s2: #6ba4ea; --s3: #e0a040; --s4: #a48be0;
   }
 }
@@ -221,9 +221,10 @@ select, input[type=search] { width: 100%; min-height: 48px; font-size: 16px; pad
 .noventa { position: relative; display: block; height: 10px; margin-block: 5px; margin-right: 18px; border-radius: 5px; background: linear-gradient(var(--papel), var(--papel)) 50% 0 / 2px 100% no-repeat, var(--linea); } .noventa .rato { position: absolute; inset-block: 0; border-radius: 5px; background: var(--t); }
 .noventa > span { position: absolute; top: 50%; translate: -50% -50%; display: grid; } .noventa .balon { width: 20px; height: 20px; } .noventa .tar { width: 13px; height: 18px; border-radius: 3px; margin: 0; box-shadow: 0 0 0 2px var(--papel); }
 .fle { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 13px; font-weight: 800; line-height: 1; color: #fff; background: var(--gana); box-shadow: 0 0 0 2px var(--papel); } .fle.sa { background: var(--pierde); } .noventa .en { margin-left: -9px; } .noventa .sa:not(.fle) { margin-left: 9px; } .balon.pp circle { fill: var(--pierde); }
-.cielo { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; } .cielo svg { width: 64px; height: 64px; flex: none; } .cielo b { font-size: 40px; line-height: 1; font-weight: 850; font-stretch: 112%; letter-spacing: -.02em; } .cielo span { font-size: 17px; font-weight: 650; }
-.clima .cifras > * { padding-inline: 12px 4px; } @media (max-width: 359px) { .clima .cifras b { font-size: 25px; } }
-.cielo path { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; } .cielo .nube { fill: var(--dato2); } .cielo .sol, .cielo .rayo { fill: var(--ambar); } .cielo .rayos { stroke: var(--ambar); } .cielo .gotas, .cielo .copos { stroke: var(--agua); } .cielo .copos { stroke-width: 5; } .cielo .bruma { stroke: var(--dato2); }
+/* siempre sobre la cabecera oscura: los colores no cambian con el tema */
+.cielo { margin: -8px auto 0; text-align: center; font-weight: 650; line-height: 1.35; } .cielo span { white-space: nowrap; } .cielo .moja { color: #8cc6f0; margin-inline: 3px; }
+.cielo small { display: block; margin-top: 2px; font-size: 13px; font-weight: 450; color: var(--cal2); } .cielo a { text-decoration: underline; text-underline-offset: 3px; }
+.cielo svg { width: 34px; height: 34px; vertical-align: -9px; margin-right: 7px; } .cielo path { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; } .cielo .nube { fill: #a9b8c2; } .cielo .sol, .cielo .rayo { fill: var(--ambar); } .cielo .rayos { stroke: var(--ambar); } .cielo .gotas, .cielo .copos { stroke: #5fb0ea; } .cielo .copos { stroke-width: 5; } .cielo .bruma { stroke: #a9b8c2; }
 .cartas { display: flex; gap: 12px; font-weight: 800; font-size: 17px; font-stretch: 108%; } .cartas .tar { margin-right: 6px; }
 .tar { display: inline-block; width: 10px; height: 14px; border-radius: 2px; margin-right: 7px; vertical-align: -2px; background: var(--empata); } .tar.r { background: var(--pierde); } .tar.d { position: relative; margin-right: 13px; } .tar.d::after { content: ''; position: absolute; inset: 0; translate: 6px 3px; border-radius: inherit; background: var(--pierde); box-shadow: 0 0 0 2px var(--papel); } .noventa .tar.d { translate: -3px -1.5px; }
 .cam { display: grid; } .cam + .cam { margin-top: 5px; } .cam .sa { color: var(--suave); font-size: 14px; }

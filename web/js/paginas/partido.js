@@ -47,7 +47,7 @@ export function partido(id) {
   const j = N.jugado(p), q = j ? p.j > 5 ? N.pronostico(previo(p.j), p.a, p.b) : null : pron(p), sg = j ? N.signo(p) : null, otro = S.partidos.find(o => o.a === p.b && o.b === p.a);
   const antes = i => S.hist[i].filter(m => !j || m.p.j < p.j).slice(-5).reverse(), top = q?.top?.slice(0, 3) || [];
   const bot = `<button class="bot sec" data-comparte="partido" data-id="${p.id}">${icono('comparte')}Compartir</button>`;
-  const cab = duelo(p, { h1: `<h1 class="sr">${nom(p.a)} – ${nom(p.b)}, jornada ${p.j}</h1>`, dentro: `<p class="cuando">${j ? `Jornada ${p.j}. ${May(fLarga(p.f))}.${p.solo ? ' Resultado de La Mina del Fútbol.' : p.duda?.r ? ` En La Mina del Fútbol pone ${p.duda.r.join('–')}.` : ''}` : `Jornada ${p.j}. ${cuandoTxt(p)}`}</p>${j ? '' : reparto(p, q, true)}<div class="bots" style="justify-content:center">${bot}${j ? '' : `<a class="bot sec" href="${mapaDe(p.a)}" target="_blank" rel="noopener">Cómo llegar</a>`}</div>` });
+  const cab = duelo(p, { h1: `<h1 class="sr">${nom(p.a)} – ${nom(p.b)}, jornada ${p.j}</h1>`, dentro: `<p class="cuando">${j ? `Jornada ${p.j}. ${May(fLarga(p.f))}.${p.solo ? ' Resultado de La Mina del Fútbol.' : p.duda?.r ? ` En La Mina del Fútbol pone ${p.duda.r.join('–')}.` : ''}` : `Jornada ${p.j}. ${cuandoTxt(p)}`}</p>${elTiempo(p)}${j ? '' : reparto(p, q, true)}<div class="bots" style="justify-content:center">${bot}${j ? '' : `<a class="bot sec" href="${mapaDe(p.a)}" target="_blank" rel="noopener">Cómo llegar</a>`}</div>` });
   const acierto = q && j ? (() => { const v = sg === '1' ? q.p1 : sg === 'X' ? q.px : q.p2; return panel(q.fav === sg ? 'El pronóstico acertó' : v < 0.2 ? 'Una sorpresa' : 'El pronóstico falló', `<p>Antes de jugarse, ${sg === 'X' ? 'el empate tenía' : `la victoria ${delC(sg === '1' ? p.a : p.b)} ${nomT(sg === '1' ? p.a : p.b)} tenía`} un ${pc(v)} de opciones.</p>${reparto(p, q)}<p class="nota">Calculado solo con las jornadas anteriores.</p>`); })() : '';
   const [pasa, onces] = j ? delActa(p) : ['', ''];
   const html = `${cab}
@@ -58,7 +58,7 @@ export function partido(id) {
   ${j ? '' : bajas(p)}
   ${!j && marcan(p.a).length && marcan(p.b).length ? panel('Quién marca los goles', deDos(p.a, p.b), { mas: enlace('#goleadores', 'Goleadores'), cl: 'o3' }) : ''}
 </div><div class="col">
-  ${onces}${elTiempo(p)}
+  ${onces}
   ${j ? '' : enJuego(p).replace('class="panel ', 'class="panel o8 sube ')}
   ${ganchos.partido?.(p) || ''}
   ${[p.a, p.b].map(i => { const l = antes(i); return l.length ? panel(`Los ${NUM[l.length]} ${j ? 'anteriores' : 'últimos'} ${del(i)}`, lista(l, m => suyo(m.p, i)), { mas: enlace(`#equipo-${i}`, 'Ficha'), cl: 'o4' }) : ''; }).join('')}

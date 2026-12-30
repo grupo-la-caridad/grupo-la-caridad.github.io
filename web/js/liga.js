@@ -95,8 +95,8 @@ export const jornada = j => N.orden(S.partidos.filter(p => p.j === j));
 export const provisional = p => p.h === '12:00' && !p.ok && !N.jugado(p) && (p.sin || jornada(p.j).filter(o => o.relleno || (o.h === '12:00' && o.f === p.f)).length > 5);
 // El tiempo previsto para un partido: solo si se miró hace menos de un día y el partido sigue a la misma hora
 export function tiempoDe(p, ahora = Date.now()) {
-  const [f, h, cielo, grados, litros, prob, viento, rachas, antes] = S.tiempo?.partidos[p.id] || [];
-  return f === p.f && h === p.h && !N.jugado(p) && !provisional(p) && ahora - Date.parse(S.tiempo.visto) < 864e5 ? { cielo, grados, litros, prob, viento, rachas, antes } : null;
+  const [f, h, cielo, grados, prob] = S.tiempo?.partidos[p.id] || [];
+  return f === p.f && h === p.h && !N.jugado(p) && !provisional(p) && ahora - Date.parse(S.tiempo.visto) < 864e5 ? { cielo, grados, prob } : null;
 }
 export const pron = p => S.pron_[p.id] ||= N.pronostico(S.modelo, p.a, p.b);
 
