@@ -30,7 +30,7 @@ export function deEquipo(i) {
 export const deDos = (a, b) => `<div class="cabdos"><span>${escudo(a, 26)}${nomT(a)}</span><span>${nomT(b)}${escudo(b, 26)}</span></div><div class="dosl">${[a, b].map(i => `<ul>${marcan(i).slice(0, 5).map(x => `<li><b>${x.g}</b><span>${conLink(x)}</span></li>`).join('')}</ul>`).join('')}</div>${deMina()}`;
 
 /* ---------- las otras listas ---------- */
-const LISTAS = [['', 'Goles'], ['minutos', 'Minutos'], ['ritmo', 'Minutos por gol'], ['banquillo', 'Desde el banquillo'], ['tarjetas', 'Tarjetas']], miles = v => v.toLocaleString('es-ES', { useGrouping: 'always' });
+const LISTAS = [['', 'Goles'], ['tarjetas', 'Tarjetas'], ['minutos', 'Minutos'], ['ritmo', 'Minutos por gol'], ['banquillo', 'Desde el banquillo']], miles = v => v.toLocaleString('es-ES', { useGrouping: 'always' });
 export const botones = q => `<nav class="cinco" aria-label="Qué lista">${LISTAS.map(([k, t]) => `<a class="ficha" href="#goleadores${k && `-${k}`}" ${k === q ? 'aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`;
 function otraLista(q, pest) {
   const J = S.actas ? todosLosJugadores() : [], min = Math.max(2, Math.ceil(S.ult / 4)); // los goles que hacen falta para entrar en la de minutos por gol suben con la temporada
