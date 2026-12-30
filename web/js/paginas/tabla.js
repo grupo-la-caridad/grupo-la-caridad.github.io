@@ -1,5 +1,5 @@
 // Clasificación y evolución por jornadas.
-import { S, N, IDS, nom, nomT, plural, lista as enLista } from '../liga.js';
+import { S, N, IDS, nom, nomT, lista as enLista } from '../liga.js';
 import { esc, titulo, pestanas, panel, forma, eqA, mio, icono } from '../piezas.js';
 import { madeja } from '../graficos.js';
 import { escudo } from '../escudos.js';
@@ -41,10 +41,8 @@ export function tablaHtml(f, { zonas = true, antes = null, racha = '' } = {}) {
 const SEDES = [['total', 'Total'], ['casa', 'En casa'], ['fuera', 'Fuera'], ['cinco', 'Últimas cinco']];
 export function tabla() {
   const s = ui.sede, f = s === 'total' ? S.tabla : s === 'cinco' ? N.tabla(S.partidos, IDS, { ultimos: 5 }) : N.tabla(S.partidos, IDS, { sede: s });
-  const ant = S.jug > 1 && s === 'total' ? Object.fromEntries(IDS.map(i => [i, S.evo[i][S.evo[i].length - 2].pos])) : null, l = f[0], pend = S.partidos.filter(p => !N.jugado(p) && p.j <= S.jug).length;
-  const frase = s === 'total' ? `${nomT(l.id)} manda con ${l.pts} puntos${f[1].pts === l.pts ? `, los mismos que ${nomT(f[1].id)}` : `, ${plural(l.pts - f[1].pts, 'punto', 'puntos')} más que ${nomT(f[1].id)}`}.${pend ? ` ${pend === 1 ? 'Queda un partido aplazado' : `Quedan ${pend} partidos aplazados`}.` : ''}`
-    : s === 'casa' ? `En casa nadie suma más que ${nomT(l.id)}: ${l.pts} puntos en ${l.pj} partidos.` : s === 'fuera' ? `Lejos de casa el mejor es ${nomT(l.id)}: ${l.pts} puntos en ${l.pj} salidas.` : `Contando solo sus cinco últimos partidos, el mejor es ${nomT(l.id)} con ${l.pts} de 15 puntos.`;
-  const html = `${titulo('Clasificación', frase, { pest: pestanas(PEST, 'tabla') })}
+  const ant = S.jug > 1 && s === 'total' ? Object.fromEntries(IDS.map(i => [i, S.evo[i][S.evo[i].length - 2].pos])) : null;
+  const html = `${titulo('Clasificación', '', { pest: pestanas(PEST, 'tabla') })}
 <div class="cuerpo">${panel('', `<div class="fichas" role="group" aria-label="Qué partidos cuentan">${SEDES.map(([k, t]) => `<button class="ficha" data-sede="${k}" aria-pressed="${k === s}">${t}</button>`).join('')}</div>${botonVista()}${tablaHtml(f, { zonas: s === 'total', antes: ant, racha: s })}${s === 'total' ? claveZonas : ''}<p class="clave"><span><i class="bola" style="--c:var(--gana)"></i>Ganado</span><span><i class="bola" style="--c:var(--empata)"></i>Empatado</span><span><i class="bola" style="--c:var(--pierde)"></i>Perdido</span></p><p class="nota">Los cinco últimos${s === 'casa' ? ' en casa' : s === 'fuera' ? ' fuera' : ''}, con el más reciente a la derecha.</p>${s === 'total' ? `<p class="nota">Las flechas comparan con la jornada anterior. A igualdad de puntos, el orden es por diferencia de goles, como en futbolasturiano.es.${S.hecho.distinta?.length ? ` <b>Ahora mismo no coincide con la suya en ${esc(enLista(S.hecho.distinta.map(nom)))}.</b>` : ''}</p>` : ''}<div class="bots"><button class="bot sec" data-comparte="tabla">Compartir la tabla</button></div>`)}</div>`;
   return { titulo: 'Clasificación', nav: 'tabla', html };
 }

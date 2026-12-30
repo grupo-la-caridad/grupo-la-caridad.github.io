@@ -56,7 +56,8 @@ Hacen falta Node 22 o más nuevo y Chrome. No hay dependencias ni nada que compi
   - en Partidos, «Tu quiniela» y «El calendario de un equipo» (el de cada uno está en su ficha, en «Partidos»); en Tabla, «Puntos de más y de menos»; en Tarjetas, «Juego limpio» y «Tarjetas en cada jornada»;
   - en Estadísticas → Equipos (antes «Goles»), los goleadores (tienen su apartado), «Gol a gol», «En casa», «Fuera» y «Racha marcando»;
   - en la ficha de un partido ya jugado, los cinco anteriores de cada equipo y «Los dos equipos, hoy»; en los que faltan, los cinco últimos (los de los dos equipos juntos) y «Cómo llegan» siguen (30 de diciembre de 2026);
-  - en Previsión, «Cómo han cambiado las opciones».
+  - en Previsión, «Cómo han cambiado las opciones»;
+  - la frase debajo del título en Clasificación, Estadísticas → Equipos, «Cómo puede acabar» y Equipos (30 de diciembre de 2026: no le gustaba cómo quedaba). En Estadísticas → Equipos, el título es «Estadísticas» y no «3,9 goles por partido».
 
 ## Los datos
 

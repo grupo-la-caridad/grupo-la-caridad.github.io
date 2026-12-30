@@ -15,9 +15,9 @@ import { ui, ganchos } from '../ui.js';
 
 const PEST = [['equipos', 'Equipos'], ['campos', 'Campos y viajes']];
 export function equipos() {
-  const at = i => Math.exp(S.modelo.at[i]), de = i => Math.exp(-S.modelo.de[i]), mejor = [...IDS].sort((a, b) => at(b) - at(a))[0], muro = [...IDS].sort((a, b) => de(a) - de(b))[0];
+  const at = i => Math.exp(S.modelo.at[i]), de = i => Math.exp(-S.modelo.de[i]);
   const p100 = v => Math.round(Math.abs(v * 100 - 100));
-  const html = `${titulo('Equipos', `${esc(May(el(mejor)))} es quien mejor ataca y ${esc(el(muro))} quien mejor defiende, contando la dificultad de sus rivales.`, { pest: pestanas(PEST, 'equipos') })}
+  const html = `${titulo('Equipos', '', { pest: pestanas(PEST, 'equipos') })}
 <div class="cuerpo">${panel('', `<div class="album">${S.tabla.map(r => `<a href="#equipo-${r.id}" data-vuela>${escudo(r.id, 72)}<span style="font-size:inherit;color:inherit;margin:0"><b class="${mio(r.id) ? 'yo' : ''}">${nomT(r.id)}</b><span>${r.pos}.º, ${r.pts} puntos</span></span></a>`).join('')}</div>`)}
 ${panel('Las camisetas', `<div class="tendal">${S.tabla.map(r => `<a href="#equipo-${r.id}">${camiseta(r.id, 92)}<span>${nomT(r.id)}</span></a>`).join('')}</div><p class="nota">Dibujos aproximados con los colores de cada club.${IDS.some(sinColor) ? ` En gris, los que faltan: ${IDS.filter(sinColor).map(nom).join(' y ')}.` : ''}</p>`)}
 ${panel('Ataque y defensa', '<p>Cuanto más a la derecha, más marca; cuanto más arriba, menos encaja. Las dos líneas son la media del grupo.</p><div data-graf="disp"></div>')}</div>`;
