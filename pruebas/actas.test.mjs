@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { actasDe, leeActa, encaja, horasDe, ponHoras, cercanas, toca } from '../herramientas/actas.mjs';
 import { corto } from '../herramientas/lee.mjs';
-import { jugadores, empareja, porCuartos } from '../web/js/jugadores.js';
+import { jugadores, empareja, porCuartos, dobles } from '../web/js/jugadores.js';
 import { leeJson, conMina } from '../herramientas/comun.mjs';
 import * as L from '../web/js/liga.js';
 import { deQuienEs } from '../web/js/piezas.js';
@@ -55,6 +55,11 @@ test('si los goles no son los del marcador, no se enseñan; y si aquí el campo 
   assert.equal(encaja(leeActa(acta(GOLES), EQ), { a: 'car', b: 'his', x: 9, y: 1 }).g, null);
   const v = encaja(leeActa(acta(GOLES), EQ), { a: 'his', b: 'car', x: 1, y: 2 }); assert.deepEqual(v.g.map(g => g[1]), [0, 1, 1]); assert.equal(v.t[0][1], 0);
   assert.equal(encaja(leeActa(acta(GOLES), EQ), { a: 'car', b: 'boa', x: 2, y: 1 }), null); assert.equal(leeActa('<html></html>', EQ), null);
+});
+test('la segunda amarilla es una expulsión: no juega más y las dos amarillas no se acumulan', () => {
+  const p = { id: '1-car-his', j: 1, a: 'car', b: 'his', x: 1, y: 0 }, A = { v: 3, g: [[10, 0, 'Uno', '', 1]], c: [], t: [[72, 0, 'a', 'Uno', 1], [30, 0, 'a', 'Uno', 1], [40, 1, 'a', 'Uno', 2], [50, 0, 'a', 'Dos', 3], [80, 0, 'r', 'Dos', 3]], l: [[[[1, 'Uno', 1], [2, 'Dos', 3]], [[12, 'Tres', 4]]], [[[1, 'Uno', 2]], []]] }, actas = { [p.id]: A };
+  const J = jugadores(dobles(dobles(actas)), [p]), v = id => ['min', 'am', 'ro'].map(k => J[id][k]);
+  assert.deepEqual([1, 2, 3].map(v), [[72, 0, 1], [90, 1, 0], [80, 1, 1]]); assert.deepEqual(J[1].l[0].hechos, [[10, 'g'], [72, 'd'], [30, 'a']]); assert.equal(J[4].l[0].r, null); assert.equal(dobles(null), null);
 });
 test('cada jugador suma lo suyo, aunque haya dos que se llamen igual', () => {
   const p = { id: '1-car-his', j: 1, a: 'car', b: 'his', x: 2, y: 1 }, J = jugadores({ [p.id]: { v: 3, ...encaja(leeActa(acta(GOLES), EQ), p) } }, [p]), v = (id, ...k) => k.map(x => J[id][x]);

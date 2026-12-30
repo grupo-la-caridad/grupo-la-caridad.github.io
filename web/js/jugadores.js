@@ -1,9 +1,15 @@
 // Las cuentas de cada jugador, sacadas de las actas. Sin página, para poder probarlas.
 
+// En el acta, la segunda amarilla de uno es otra amarilla más, sin decir que lo expulsan: aquí pasa a ser 'd'.
+// Así salen las mismas cuentas que en los comunicados: una expulsión y ninguna amarilla de las que se acumulan
+export function dobles(actas) {
+  for (const A of Object.values(actas || {})) { const una = new Set(); for (const t of [...(A.t || [])].sort((a, b) => a[0] - b[0])) { const k = `${t[1]}-${t[4] || t[3]}`; if (t[2] !== 'a' || !(t[4] || t[3])) continue; if (una.has(k)) t[2] = 'd'; una.add(k); } }
+  return actas;
+}
 // Cuánto jugó uno: [minuto en el que entra, minuto en el que sale], o null si no salió del banquillo
 function rato(id, titular, A) {
   const en = titular ? 0 : A.c.find(c => c[4] === id)?.[0]; if (en === undefined) return null;
-  const sale = A.c.find(c => c[5] === id && c[0] >= en)?.[0] ?? Infinity, roja = A.t.find(t => t[4] === id && t[2] === 'r' && t[0] >= en)?.[0] ?? Infinity;
+  const sale = A.c.find(c => c[5] === id && c[0] >= en)?.[0] ?? Infinity, roja = A.t.find(t => t[4] === id && t[2] !== 'a' && t[0] >= en)?.[0] ?? Infinity;
   return [en, Math.min(sale, roja)];
 }
 // El descuento no cuenta: un partido entero son 90. A quien entra al final se le pone uno
@@ -17,9 +23,9 @@ export function jugadores(actas, partidos) {
     A.l.forEach((lado, s) => lado.forEach((grupo, k) => { for (const [d, n, id] of grupo) {
       if (!id) continue; const j = J[id] ||= { id, n, l: [], dor: {} }, r = rato(id, !k, A), dentro = g => r && g[0] >= r[0] && g[0] <= r[1], [gf, gc] = s ? [p.y, p.x] : [p.x, p.y];
       if (n.length > j.n.length) j.n = n; j.e = s ? p.b : p.a; if (d) j.dor[d] = (j.dor[d] || 0) + 1; // a veces el acta trae solo el mote: vale el nombre más completo
-      const g = A.g || [], suyos = g.filter(x => x[4] === id);
+      const g = A.g || [], suyos = g.filter(x => x[4] === id), tar = A.t.filter(t => t[4] === id), ex = tar.filter(t => t[2] !== 'a');
       j.l.push({ p, casa: !s, e: j.e, rival: s ? p.a : p.b, tit: !k, r, min: r ? minutos(r) : 0, g: suyos.filter(x => x[3] !== 'o').length, pen: suyos.filter(x => x[3] === 'p').length, pp: suyos.filter(x => x[3] === 'o').length,
-        am: A.t.filter(t => t[4] === id && t[2] === 'a').length, ro: A.t.filter(t => t[4] === id && t[2] === 'r').length, res: gf > gc ? 'G' : gf < gc ? 'P' : 'E', con: g.filter(x => x[1] === s && dentro(x)).length, contra: g.filter(x => x[1] !== s && dentro(x)).length });
+        am: ex.some(t => t[2] === 'd') ? 0 : tar.length - ex.length, ro: ex.length, hechos: [...suyos.map(x => [x[0], x[3] === 'o' ? 'o' : 'g']), ...tar.map(t => [t[0], t[2]])], res: gf > gc ? 'G' : gf < gc ? 'P' : 'E', con: g.filter(x => x[1] === s && dentro(x)).length, contra: g.filter(x => x[1] !== s && dentro(x)).length });
     } }));
   }
   for (const j of Object.values(J)) {

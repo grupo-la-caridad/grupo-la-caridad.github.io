@@ -52,24 +52,45 @@ function detalles(j) {
   if (j.pj) o.push([`${j.con}–${j.contra}`, 'goles a favor y en contra de su equipo mientras está en el campo']);
   return o;
 }
-const hizo = m => !m.r ? 'No jugó' : m.tit ? (m.min >= 90 ? 'Titular, todo el partido' : `Titular, ${plural(m.min, 'minuto', 'minutos')}`) : `Entró en el ${Math.floor(m.r[0])}, ${plural(m.min, 'minuto', 'minutos')}`;
-const marcas = m => `${m.g ? `<span class="tan">${BALON}${m.g > 1 ? m.g : ''}<span class="sr">${m.g === 1 ? ' un gol' : ' goles'}</span></span>` : ''}${m.am ? `<i class="tar"></i>${m.am > 1 ? '<i class="tar"></i>' : ''}<span class="sr">amarilla</span>` : ''}${m.ro ? '<i class="tar r"></i><span class="sr">expulsión</span>' : ''}`;
+
+/* ---------- partido a partido, dibujado ---------- */
+const figura = d => `<svg class="fig" viewBox="0 0 44 44" aria-hidden="true">${d}</svg>`;
+const FIG = {
+  titular: figura('<circle class="cab" cx="27" cy="7.5" r="4.6"/><path d="M27 16.5l6 4.5 5.5-3.5M22 17l-8 2.5-2 6M20 28l8.5 3.5-2 9M18.5 28l-3.5 7.5-8 1"/><path class="cam" d="M24.5 17l-4 9"/><circle class="bal" cx="37.5" cy="37.5" r="4.3"/>'),
+  entra: figura('<circle class="cab" cx="17" cy="7.5" r="4.6"/><path d="M11 17.5l-2 9.5M23 17.5l2 9.5M14.5 29v11.5M19.5 29v11.5"/><path class="cam" d="M17 18v8.5"/><path class="en" d="M36 29V13M30.5 18.5l5.5-5.5 5.5 5.5"/>'),
+  banquillo: figura('<path class="fino" d="M5 5.5h25c6 0 10 4 10 10V41"/><circle class="cab" cx="25" cy="13.5" r="4.4"/><path d="M26 33H14.5L13 41M25 23.5L18.5 28"/><path class="cam" d="M27.5 23.5V30"/><path class="fino" d="M20 37.5h20M32 37.5V41"/>'),
+  no: figura('<path class="fino" d="M22 14.5c0-3 3.8-3 3.8-6a3.8 3.8 0 0 0-7.6 0M16 15.5L5.5 21 9 28.5l4.5-2V40h17V26.5l4.5 2 3.5-7.5L28 15.5c-1.5 3.5-10.5 3.5-12 0z"/>'),
+};
+const min90 = t => Math.min(90, Math.floor(t));
+const MARCA = { g: BALON, o: BALON.replace('balon', 'balon pp'), a: '<i class="tar"></i>', r: '<i class="tar r"></i>', d: '<i class="tar d"></i>', en: '<i class="fle">↑</i>', sa: '<i class="fle sa">↓</i>' };
+const DICE = { g: 'gol', o: 'gol en propia puerta', a: 'amarilla', r: 'expulsión', d: 'segunda amarilla y expulsión' };
+const dicho = m => m.hechos.map(([t, k]) => `${DICE[k]} en el ${min90(t)}`).join(', ');
+// Los 90 minutos: en color, el rato que estuvo en el campo, y cada cosa en su minuto. Las que caen casi a la vez se separan para que se vean todas
+function noventa(m) {
+  const [en, sa] = [min90(m.r[0]), min90(m.r[1])], echado = m.hechos.some(([, k]) => k === 'r' || k === 'd');
+  const l = [...(m.tit ? [] : [[en, 'en']]), ...m.hechos.map(([t, k]) => [min90(t), k]), ...(m.r[1] < Infinity && !echado ? [[sa, 'sa']] : [])].sort((a, b) => a[0] - b[0]), x = l.map(([t]) => Math.max(3, t / 0.9)), AIRE = 8.5;
+  for (let k = 1; k < x.length; k++) x[k] = Math.max(x[k], x[k - 1] + AIRE);
+  for (let k = x.length - 1, tope = 100; k >= 0; k--, tope -= AIRE) x[k] = Math.min(x[k], tope);
+  return `<span class="noventa" aria-hidden="true"><i class="rato" style="left:${(en / 0.9).toFixed(1)}%;width:${Math.max(3, (sa - en) / 0.9).toFixed(1)}%"></i>${l.map(([, k], n) => `<span style="left:${x[n].toFixed(1)}%">${MARCA[k]}</span>`).join('')}</span>`;
+}
+function filaPartido(p, i, m) {
+  const casa = m ? m.casa : p.a === i, r = casa ? p.b : p.a, gf = casa ? p.x : p.y, gc = casa ? p.y : p.x, min = m?.r && plural(m.min, 'minuto', 'minutos');
+  const que = !m ? 'No convocado' : !m.r ? `En el banquillo, no jugó${m.hechos.length ? `: ${dicho(m)}` : ''}` : m.tit ? (m.min >= 90 ? 'Titular, todo el partido' : `Titular, ${min}`) : `Salió del banquillo, ${min}`;
+  return `<a class="jp${m?.r ? '' : ' sin'}" href="#partido-${p.id}">${FIG[!m ? 'no' : !m.r ? 'banquillo' : m.tit ? 'titular' : 'entra']}<span class="riv">${escudo(r, 24)}<b>${nomT(r)}</b><span class="r">${p.x}–${p.y}</span>${gep(gf > gc ? 'G' : gf < gc ? 'P' : 'E')}</span>${m?.r ? noventa(m) : ''}<span class="que">J${p.j}. ${que}.${m?.r && m.hechos.length ? `<span class="sr"> ${dicho(m)}</span>` : ''}</span></a>`;
+}
 
 export function jugador(arg) {
   if (!S.actas && S.conActa.size) return { titulo: 'Jugador', nav: 'equipos', html: '<div class="cuerpo"><section class="panel" style="min-height:70vh"><h1>Un momento…</h1></section></div>' };
   const j = todos()[arg]; if (!j) return null; const i = j.e, por = Object.fromEntries(j.l.map(m => [m.p.id, m]));
   // El aviso de sanción sale de los comunicados, que van por nombre: solo si no hay dos iguales en el equipo
   const c = S.castigos.filter(x => x.e === i && x.n === j.n), solo = c.length === 1 && Object.values(J).filter(x => x.e === i && x.n === j.n).length === 1 ? c[0] : null, aviso = solo?.pend ? `Sancionado: ${solo.pend === 1 ? 'le queda' : 'le quedan'} ${plural(solo.pend, 'partido', 'partidos')}.` : solo?.aper ? 'Está a una amarilla de la sanción.' : '';
-  const ps = N.orden([...new Map([...conFicha(i).map(m => m.p), ...j.l.map(m => m.p)].map(p => [p.id, p])).values()]).reverse(), fila = p => {
-    const m = por[p.id], casa = m ? m.casa : p.a === i, r = casa ? p.b : p.a, gf = casa ? p.x : p.y, gc = casa ? p.y : p.x;
-    return `<a class="suyo${m?.r ? '' : ' fuera'}" href="#partido-${p.id}">${gep(gf > gc ? 'G' : gf < gc ? 'P' : 'E')}${escudo(r, 28)}<span class="q"><b>${nomT(r)}</b><span>J${p.j}. ${m ? hizo(m) : 'No convocado'}</span></span><span class="r hizo">${m ? marcas(m) : ''}<span>${p.x}–${p.y}</span></span></a>`;
-  };
+  const ps = N.orden([...new Map([...conFicha(i).map(m => m.p), ...j.l.map(m => m.p)].map(p => [p.id, p])).values()]).reverse();
   const html = `${insignia(i, `<h1>${esc(j.n)}</h1><p><a href="#equipo-${i}">${nomT(i)}</a>${j.d ? `, dorsal ${j.d}` : ''}.</p>${aviso ? `<p><b>${aviso}</b></p>` : ''}`)}
 <div class="cuerpo dos"><div class="col">
   ${panel('Esta temporada', `${totales(j)}${fuente(i)}`)}
   ${j.pj ? panel('En detalle', frasesHtml(detalles(j))) : ''}
 </div><div class="col">
-  ${panel('Partido a partido', `<div class="lista">${ps.map(fila).join('')}</div>`)}
+  ${panel('Partido a partido', `<div class="lista" style="--t:${tinte(i)}">${ps.map(p => filaPartido(p, i, por[p.id])).join('')}</div><p class="nota">La barra son los 90 minutos: en color, los que estuvo en el campo.</p>`)}
 </div></div>`;
   return { titulo: `${j.n}, ${nom(i)}`, nav: 'equipos', html };
 }

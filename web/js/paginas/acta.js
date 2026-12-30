@@ -10,7 +10,7 @@ const fuente = A => `<p class="nota">Del acta de la <a href="https://www.asturfu
 
 const ju = (n, id) => id ? `<a class="ju" href="#jugador-${id}">${esc(n)}</a>` : esc(n);
 function hechos(p, A) {
-  const m = [0, 0], l = [...(A.g || []).map(([t, s, n, k, id]) => ({ t, s, o: 0, h: () => { m[s]++; return `<b>${ju(n, id)}</b>${k === 'p' ? ' <small>de penalti</small>' : k === 'o' ? ' <small>en propia puerta</small>' : ''}`; }, gol: true })), ...A.t.map(([t, s, c, n, id]) => ({ t, s, o: 1, h: () => `<span><i class="tar ${c}"></i>${n ? `<span class="sr">${c === 'r' ? 'Expulsión de' : 'Amarilla a'} </span>${ju(n, id)}` : c === 'r' ? 'Expulsión' : 'Amarilla'}</span>` }))];
+  const m = [0, 0], l = [...(A.g || []).map(([t, s, n, k, id]) => ({ t, s, o: 0, h: () => { m[s]++; return `<b>${ju(n, id)}</b>${k === 'p' ? ' <small>de penalti</small>' : k === 'o' ? ' <small>en propia puerta</small>' : ''}`; }, gol: true })), ...A.t.map(([t, s, c, n, id]) => ({ t, s, o: 1, h: () => `<span><i class="tar ${c}"></i>${n ? `<span class="sr">${c === 'a' ? 'Amarilla a' : c === 'd' ? 'Segunda amarilla y expulsión de' : 'Expulsión de'} </span>${ju(n, id)}` : c === 'a' ? 'Amarilla' : 'Expulsión'}</span>` }))];
   const cam = new Map(); for (const [t, s, en, sa, ie, is] of A.c) { const k = `${t}-${s}`; if (!cam.has(k)) cam.set(k, { t, s, o: 2, v: [] }); cam.get(k).v.push([ju(en, ie), ju(sa, is)]); } // los cambios a la vez, juntos
   for (const c of cam.values()) l.push({ ...c, h: () => c.v.map(([en, sa]) => `<span class="cam"><span class="en"><span class="sr">Entra </span>${en}</span><span class="sa"><span class="sr">Sale </span>${sa}</span></span>`).join('') });
   l.sort((x, y) => x.t - y.t || x.o - y.o); let des = false, h = '';

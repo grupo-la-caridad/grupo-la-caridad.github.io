@@ -1,4 +1,5 @@
 // Arranque, rutas y acciones.
+import { dobles } from './jugadores.js';
 import { S, N, pon, sigue, guarda, jornada, pron, nom, alDia } from './liga.js';
 import { simbolos, usaOficiales } from './escudos.js';
 import { tinte, icono, oscuro } from './piezas.js';
@@ -105,7 +106,7 @@ export async function trae() { const pronto = await window.PRONTO; window.PRONTO
 let actas = null;
 function pideActas() {
   if (window.LIGA || !S.conActa.size) return;
-  actas ??= fetch('datos/actas.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => { S.actas = d.partidos; }).catch(() => { actas = null; S.actas ??= {}; }).then(() => { if (CON_ACTAS.includes(ahora?.n)) repinta(); });
+  actas ??= fetch('datos/actas.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => { S.actas = dobles(d.partidos); }).catch(() => { actas = null; S.actas ??= {}; }).then(() => { if (CON_ACTAS.includes(ahora?.n)) repinta(); });
 }
 async function refresca() { // al volver a la web después de un rato, por si hay resultados nuevos
   if (window.LIGA || document.hidden || Date.now() - visto < 12e4) return; visto = Date.now();
