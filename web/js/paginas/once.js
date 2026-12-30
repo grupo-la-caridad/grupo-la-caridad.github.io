@@ -1,10 +1,11 @@
-// El once probable de los dos equipos, colocado en el campo, en la página del próximo partido de alguno de los dos. Sale de las últimas alineaciones.
+// El once probable de los dos equipos, colocado en el campo, en la página del próximo partido de alguno de los dos: sale de las últimas alineaciones.
+// Y el once ideal de cada equipo, en su plantilla: los que más veces han sido titulares.
 import { S, bajasDe } from '../liga.js';
 import { esc, panel } from '../piezas.js';
-import { onceProbable, aciertoOnce } from '../jugadores.js';
+import { onceProbable, onceIdeal, aciertoOnce } from '../jugadores.js';
 import { coloca } from '../colocar.js';
 import { PUESTOS, ATRAS } from '../puestos.js';
-import { fichaDe, quien } from './jugador.js';
+import { fichaDe, quien, fuente } from './jugador.js';
 import { cesped, eligeEquipo } from './cesped.js';
 import { ui } from '../ui.js';
 
@@ -29,4 +30,11 @@ export function once(p) {
     ${o.duda ? `<p><b>Portero, en duda.</b> ${esc(quien(o.por).n)} ha sido titular en ${o.de(o.por)} de los ${o.n} últimos y ${esc(quien(o.duda).n)}, en ${o.de(o.duda)}.</p>` : ''}
     ${o.cerca.length ? `<p><b>Cerca de entrar:</b> ${nombres(o.cerca)}.</p>` : ''}
     <p class="nota">${aprox ? 'Los puestos son aproximados: el acta no los dice y se deducen del dorsal, los cambios y los goles. ' : ''}No es oficial: sale de las actas de la <a href="https://www.asturfutbol.es/" target="_blank" rel="noopener">Federación Asturiana</a>.${suele()}</p>`, { cl: 'o2' });
+}
+export function ideal(i) {
+  if (!S.conActa.size) return ''; if (!S.actas) return panel('Once ideal', '<p class="nota" style="min-height:560px">Un momento…</p>');
+  const o = onceIdeal(S.actas, S.hist[i], { min: id => quien(id)?.min || 0, linea: linea(i) }); if (!o) return '';
+  const { filas, aprox } = coloca(o.once, S.actas, S.hist[i], PUESTOS[i], ATRAS[i]);
+  return panel('Once ideal', `${cesped(i, [...filas, [o.por]], id => ({ d: quien(id).d }))}
+    <p>Los que más veces han sido titulares esta temporada.${aprox ? ' Los puestos son aproximados.' : ''}</p>${fuente(i)}`);
 }

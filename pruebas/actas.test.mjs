@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { deduce, coloca } from '../web/js/colocar.js';
 import { actasDe, leeActa, encaja, horasDe, ponHoras, cercanas, toca } from '../herramientas/actas.mjs';
 import { corto } from '../herramientas/lee.mjs';
-import { jugadores, empareja, porCuartos, dobles, coincide, deSuplente, porOrden, enDos, conApellido, onceProbable, aciertoOnce, porSancion } from '../web/js/jugadores.js';
+import { jugadores, empareja, porCuartos, dobles, coincide, deSuplente, porOrden, enDos, conApellido, onceProbable, onceIdeal, aciertoOnce, porSancion } from '../web/js/jugadores.js';
 import { leeJson, conMina } from '../herramientas/comun.mjs';
 import * as L from '../web/js/liga.js';
 import { deQuienEs } from '../web/js/piezas.js';
@@ -107,6 +107,13 @@ test('el once probable: manda lo reciente, el portero va aparte y no entran los 
   assert.equal(onceProbable(actas, h, { fuera: new Set([3, 4]) }), null); // no llegan a once
   const d = onceProbable(actas, h, { linea: id => id < 8 || id === 20 ? 'def' : id === 8 ? 'ext' : 'med' }); assert.equal(d, null); // siete defensas: no salen diez
   assert.equal(aciertoOnce(actas, [h]), 0); for (const k of ['e', 'f']) juega(k, once(13, ...diez.slice(1), 20)); assert.equal(aciertoOnce(actas, [h]), 11);
+});
+test('el once ideal: los que más veces han sido titulares, con un solo portero', () => {
+  const actas = {}, h = [], juega = (k, l, casa = true, v = 3) => { const f = l.map(id => [id, `J${id}`, id]); actas[k] = { v, l: casa ? [[f, []], [[], []]] : [[[], []], [f, []]] }; h.push({ p: { id: k }, casa }); };
+  assert.equal(onceIdeal(actas, h), null); juega('a', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]); juega('b', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12], false); juega('c', [13, 20, 3, 4, 5, 6, 7, 8, 9, 10, 12]); juega('d', [13, 20, 3, 4, 5, 6, 7, 8, 9, 10, 0]);
+  const M = { 1: 90, 13: 200, 2: 100, 20: 180, 12: 170 }, o = onceIdeal(actas, h, { min: id => M[id] || 0 }), en = [...o.once].sort((a, b) => a - b);
+  assert.equal(o.por, 13); assert.deepEqual(en, [3, 4, 5, 6, 7, 8, 9, 10, 12, 20]); // 2, 12 y 20 empatan a dos: entran los de más minutos
+  assert.equal(onceIdeal(actas, h, { linea: id => id < 9 ? 'def' : 'med' }).once.filter(id => id < 9).length, 5); // no caben más de cinco defensas
 });
 test('el titular que vuelve de una sanción entra en el once probable', () => {
   const diez = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11], h = 'abcd'.split('').map(id => ({ p: { id }, casa: true })), l = ids => [[ids.map(id => [id, `J${id}`, id]), []], [[], []]];
