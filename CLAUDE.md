@@ -54,6 +54,7 @@ Hacen falta Node 22 o más nuevo y Chrome. No hay dependencias ni nada que compi
   - la pestaña Récords: de ella quedan las rachas más largas, en «Rachas»;
   - en Partidos, «Tu quiniela» y «El calendario de un equipo» (el de cada uno está en su ficha, en «Partidos»); en Tabla, «Puntos de más y de menos»; en Tarjetas, «Juego limpio» y «Tarjetas en cada jornada»;
   - en Estadísticas → Equipos (antes «Goles»), los goleadores (tienen su apartado), «Gol a gol», «En casa», «Fuera» y «Racha marcando»;
+  - en la ficha de un partido, los cinco últimos de cada equipo y, si ya se jugó, «Los dos equipos, hoy» (30 de diciembre de 2026);
   - en Previsión, «Cómo han cambiado las opciones».
 
 ## Los datos
