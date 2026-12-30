@@ -28,5 +28,5 @@ export function once(p) {
     ${cesped(i, [...filas, [o.por]], id => ({ d: quien(id).d, pie: `${o.de(id)} de ${o.n}` }))}
     ${o.duda ? `<p><b>Portero, en duda.</b> ${esc(quien(o.por).n)} ha sido titular en ${o.de(o.por)} de los ${o.n} últimos y ${esc(quien(o.duda).n)}, en ${o.de(o.duda)}.</p>` : ''}
     ${o.cerca.length ? `<p><b>Cerca de entrar:</b> ${nombres(o.cerca)}.</p>` : ''}
-    <p class="nota">Debajo de cada uno, cuántos de los ${o.n} últimos partidos empezó de titular, sin contar los que se perdió por sanción.${aprox ? ' Los puestos son aproximados: el acta no los dice y se deducen del dorsal, los cambios y los goles.' : ''} No es oficial: sale de las actas de la <a href="https://www.asturfutbol.es/" target="_blank" rel="noopener">Federación Asturiana</a>.${suele()}</p>`, { cl: 'o2' });
+    <p class="nota">${aprox ? 'Los puestos son aproximados: el acta no los dice y se deducen del dorsal, los cambios y los goles. ' : ''}No es oficial: sale de las actas de la <a href="https://www.asturfutbol.es/" target="_blank" rel="noopener">Federación Asturiana</a>.${suele()}</p>`, { cl: 'o2' });
 }
