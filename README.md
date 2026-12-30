@@ -30,6 +30,8 @@ Hay tres webs de origen. A las dos primeras, cada pasada les hace nueve o diez c
 
 Los horarios se miran cada dos horas o más, solo los de las jornadas cercanas.
 
+El tiempo que hará en los partidos de la próxima semana sale de [Open-Meteo](https://open-meteo.com/), en una sola consulta cada dos horas o más.
+
 Cuando no dicen lo mismo, en los marcadores vale futbolasturiano.es; en el día y la hora, la federación, y si allí aún no están, La Mina, y en el campo, La Mina. El campo lo dice el partido de la ida, y el de la vuelta se juega en el otro. La ficha del partido lo avisa hasta que alguien que lo sabe lo confirma en `datos/aclarado.json`.
 
 Si una de las dos no contesta, o si lo que llega no cuadra (desaparecen resultados, las tarjetas bajan de golpe, a un equipo le salen más goleadores que goles), se queda con los últimos datos buenos.

@@ -65,7 +65,7 @@ export function recalcula() {
     if (t && /^\d{4}-\d\d-\d\d$/.test(t.f || '')) p.f = t.f; if (t && /^\d\d:\d\d$/.test(t.h || '')) p.h = t.h;
     if (r && entero(r.x) && entero(r.y)) { p.x = r.x; p.y = r.y; } return p;
   });
-  S.porId = Object.fromEntries(S.partidos.map(p => [p.id, p])); S.noticias = DATOS.noticias || []; S.tarjetas = DATOS.tarjetas; S.hecho = DATOS.hecho || {}; S.oficiales = DATOS.oficiales || {}; S.previas = DATOS.previas || [];
+  S.porId = Object.fromEntries(S.partidos.map(p => [p.id, p])); S.noticias = DATOS.noticias || []; S.tiempo = DATOS.tiempo; S.tarjetas = DATOS.tarjetas; S.hecho = DATOS.hecho || {}; S.oficiales = DATOS.oficiales || {}; S.previas = DATOS.previas || [];
   const js = S.partidos.filter(N.jugado); S.jug = Math.max(1, ...js.map(p => p.j));
   // La última jornada con más de la mitad de los partidos jugados: la que se enseña como «última»
   S.ult = Math.max(1, ...Array.from({ length: 30 }, (_, k) => k + 1).filter(j => js.filter(p => p.j === j).length > 3));
@@ -93,6 +93,11 @@ export const jornada = j => N.orden(S.partidos.filter(p => p.j === j));
 // Mientras no hay horarios, la web de origen pone los ocho partidos a las 12:00 del mismo día: esa hora no vale como dato,
 // salvo que la federación o La Mina del Fútbol ya tengan la buena (`ok`).
 export const provisional = p => p.h === '12:00' && !p.ok && !N.jugado(p) && (p.sin || jornada(p.j).filter(o => o.relleno || (o.h === '12:00' && o.f === p.f)).length > 5);
+// El tiempo previsto para un partido: solo si se miró hace menos de un día y el partido sigue a la misma hora
+export function tiempoDe(p, ahora = Date.now()) {
+  const [f, h, cielo, grados, litros, prob, viento, rachas, antes] = S.tiempo?.partidos[p.id] || [];
+  return f === p.f && h === p.h && !N.jugado(p) && !provisional(p) && ahora - Date.parse(S.tiempo.visto) < 864e5 ? { cielo, grados, litros, prob, viento, rachas, antes } : null;
+}
 export const pron = p => S.pron_[p.id] ||= N.pronostico(S.modelo, p.a, p.b);
 
 /* ---------- goleadores ---------- */

@@ -1,5 +1,5 @@
 // Busca resultados, horarios, sanciones y titulares nuevos en futbolasturiano.es, los comprueba con La Mina del Fútbol,
-// que además pone los goleadores, añade los horarios y las actas de la federación y lo guarda todo en datos/.
+// que además pone los goleadores, añade los horarios y las actas de la federación y el tiempo que hará, y lo guarda todo en datos/.
 // Pide lo mínimo: ocho o nueve consultas en cada pasada, con pausas, y los comunicados y los goleadores solo cuando toca.
 // Si una web de origen no contesta o lo que llega no cuadra, se queda con lo que había.
 // Uso: node herramientas/actualiza.mjs [--comunicados] [--goleadores]
@@ -8,6 +8,7 @@ import { pide, UA } from './red.mjs';
 import * as L from './lee.mjs';
 import * as M from './mina.mjs';
 import * as F from './actas.mjs';
+import { pideTiempo } from './tiempo.mjs';
 import * as N from '../web/js/nucleo.js';
 
 const API = 'https://www.futbolasturiano.es/wp-json', LIGA = 650, TEMPORADA = 403, TABLA = 18572, CATEGORIA = 23, PAGINA = 'https://www.futbolasturiano.es/categoria/3asturfutbol/';
@@ -81,6 +82,9 @@ await intenta('Sanciones', async () => {
 /* titulares */
 let noticias = D.noticias;
 await intenta('Titulares', async () => { noticias = L.titulares((await pide(`${API}/wp/v2/posts?categories=${CATEGORIA}&per_page=30&_fields=date,link,title`)).d, D.noticias); });
+
+/* el tiempo de los próximos partidos */
+if (F.toca(D.tiempo?.visto)) await intenta('El tiempo', async () => { escribeJson('tiempo.json', { visto: ahora, partidos: await pideTiempo(objetos) }); });
 
 if (castigos) escribeJson('castigos.json', castigos);
 

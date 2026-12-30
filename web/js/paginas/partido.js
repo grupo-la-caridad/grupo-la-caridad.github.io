@@ -6,6 +6,7 @@ import { escudo } from '../escudos.js';
 import { deDos } from './goleadores.js';
 import { conLink } from './jugador.js';
 import { delActa } from './acta.js';
+import { elTiempo } from '../cielo.js';
 
 const pts5 = i => S.hist[i].slice(-5).reduce((a, m) => a + (m.r === 'G' ? 3 : m.r === 'E' ? 1 : 0), 0);
 export function comparacion(a, b, { sede = false } = {}) {
@@ -57,7 +58,7 @@ export function partido(id) {
   ${j ? '' : bajas(p)}
   ${!j && marcan(p.a).length && marcan(p.b).length ? panel('Quién marca los goles', deDos(p.a, p.b), { mas: enlace('#goleadores', 'Goleadores'), cl: 'o3' }) : ''}
 </div><div class="col">
-  ${onces}
+  ${onces}${elTiempo(p)}
   ${j ? '' : enJuego(p).replace('class="panel ', 'class="panel o8 sube ')}
   ${ganchos.partido?.(p) || ''}
   ${[p.a, p.b].map(i => { const l = antes(i); return l.length ? panel(`Los ${NUM[l.length]} ${j ? 'anteriores' : 'últimos'} ${del(i)}`, lista(l, m => suyo(m.p, i)), { mas: enlace(`#equipo-${i}`, 'Ficha'), cl: 'o4' }) : ''; }).join('')}

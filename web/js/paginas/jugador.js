@@ -65,18 +65,21 @@ const min90 = t => Math.min(90, Math.floor(t));
 const MARCA = { g: BALON, o: BALON.replace('balon', 'balon pp'), a: '<i class="tar"></i>', r: '<i class="tar r"></i>', d: '<i class="tar d"></i>', en: '<i class="fle">↑</i>', sa: '<i class="fle sa">↓</i>' };
 const DICE = { g: 'gol', o: 'gol en propia puerta', a: 'amarilla', r: 'expulsión', d: 'segunda amarilla y expulsión' };
 const dicho = m => m.hechos.map(([t, k]) => `${DICE[k]} en el ${min90(t)}`).join(', ');
-// Los 90 minutos: en color, el rato que estuvo en el campo, y cada cosa en su minuto. Las que caen casi a la vez se separan para que se vean todas
+// Los 90 minutos: en color, el rato que estuvo en el campo. Las flechas van siempre en su minuto; los goles y las tarjetas, también,
+// y si caen casi a la vez se separan un poco, sin salirse nunca de ese rato
 function noventa(m) {
-  const [en, sa] = [min90(m.r[0]), min90(m.r[1])], echado = m.hechos.some(([, k]) => k === 'r' || k === 'd');
-  const l = [...(m.tit ? [] : [[en, 'en']]), ...m.hechos.map(([t, k]) => [min90(t), k]), ...(m.r[1] < Infinity && !echado ? [[sa, 'sa']] : [])].sort((a, b) => a[0] - b[0]), x = l.map(([t]) => Math.max(3, t / 0.9)), AIRE = 8.5;
-  for (let k = 1; k < x.length; k++) x[k] = Math.max(x[k], x[k - 1] + AIRE);
-  for (let k = x.length - 1, tope = 100; k >= 0; k--, tope -= AIRE) x[k] = Math.min(x[k], tope);
-  return `<span class="noventa" aria-hidden="true"><i class="rato" style="left:${(en / 0.9).toFixed(1)}%;width:${Math.max(3, (sa - en) / 0.9).toFixed(1)}%"></i>${l.map(([, k], n) => `<span style="left:${x[n].toFixed(1)}%">${MARCA[k]}</span>`).join('')}</span>`;
+  const [en, sa] = m.r.map(t => min90(t) / 0.9), echado = m.hechos.some(([, k]) => k === 'r' || k === 'd'), doble = m.hechos.find(([, k]) => k === 'd');
+  // Dos amarillas en el mismo minuto se ven ya en la doble: no hace falta la primera
+  const l = m.hechos.filter(([t, k]) => !(k === 'a' && doble && min90(t) === min90(doble[0]))).sort((a, b) => a[0] - b[0]), BORDE = Math.min(4, (sa - en) / 2), [lo, hi] = [en + BORDE, echado ? sa : sa - BORDE], aire = Math.min(8.5, (hi - lo) / (l.length - 1 || 1)), x = l.map(([t]) => Math.max(lo, min90(t) / 0.9));
+  for (let k = 1; k < x.length; k++) x[k] = Math.max(x[k], x[k - 1] + aire);
+  for (let k = x.length - 1, tope = hi; k >= 0; k--, tope -= aire) x[k] = Math.min(x[k], tope);
+  const pon = (v, k) => `<span class="${k}" style="left:${v.toFixed(1)}%">${MARCA[k]}</span>`;
+  return `<span class="noventa" aria-hidden="true"><i class="rato" style="left:${en.toFixed(1)}%;width:${Math.max(3, sa - en).toFixed(1)}%"></i>${m.tit ? '' : pon(en, 'en')}${m.r[1] < Infinity && !echado ? pon(sa, 'sa') : ''}${l.map(([, k], n) => pon(x[n], k)).join('')}</span>`;
 }
 function filaPartido(p, i, m) {
   const casa = m ? m.casa : p.a === i, r = casa ? p.b : p.a, gf = casa ? p.x : p.y, gc = casa ? p.y : p.x, min = m?.r && plural(m.min, 'minuto', 'minutos');
-  const que = !m ? 'No convocado' : !m.r ? `En el banquillo, no jugó${m.hechos.length ? `: ${dicho(m)}` : ''}` : m.tit ? (m.min >= 90 ? 'Titular, todo el partido' : `Titular, ${min}`) : `Salió del banquillo, ${min}`;
-  return `<a class="jp${m?.r ? '' : ' sin'}" href="#partido-${p.id}">${FIG[!m ? 'no' : !m.r ? 'banquillo' : m.tit ? 'titular' : 'entra']}<span class="riv">${escudo(r, 24)}<b>${nomT(r)}</b><span class="r">${p.x}–${p.y}</span>${gep(gf > gc ? 'G' : gf < gc ? 'P' : 'E')}</span>${m?.r ? noventa(m) : ''}<span class="que">J${p.j}. ${que}.${m?.r && m.hechos.length ? `<span class="sr"> ${dicho(m)}</span>` : ''}</span></a>`;
+  const roja = m?.hechos.find(([, k]) => k !== 'g' && k !== 'o' && k !== 'a')?.[1], que = !m ? 'No convocado' : !m.r ? `En el banquillo, no jugó${m.hechos.length ? `: ${dicho(m)}` : ''}` : m.tit ? (m.min >= 90 && !roja ? 'Titular, todo el partido' : `Titular, ${min}`) : `Salió del banquillo, ${min}`, echan = m?.r && roja ? ` Expulsado${roja === 'd' ? ' por dos amarillas' : ''}.` : '';
+  return `<a class="jp${m?.r ? '' : ' sin'}" href="#partido-${p.id}">${FIG[!m ? 'no' : !m.r ? 'banquillo' : m.tit ? 'titular' : 'entra']}<span class="riv">${escudo(r, 24)}<b>${nomT(r)}</b><span class="r">${p.x}–${p.y}</span>${gep(gf > gc ? 'G' : gf < gc ? 'P' : 'E')}</span>${m?.r ? noventa(m) : ''}<span class="que">J${p.j}. ${que}.${echan}${m?.r && m.hechos.length ? `<span class="sr"> ${dicho(m)}</span>` : ''}</span></a>`;
 }
 
 export function jugador(arg) {
