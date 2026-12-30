@@ -97,6 +97,11 @@ export function porSancion(l, lado) {
   l.forEach((A, k) => { for (const [, s, c, , id] of A.t || []) { if (!id || s !== lado[k]) continue; if (c === 'a') { am[id] = (am[id] || 0) + 1; if (am[id] % 5) continue; } for (let q = k + 1; q < l.length && q <= k + (c === 'a' ? 1 : 3) && !va[q].has(id); q++) o.set(id, [...new Set([...(o.get(id) || []), q])]); } });
   return o;
 }
+// Los diez primeros de la lista que caben: ni el portero ni más de los que entran en cada línea
+function losDiez(l, por, linea) {
+  const once = [], van = {}; for (const id of l) { const s = linea(id), k = s === 'ext' ? 'del' : s; if (id === por || once.length === 10 || (k && van[k] >= CABEN[k])) continue; once.push(id); if (k) van[k] = (van[k] || 0) + 1; }
+  return once;
+}
 // historial: los partidos jugados del equipo, en orden. fuera: los que no pueden jugar. linea(id): su puesto, si se sabe, para no juntar a seis defensas.
 // Devuelve { por, once: los diez de campo, duda: el otro portero, cerca: los tres siguientes, n, de(id): en cuántos de los n últimos fue titular }
 export function onceProbable(actas, historial, { fuera = new Set(), linea = () => null } = {}) {
@@ -106,11 +111,16 @@ export function onceProbable(actas, historial, { fuera = new Set(), linea = () =
   // Los partidos que uno se perdió por sanción no le cuentan en contra: es como si no se hubieran jugado
   const no = porSancion(H.map(m => actas[m.p.id]), H.map(m => m.casa ? 0 : 1)), peso = k => PESO ** (l.length - 1 - k), todo = l.reduce((a, _, k) => a + peso(k), 0);
   for (const [id, ks] of no) for (const M of [P, C]) if (M.has(id)) M.set(id, M.get(id) * todo / (todo - ks.reduce((a, k) => a + peso(k), 0)));
-  const orden = M => [...M].sort((a, b) => b[1] - a[1]).map(x => x[0]), [por, ...otros] = orden(P), once = [], van = {};
-  for (const id of orden(C)) { const s = linea(id), k = s === 'ext' ? 'del' : s; if (id === por || once.length === 10 || (k && van[k] >= CABEN[k])) continue; once.push(id); if (k) van[k] = (van[k] || 0) + 1; }
+  const orden = M => [...M].sort((a, b) => b[1] - a[1]).map(x => x[0]), [por, ...otros] = orden(P), once = losDiez(orden(C), por, linea);
   if (!por || once.length < 10) return null;
   const de = id => l.filter((_, k) => !no.get(id)?.includes(k)).slice(-5).filter(t => t.includes(id)).length;
   return { por, once, duda: otros.find(id => de(id) > 1 && l.slice(-3).some(t => t[0] === id)) || 0, cerca: orden(C).filter(id => !once.includes(id) && id !== por && de(id)).slice(0, 3), n: Math.min(5, l.length), de };
+}
+// Los once que más veces han salido de titulares en toda la temporada; a igualdad, quien suma más minutos. Devuelve { por, once } o null si aún no hay once
+export function onceIdeal(actas, historial, { min = () => 0, linea = () => null } = {}) {
+  const P = new Map(), C = new Map(); for (const m of historial) { const A = actas?.[m.p.id]; if (A?.v >= 3) A.l[m.casa ? 0 : 1][0].forEach(([, , id], n) => { if (id) { const M = n ? C : P; M.set(id, (M.get(id) || 0) + 1); } }); }
+  const orden = M => [...M].sort((a, b) => b[1] - a[1] || min(b[0]) - min(a[0])).map(x => x[0]), por = orden(P)[0], once = losDiez(orden(C), por, linea);
+  return por && once.length === 10 ? { por, once } : null;
 }
 // Cuántos de los once acierta de media, probándolo en cada partido ya jugado solo con los de antes y sin los que ese día estaban sancionados
 export function aciertoOnce(actas, historiales) {

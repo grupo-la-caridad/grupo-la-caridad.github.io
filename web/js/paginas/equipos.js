@@ -9,6 +9,7 @@ import { calendario } from './partidos.js';
 import { camino } from './inicio.js';
 import { deEquipo } from './goleadores.js';
 import { plantilla, fuente } from './jugador.js';
+import { ideal } from './once.js';
 import { porCuartos } from '../jugadores.js';
 import { RACHAS } from './estadisticas.js';
 import { ui, ganchos } from '../ui.js';
@@ -69,6 +70,7 @@ export function equipo(arg) { // «car», o «car-plantilla» para otro apartado
   ${h.length ? panel('Resultados', lista([...h].reverse(), g => suyo(g.p, i))) : ''}
 </div>`,
     plantilla: () => `<div class="col">
+  ${ideal(i)}
   ${plantilla(i)}
 </div><div class="col">
   ${marcan(i).length ? panel(`Han marcado ${plural(marcan(i).length, 'jugador', 'jugadores')}`, deEquipo(i), { mas: enlace('#goleadores', 'Todo el grupo') }) : ''}

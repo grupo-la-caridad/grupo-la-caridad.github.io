@@ -1,4 +1,4 @@
-// El campo con las camisetas puestas en su sitio: lo usan el once probable y las alineaciones de cada partido jugado.
+// El campo con las camisetas puestas en su sitio: lo usan el once probable, el once ideal y las alineaciones de cada partido jugado.
 import { nomT } from '../liga.js';
 import { esc } from '../piezas.js';
 import { camiseta } from '../camisetas.js';

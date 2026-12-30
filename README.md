@@ -13,7 +13,7 @@ Web con los resultados, la clasificación, las estadísticas y las previsiones d
 - **Tabla**: total, en casa, fuera y últimas cinco, con los cinco últimos resultados de cada equipo por colores, y la evolución por jornadas.
 - **Estadísticas**: goles de cada equipo, las listas de jugadores (goles, tarjetas, minutos, minutos por gol y goles saliendo del banquillo) y las rachas más largas partido a partido.
 - **Previsión**: cómo puede acabar la liga, a quién animar esta jornada, qué pasaría si… y un cara a cara.
-- **Equipos**: ficha de cada uno, con su resumen, sus partidos, su plantilla y sus cifras, camisetas, campos y kilómetros de cada viaje.
+- **Equipos**: ficha de cada uno, con su resumen, sus partidos, su plantilla con el once que más ha jugado y sus cifras, camisetas, campos y kilómetros de cada viaje.
 - La lupa de arriba busca equipos y jugadores desde cualquier página.
 - Calendario de cada equipo al que suscribirse desde el móvil, tema claro u oscuro y uso sin conexión.
 
