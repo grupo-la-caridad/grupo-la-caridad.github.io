@@ -33,7 +33,7 @@ function alineaciones(p, A) {
   const goles = id => (A.g || []).filter(g => g[4] === id && g[3] !== 'o').length, tar = id => { const l = A.t.filter(t => t[4] === id).map(t => t[2]); return l.find(c => c !== 'a') || l[0]; };
   const entra = id => A.c.find(c => c[1] === s && c[4] === id)?.[0], sale = id => A.c.find(c => c[1] === s && c[5] === id)?.[0];
   const gol = id => { const n = goles(id); return n ? `<span class="gols"><span class="sr">${n === 1 ? 'Un gol' : `${n} goles`}</span>${BALON}${n > 1 ? `<span aria-hidden="true">${n}</span>` : ''}</span>` : ''; };
-  const carta = id => { const c = tar(id); return c ? `<i class="tar ${c}"><span class="sr">${c === 'a' ? 'Amarilla' : 'Expulsado'}</span></i>` : ''; };
+  const carta = id => { const c = tar(id); return c ? `<i class="tar ${c}"><span class="sr">${c === 'a' ? 'Amarilla' : c === 'd' ? 'Expulsado por dos amarillas' : 'Expulsado'}</span></i>` : ''; };
   const cambio = id => [[entra(id), '↑', 'Entra', ''], [sale(id), '↓', 'Sale', ' sa']].filter(x => x[0] != null).map(([t, f, q, c]) => `<span class="cbo"><i class="fle${c}" aria-hidden="true">${f}</i><span class="sr">${q} en el </span>${m(t)}</span>`).join('');
   const lista = l => `<ul class="banco">${l.map(([d, q, id]) => `<li><b>${d || ''}</b>${id ? ju(q, id) : `<span>${esc(q)}</span>`}<span class="mar">${id ? gol(id) + carta(id) + cambio(id) : ''}</span></li>`).join('')}</ul>`;
   const puede = once.length > 7 && once.every(x => x[2]), { filas, aprox } = puede ? coloca(once.slice(1).map(x => x[2]), S.actas, S.hist[i], PUESTOS[i], ATRAS[i]) : { filas: [], aprox: false }, dor = new Map(once.map(x => [x[2], x[0]]));
