@@ -51,8 +51,8 @@ export function repinta() {
   const a = document.activeElement, y = scrollY, k = a?.closest('#vista') && (a.id ? `#${a.id}` : a.tagName.toLowerCase() + [...a.attributes].filter(x => x.name.startsWith('data-') || x.name === 'href').map(x => `[${x.name}="${CSS.escape(x.value)}"]`).join(''));
   pinta(ahora || leer()); scrollTo(0, y); if (k) try { $(k, $('#vista'))?.focus({ preventScroll: true }); } catch { /* ya no está */ }
 }
-// Al cambiar de apartado dentro de la ficha de un equipo o de las listas de jugadores, la página no se mueve
-const mismas = (a, b) => a.n === b?.n && (a.n === 'goleadores' || (a.n === 'equipo' && a.a.split('-')[0] === b.a.split('-')[0]));
+// Al cambiar de apartado dentro de la ficha de un equipo o de un partido, o de las listas de jugadores, la página no se mueve
+const mismas = (a, b) => a.n === b?.n && (a.n === 'goleadores' || (a.n === 'equipo' && a.a.split('-')[0] === b.a.split('-')[0]) || (a.n === 'partido' && a.a.split('-').slice(0, 3).join() === b.a.split('-').slice(0, 3).join()));
 function va(y = 0) {
   const r = leer(), hace = () => { if (vuelo) vuelo.style.viewTransitionName = ''; pinta(r); scrollTo(0, y); const d = vuelo && $('.cosido.vuela'); if (d) d.style.viewTransitionName = 'escudo'; vuelo = null; };
   if (!document.startViewTransition || !ahora || matchMedia('(prefers-reduced-motion: reduce)').matches) return hace();
