@@ -4,7 +4,7 @@ import { esc, titulo, pestanas, panel, barraEq, conEsc, mio, racha } from '../pi
 import { barras } from '../graficos.js';
 import { escudo } from '../escudos.js';
 import { ui, ganchos } from '../ui.js';
-import { PEST } from './goleadores.js';
+import { PEST, botones } from './goleadores.js';
 import { adonde } from './jugador.js';
 
 const C = i => N.cifras(S.hist[i]), por = (v, i) => n1(v / (S.fila[i].pj || 1));
@@ -29,7 +29,7 @@ export function goles() {
 ${panel('', `<div class="fichas" role="group" aria-label="Qué se compara">${Object.entries(LISTAS).map(([k, v]) => `<button class="ficha" data-metrica="${k}" aria-pressed="${k === ui.metrica}">${v.t}</button>`).join('')}</div><div id="lista-goles" style="display:grid;gap:10px">${listaGoles()}</div>`)}
 ${panel(`La ${mj.x} fue la de más goles: ${mj.v}`, '<div data-graf="gj"></div>')}
 </div>`;
-  return { titulo: 'Goles', nav: 'goles', html, graf: { gj: barras(porJ.map(x => ({ ...x, on: x === mj })), { alto: 210, titulo: 'Goles por jornada' }) } };
+  return { titulo: 'Goles de los equipos', nav: 'goles', html, graf: { gj: barras(porJ.map(x => ({ ...x, on: x === mj })), { alto: 210, titulo: 'Goles por jornada' }) } };
 }
 
 /* ---------- rachas ---------- */
@@ -63,7 +63,8 @@ function conNombres() {
 export function vTarjetas() {
   const T = IDS.map(i => ({ i, ...tarjetas(i) })).filter(t => t.por).sort((a, b) => b.porP - a.porP || b.puntos - a.puntos); if (!T.length) return null;
   const am = T.reduce((a, t) => a + t.am, 0), ex = T.reduce((a, t) => a + t.dob + t.roj, 0), u = T[T.length - 1], suyas = ganchos.tarjetas?.(), ba = T.filter(t => t.bajas || t.aper).sort((a, b) => b.bajas - a.bajas || b.aper - a.aper);
-  const html = `${titulo('Tarjetas', `${am} amarillas y ${ex} expulsiones en ${S.tarjetas.hasta} jornadas. ${nomT(T[0].i)} es el equipo más castigado y ${nomT(u.i)} el más limpio.`, { pest: pestanas(PEST, 'tarjetas') })}
+  const html = `${titulo('Tarjetas', `${am} amarillas y ${ex} expulsiones en ${S.tarjetas.hasta} jornadas. ${nomT(T[0].i)} es el equipo más castigado y ${nomT(u.i)} el más limpio.`, { pest: pestanas(PEST, 'goleadores') })}
+<div class="cuerpo solo">${panel('', botones('tarjetas'))}</div>
 ${suyas ? `<div class="cuerpo par">${suyas.map(c => `<div class="col">${c}</div>`).join('')}</div>` : S.castigos.length ? conNombres() : `<div class="cuerpo">${panel('Bajas para el próximo partido', `<table><thead><tr><th class="l">Equipo</th><th>Sancionados</th><th>A una amarilla</th></tr></thead><tbody>${ba.map(t => `<tr><td class="l"><a style="display:flex;gap:9px;align-items:center;font-weight:600${mio(t.i) ? ';color:var(--yo)' : ''}" href="#equipo-${t.i}">${conEsc(t.i)}</a></td><td>${t.bajas || '–'}</td><td>${t.aper || '–'}</td></tr>`).join('')}</tbody></table><p class="nota">Cinco amarillas son un partido de sanción. Calculado con los comunicados publicados: un recurso o un cambio del comité puede variarlo. Aquí no salen nombres, solo cuántos son.</p>`)}</div>`}`;
   return { titulo: 'Tarjetas', nav: 'goles', html };
 }

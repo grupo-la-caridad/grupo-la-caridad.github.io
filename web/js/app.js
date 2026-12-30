@@ -12,14 +12,14 @@ import { tabla, evolucion } from './paginas/tabla.js';
 import { equipos, campos, equipo } from './paginas/equipos.js';
 import { jugador } from './paginas/jugador.js';
 import { buscar, hallado } from './paginas/buscar.js';
-import { goles, rachas, vTarjetas, listaGoles, listaTarjetas } from './paginas/estadisticas.js';
+import { goles, rachas, listaGoles, listaTarjetas } from './paginas/estadisticas.js';
 import { goleadores, listaGoleadores } from './paginas/goleadores.js';
 import { prevision, animar, quiniela, comparar, tablaQuiniela, resumenQuiniela } from './paginas/prevision.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], raiz = document.documentElement;
-export const PAGINAS = { inicio, partidos, partido, tabla, evolucion, equipos, campos, equipo, jugador, goles, goleadores, rachas, tarjetas: vTarjetas, buscar, prevision, animar, quiniela, comparar };
+export const PAGINAS = { inicio, partidos, partido, tabla, evolucion, equipos, campos, equipo, jugador, goles, goleadores, rachas, buscar, prevision, animar, quiniela, comparar };
 const NAV = [['inicio', 'Inicio', ''], ['partidos', 'Partidos', 'partidos'], ['tabla', 'Tabla', 'tabla'], ['goles', 'Estadísticas', 'goles'], ['prevision', 'Previsión', 'prevision'], ['equipos', 'Equipos', 'equipos']];
-const CON_ACTAS = ['buscar', 'partido', 'equipo', 'jugador', 'goleadores', 'tarjetas'];
+const CON_ACTAS = ['buscar', 'partido', 'equipo', 'jugador', 'goleadores'];
 let ahora = null, vuelo = null;
 
 /* ---------- marco ---------- */
@@ -34,7 +34,8 @@ function marco() {
 /* ---------- rutas ---------- */
 function leer() {
   const t = decodeURIComponent(location.hash.slice(1)), k = t.indexOf('-'), n = k < 0 ? t : t.slice(0, k), a = k < 0 ? '' : t.slice(k + 1);
-  if (n === 'partidos' && EQUIPOS[a]) return { n: 'equipo', a: `${a}-partidos`, t }; // donde estaba antes el calendario de cada equipo
+  if (n === 'partidos' && EQUIPOS[a]) return { n: 'equipo', a: `${a}-partidos`, t }; // las direcciones de antes siguen valiendo
+  if (n === 'tarjetas') return { n: 'goleadores', a: 'tarjetas', t };
   return Object.hasOwn(PAGINAS, n) ? { n, a, t } : { n: 'inicio', a: '', t: '' };
 }
 function centra() { for (const e of $$('.pest [aria-current],.fichas:not(.envuelve) [aria-pressed=true]')) { const c = e.parentElement, a = e.getBoundingClientRect(), b = c.getBoundingClientRect(); c.scrollLeft += a.left - b.left - (b.width - a.width) / 2; } }

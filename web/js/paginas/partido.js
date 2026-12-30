@@ -40,7 +40,7 @@ function bajas(p) {
   const antes = B.filter(b => b.antes.length).map(b => `${May(el(b.i))} juega antes con ${el(b.antes[0].a === b.i ? b.antes[0].b : b.antes[0].a)}: sus bajas pueden cambiar.`).join(' ');
   return panel('Bajas', `<div class="cabdos"><span>${escudo(p.a, 26)}${nomT(p.a)}</span><span>${nomT(p.b)}${escudo(p.b, 26)}</span></div>
     ${dos('Sancionados', 'fuera', ' r', x => x.pend > 1 ? `<small>le quedan ${plural(x.pend, 'partido', 'partidos')}</small>` : '')}${dos('A una amarilla de la sanción', 'justos', '', () => '')}
-    <p class="nota">${antes ? `${antes} ` : ''}Según los comunicados publicados hasta la jornada ${S.tarjetas.hasta}.</p>`, { mas: enlace('#tarjetas', 'Tarjetas'), cl: 'o3' });
+    <p class="nota">${antes ? `${antes} ` : ''}Según los comunicados publicados hasta la jornada ${S.tarjetas.hasta}.</p>`, { mas: enlace('#goleadores-tarjetas', 'Tarjetas'), cl: 'o3' });
 }
 export function partido(id) {
   const p = S.porId[id]; if (!p) return null;

@@ -72,6 +72,7 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .titulo.con-pest .ancho { padding-bottom: 0; }
 .titulo .volver { color: var(--cal2); font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; min-height: 32px; margin-top: -10px; justify-self: start; }
 .pest { display: flex; gap: 22px; overflow-x: auto; scrollbar-width: none; margin-top: 8px; margin-inline: calc(var(--lado) * -1); padding-inline: var(--lado); }
+@media (max-width: 379px) { .pest:not(.nums) { gap: 16px; } }
 .pest a { flex: none; font-weight: 700; font-size: 16.5px; color: #d3dee5; min-height: 48px; display: flex; align-items: center; border-bottom: 3px solid transparent; }
 .pest a[aria-current] { color: #fff; border-color: #fff; }
 
@@ -104,8 +105,11 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .fichas { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--lado) * -1); padding: 3px var(--lado); }
 .ficha { flex: none; min-width: 44px; min-height: 44px; padding: 0 14px; border-radius: var(--radio); box-shadow: inset 0 0 0 1px var(--linea); font-weight: 650; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; background: var(--papel); }
 .ficha[aria-pressed=true], .ficha[aria-current] { background: var(--tinta); color: var(--papel); box-shadow: none; }
-/* cuatro botones que caben siempre: el texto largo va en dos líneas */
-.cuatro { display: flex; gap: 5px; } .cuatro .ficha { flex: 1 1 min-content; min-height: 50px; padding: 4px 6px; line-height: 1.15; text-align: center; }
+/* cinco botones que caben siempre: el texto largo va en dos líneas y, en los móviles más estrechos, en dos filas */
+.cinco { display: flex; gap: 4px; } .cinco .ficha { flex: 1 1 min-content; min-height: 50px; padding: 4px 5px; line-height: 1.15; text-align: center; }
+@media (max-width: 379px) { .cinco .ficha { font-size: 14px; padding-inline: 3px; } }
+@media (max-width: 350px) { .cinco { display: grid; grid-template-columns: repeat(6, 1fr); } .cinco .ficha { grid-column: span 2; } .cinco .ficha:nth-child(n + 4) { grid-column: span 3; } }
+.cuerpo.solo { padding-bottom: 0; }
 .ficha.esc-f { padding: 0 8px; min-width: 48px; min-height: 50px; }
 .ficha.esc-f[aria-pressed=true] { background: var(--papel2); box-shadow: inset 0 0 0 2.5px var(--c, var(--tinta)); color: inherit; }
 .envuelve { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; }

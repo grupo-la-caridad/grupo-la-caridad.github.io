@@ -1,12 +1,13 @@
-// Las listas de jugadores del grupo. La de goleadores es de La Mina del Fútbol, que la pone al día los miércoles; las demás salen de las actas.
+// Las listas de jugadores del grupo. La de goleadores es de La Mina del Fútbol, que la pone al día los miércoles; las demás salen de las actas, y la de tarjetas, de los comunicados (está en estadisticas.js).
 import { S, IDS, nom, nomT, el, delC, pc, plural, lista as enLista, marcan, sinDueno, MINA } from '../liga.js';
 import { esc, titulo, pestanas, panel, barraEq, mio } from '../piezas.js';
 import { escudo } from '../escudos.js';
 import { ui, ganchos } from '../ui.js';
 import { deSuplente, porOrden } from '../jugadores.js';
 import { adonde, conLink, todosLosJugadores } from './jugador.js';
+import { vTarjetas } from './estadisticas.js';
 
-export const PEST = [['goles', 'Goles'], ['goleadores', 'Jugadores'], ['rachas', 'Rachas'], ['tarjetas', 'Tarjetas']];
+export const PEST = [['goles', 'Equipos'], ['goleadores', 'Jugadores'], ['rachas', 'Rachas']];
 export const deMina = () => `<p class="nota">Goleadores de <a href="${MINA}" target="_blank" rel="noopener">La Mina del Fútbol</a>${S.marcanHasta ? `, hasta la jornada ${S.marcanHasta}` : ''}.</p>`;
 const resto = n => n > 0 ? ` ${n === 1 ? 'Hay un gol más' : `Hay ${n} goles más`} sin goleador en la lista: en propia puerta o sin apuntar.` : '';
 
@@ -29,8 +30,8 @@ export function deEquipo(i) {
 export const deDos = (a, b) => `<div class="cabdos"><span>${escudo(a, 26)}${nomT(a)}</span><span>${nomT(b)}${escudo(b, 26)}</span></div><div class="dosl">${[a, b].map(i => `<ul>${marcan(i).slice(0, 5).map(x => `<li><b>${x.g}</b><span>${conLink(x)}</span></li>`).join('')}</ul>`).join('')}</div>${deMina()}`;
 
 /* ---------- las otras listas ---------- */
-const LISTAS = [['', 'Goles'], ['minutos', 'Minutos'], ['ritmo', 'Minutos por gol'], ['banquillo', 'Desde el banquillo']], miles = v => v.toLocaleString('es-ES', { useGrouping: 'always' });
-const botones = q => `<nav class="cuatro" aria-label="Qué lista">${LISTAS.map(([k, t]) => `<a class="ficha" href="#goleadores${k && `-${k}`}" ${k === q ? 'aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`;
+const LISTAS = [['', 'Goles'], ['minutos', 'Minutos'], ['ritmo', 'Minutos por gol'], ['banquillo', 'Desde el banquillo'], ['tarjetas', 'Tarjetas']], miles = v => v.toLocaleString('es-ES', { useGrouping: 'always' });
+export const botones = q => `<nav class="cinco" aria-label="Qué lista">${LISTAS.map(([k, t]) => `<a class="ficha" href="#goleadores${k && `-${k}`}" ${k === q ? 'aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`;
 function otraLista(q, pest) {
   const J = S.actas ? todosLosJugadores() : [], min = Math.max(2, Math.ceil(S.ult / 4)); // los goles que hacen falta para entrar en la de minutos por gol suben con la temporada
   const [h1, texto, l, dato] = {
@@ -45,7 +46,7 @@ function otraLista(q, pest) {
 }
 
 export function goleadores(q = '') {
-  const l = S.marcan, pest = pestanas(PEST, 'goleadores'); if (q && LISTAS.some(([k]) => k === q)) return otraLista(q, pest);
+  const l = S.marcan, pest = pestanas(PEST, 'goleadores'); if (q === 'tarjetas') { const v = vTarjetas(); if (v) return v; } else if (q && LISTAS.some(([k]) => k === q)) return otraLista(q, pest);
   if (!l.length) return { titulo: 'Goleadores', nav: 'goles', html: `${titulo('Goleadores', 'La lista llega de La Mina del Fútbol.', { pest })}<div class="cuerpo">${panel('Todavía no ha llegado', `${botones('')}<p>Mientras tanto, está en su página.</p><div class="bots"><a class="bot sec" href="${MINA}" target="_blank" rel="noopener">Ver los goleadores en La Mina</a></div>`)}</div>` };
   const top = l.filter(x => x.pos === 1), seg = l.filter(x => x.pos === top.length + 1), quienes = (v, n = 3) => v.length > n ? `${v.length} jugadores` : enLista(v.map(conLink));
   // Qué parte de los goles de cada equipo son de su goleador

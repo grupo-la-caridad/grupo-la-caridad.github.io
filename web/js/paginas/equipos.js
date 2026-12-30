@@ -72,7 +72,7 @@ export function equipo(arg) { // «car», o «car-plantilla» para otro apartado
   ${plantilla(i)}
 </div><div class="col">
   ${marcan(i).length ? panel(`Han marcado ${plural(marcan(i).length, 'jugador', 'jugadores')}`, deEquipo(i), { mas: enlace('#goleadores', 'Todo el grupo') }) : ''}
-  ${ganchos.equipo?.(i) || (T ? panel('Tarjetas', cifras([[T.am, T.am === 1 ? 'amarilla' : 'amarillas'], [T.dob + T.roj, T.dob + T.roj === 1 ? 'expulsión' : 'expulsiones']], 2), { mas: enlace('#tarjetas', 'Todas') }) : '')}
+  ${ganchos.equipo?.(i) || (T ? panel('Tarjetas', cifras([[T.am, T.am === 1 ? 'amarilla' : 'amarillas'], [T.dob + T.roj, T.dob + T.roj === 1 ? 'expulsión' : 'expulsiones']], 2), { mas: enlace('#goleadores-tarjetas', 'Todas') }) : '')}
 </div>`,
     cifras: () => `<div class="col">
   ${panel(camino(i), '<div data-graf="puesto"></div><p class="nota">Verde, ganado; amarillo, empatado; rojo, perdido.</p>')}
