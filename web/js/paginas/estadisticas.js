@@ -1,5 +1,5 @@
 // Estadísticas: goles, rachas y tarjetas.
-import { S, N, CASA, IDS, nom, nomT, el, n1, plural, lista as enLista, tarjetas } from '../liga.js';
+import { S, N, IDS, nom, nomT, el, n1, plural, lista as enLista, tarjetas } from '../liga.js';
 import { esc, titulo, pestanas, panel, barraEq, conEsc, mio, racha } from '../piezas.js';
 import { barras } from '../graficos.js';
 import { escudo } from '../escudos.js';
@@ -22,14 +22,14 @@ export function listaGoles() {
   return `<h2>${esc(g.h(enLista(top.slice(0, 3).map(nom)), top.length, V[o[0]], o[0]))}</h2><p class="nota">${g.d}</p><div class="en-dos" style="--v:74px">${o.map(i => barraEq(i, V[i], mx, g.x(V[i], i))).join('')}</div>`;
 }
 export function goles() {
-  const js = S.partidos.filter(N.jugado), n = js.length || 1, g = js.reduce((a, p) => a + p.x + p.y, 0), gl = js.reduce((a, p) => a + p.x, 0);
+  const js = S.partidos.filter(N.jugado);
   const porJ = Array.from({ length: S.jug }, (_, k) => { const l = js.filter(p => p.j === k + 1), v = l.reduce((a, p) => a + p.x + p.y, 0); return { x: `J${k + 1}`, v, tip: `Jornada ${k + 1}: ${v} goles en ${plural(l.length, 'partido', 'partidos')}` }; }), mj = [...porJ].sort((a, b) => b.v - a.v)[0];
-  const html = `${titulo(`${n1(g / n)} goles por partido`, `${g} goles en ${n} partidos: ${gl} de los equipos de casa y ${g - gl} de los de fuera. La Caridad lleva ${S.fila[CASA].gf}.`, { pest: pestanas(PEST, 'goles') })}
+  const html = `${titulo('Estadísticas', '', { pest: pestanas(PEST, 'goles') })}
 <div class="cuerpo">
 ${panel('', `<div class="fichas" role="group" aria-label="Qué se compara">${Object.entries(LISTAS).map(([k, v]) => `<button class="ficha" data-metrica="${k}" aria-pressed="${k === ui.metrica}">${v.t}</button>`).join('')}</div><div id="lista-goles" style="display:grid;gap:10px">${listaGoles()}</div>`)}
 ${panel(`La ${mj.x} fue la de más goles: ${mj.v}`, '<div data-graf="gj"></div>')}
 </div>`;
-  return { titulo: 'Goles de los equipos', nav: 'goles', html, graf: { gj: barras(porJ.map(x => ({ ...x, on: x === mj })), { alto: 210, titulo: 'Goles por jornada' }) } };
+  return { titulo: 'Estadísticas', nav: 'goles', html, graf: { gj: barras(porJ.map(x => ({ ...x, on: x === mj })), { alto: 210, titulo: 'Goles por jornada' }) } };
 }
 
 /* ---------- rachas ---------- */

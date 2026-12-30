@@ -8,15 +8,14 @@ import { comparacion } from './partido.js';
 import { ui, ganchos, marcas } from '../ui.js';
 
 const PEST = [['prevision', 'Cómo puede acabar'], ['animar', 'A quién animar'], ['quiniela', '¿Y si…?'], ['comparar', 'Cara a cara']];
-const veces = v => { const n = Math.round(v * 10); return n >= 10 ? 'casi siempre' : n <= 0 ? 'casi nunca' : `${n} de cada 10 veces`; };
 const NUME = ['', 'un', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez'];
 
 export function prevision() {
-  const m = sim(), o = [...IDS].sort((a, b) => m.eq[b].pts - m.eq[a].pts), c = [...IDS].sort((a, b) => m.eq[b].camp - m.eq[a].camp)[0], pr = [...IDS].sort((a, b) => m.eq[b].top5 - m.eq[a].top5).filter(i => m.eq[i].top5 > 0.005);
+  const m = sim(), o = [...IDS].sort((a, b) => m.eq[b].pts - m.eq[a].pts), pr = [...IDS].sort((a, b) => m.eq[b].top5 - m.eq[a].top5).filter(i => m.eq[i].top5 > 0.005);
   const M2 = { ...S.modelo, at: { ...S.modelo.at, medio: 0 }, de: { ...S.modelo.de, medio: 0 } };
   const ap = Object.fromEntries(IDS.map(i => [i, proximos(i).map(p => { const q = p.a === i ? N.pronostico(M2, 'medio', p.b) : N.pronostico(M2, p.a, 'medio'); return q.px + 3 * (p.a === i ? q.p1 : q.p2); })])), todos = IDS.flatMap(i => ap[i]), md = todos.reduce((a, v) => a + v, 0) / (todos.length || 1);
   const cal = IDS.map(i => [i, ap[i].reduce((a, v) => a + v - md, 0)]).sort((a, b) => b[1] - a[1]), fin = !todos.length;
-  const html = `${titulo(fin ? 'La liga ha terminado' : 'Cómo puede acabar', fin ? `${nomT(S.tabla[0].id)}, campeón con ${S.tabla[0].pts} puntos.` : `${nomT(c)} acaba primero ${veces(m.eq[c].camp)}. El quinto puesto sale, de media, con ${m.quinto} puntos.`, { pest: pestanas(PEST, 'prevision') })}
+  const html = `${titulo(fin ? 'La liga ha terminado' : 'Cómo puede acabar', fin ? `${nomT(S.tabla[0].id)}, campeón con ${S.tabla[0].pts} puntos.` : '', { pest: pestanas(PEST, 'prevision') })}
 <div class="cuerpo dos"><div class="col">
   ${panel('Entre los cinco primeros', `<div>${pr.map(i => barraEq(i, m.eq[i].top5, 1, pc(m.eq[i].top5))).join('')}</div><p class="nota">Asciende el primero; del segundo al quinto juegan la promoción. Es lo que sale al jugar ${m.n.toLocaleString('es-ES')} veces lo que falta de liga, según lo que marca y encaja cada uno. No sabe de lesiones ni de fichajes.</p>`)}
   ${panel('En qué puesto acaba cada uno', `<div class="calor fino" style="grid-template-columns:auto repeat(16,minmax(0,1fr))"><span></span>${Array.from({ length: 16 }, (_, k) => `<span class="h">${k + 1}</span>`).join('')}${o.map(i => `<a class="r${mio(i) ? ' yo' : ''}" href="#equipo-${i}" aria-label="${esc(nom(i))}">${escudo(i, 21)}<span class="solo-ancho-i">${nomT(i)}</span></a>${m.eq[i].pos.map((v, k) => `<span class="c" data-tip="${esc(nom(i))}, ${k + 1}.º: ${pc(v)}" style="${v >= 0.005 ? `background:color-mix(in srgb,var(--${mio(i) ? 'yo' : 'dato'}) ${Math.round(12 + 88 * Math.min(1, v / 0.6))}%,var(--papel))` : ''}"></span>`).join('')}`).join('')}</div><p class="nota">Cuanto más intenso, más probable. Toca una casilla para ver el porcentaje.</p>`)}

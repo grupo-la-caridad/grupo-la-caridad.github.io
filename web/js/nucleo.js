@@ -174,7 +174,7 @@ export function simular({ partidos, ids, modelo, n = 10000, semilla = 2026, fijo
       pen.push({ a, b, C: Float64Array.from(C, v => v / s), V: Uint16Array.from(V), id: p.id });
     }
   }
-  const pos = ids.map(() => new Float64Array(N)), sum = new Float64Array(N), hist = ids.map(() => ({})), quinto = {}, porPts = {}, sig = { '1': [0, 0, 0], X: [0, 0, 0], '2': [0, 0, 0] };
+  const pos = ids.map(() => new Float64Array(N)), sum = new Float64Array(N), hist = ids.map(() => ({})), porPts = {}, sig = { '1': [0, 0, 0], X: [0, 0, 0], '2': [0, 0, 0] };
   const P = new Int16Array(N), F = new Int16Array(N), D = new Int16Array(N), X = new Int8Array(N * N), Y = new Int8Array(N * N), o = new Array(N);
   const mini = new Int16Array(N), miniD = new Int16Array(N);
   for (let it = 0; it < n; it++) {
@@ -205,7 +205,6 @@ export function simular({ partidos, ids, modelo, n = 10000, semilla = 2026, fijo
     }
     let pf = 0;
     for (let k = 0; k < N; k++) { const i = o[k]; pos[i][k]++; sum[i] += P[i]; hist[i][P[i]] = (hist[i][P[i]] || 0) + 1; if (i === fi) pf = k; }
-    quinto[P[o[4]]] = (quinto[P[o[4]]] || 0) + 1;
     const q = porPts[P[fi]] ||= [0, 0, 0]; q[0]++; if (pf < 5) q[1]++; if (pf === 0) q[2]++;
     if (sg) { sig[sg][0]++; if (pf < 5) sig[sg][1]++; if (pf === 0) sig[sg][2]++; }
   }
@@ -215,7 +214,7 @@ export function simular({ partidos, ids, modelo, n = 10000, semilla = 2026, fijo
     const p = Array.from(pos[i], v => v / n);
     eq[t] = { pos: p, camp: p[0], prom: p[1] + p[2] + p[3] + p[4], top5: p[0] + p[1] + p[2] + p[3] + p[4], pts: sum[i] / n, p10: cuantil(hist[i], .1), p90: cuantil(hist[i], .9), med: p.reduce((s, v, k) => s + v * (k + 1), 0) };
   });
-  return { n, eq, quinto: cuantil(quinto, .5), porPts, sig };
+  return { n, eq, porPts, sig };
 }
 
 /* ---------- A quién animar ---------- */
