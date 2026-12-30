@@ -54,8 +54,11 @@ function enLinea(l, X, dentro) {
 export function coloca(ids, actas, historial, puestos = {}) {
   const sabe = new Map(Object.entries(puestos).flatMap(([k, l]) => l.map((id, n) => [id, [k, n]]))), linea = id => sabe.get(id)?.[0], arriba = k => k === 'ext' ? 'del' : k;
   if (!ids.some(id => !sabe.has(id))) {
-    const de = k => ids.filter(id => linea(id) === k).sort((a, b) => sabe.get(a)[1] - sabe.get(b)[1]), ext = de('ext'), mitad = Math.ceil(ext.length / 2);
-    return { filas: [[...ext.slice(0, mitad), ...de('del'), ...ext.slice(mitad)], de('med'), de('def')], aprox: false };
+    const de = k => ids.filter(id => linea(id) === k).sort((a, b) => sabe.get(a)[1] - sabe.get(b)[1]), ext = de('ext'), mitad = Math.ceil(ext.length / 2), med = de('med'), def = de('def'); let aprox = false;
+    if (def.length < 3 && med.length > 3) { // con menos de tres atrás, alguno del medio jugó ese día de defensa: el que más se parece a uno
+      const X = deduce(actas, historial), n = med.sort((a, b) => X.get(b).p[0] - X.get(a).p[0]).splice(0, 3 - def.length); def.push(...n); med.sort((a, b) => sabe.get(a)[1] - sabe.get(b)[1]); aprox = true;
+    }
+    return { filas: [[...ext.slice(0, mitad), ...de('del'), ...ext.slice(mitad)], med, def], aprox };
   }
   const X = deduce(actas, historial, { sabidos: new Map([...sabe].map(([id, [k]]) => [id, arriba(k)])) }), r = sabe.size ? null : mejorReparto(ids, X);
   const f = [[], [], []]; ids.forEach((id, n) => { const p = X.get(id).p; f[r ? r[n] : p.indexOf(Math.max(...p))].push(id); });

@@ -123,6 +123,7 @@ test('los puestos: los que dicen, los dichos; si no, por el dorsal y los goles',
   const o = coloca(ids, actas, h); assert.ok(o.aprox); assert.deepEqual(o.filas.map(l => [...l].sort((a, b) => a - b)), [[7, 9, 11], [6, 8, 10], [2, 3, 4, 5]]);
   assert.deepEqual([o.filas[0], o.filas[2][0], o.filas[2][3]], [[11, 9, 7], 3, 2]); // cada uno en su lado
   const s = coloca(ids, actas, h, { def: [9, 7, 11], med: [2, 3, 4, 5], ext: [6, 8], del: [10] }); assert.deepEqual(s, { filas: [[6, 10, 8], [2, 3, 4, 5], [9, 7, 11]], aprox: false });
+  const r = coloca(ids, actas, h, { def: [2, 3], med: [4, 6, 8, 10, 7], ext: [], del: [9, 11, 5] }); assert.ok(r.aprox); assert.deepEqual(r.filas[2], [2, 3, 4]); assert.deepEqual(r.filas[1], [6, 8, 10, 7]); // con dos atrás, baja uno del medio
   const m = coloca(ids, actas, h, { def: [9] }); assert.ok(m.aprox && m.filas[2].includes(9)); // uno que no se sabe no mueve a los que sí
   for (const j of deduce(actas, h).values()) assert.ok(Math.abs(j.p.reduce((a, b) => a + b) - 1) < 1e-6);
 });
