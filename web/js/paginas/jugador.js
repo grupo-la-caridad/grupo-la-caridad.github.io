@@ -3,23 +3,29 @@ import { S, N, nom, nomT, plural } from '../liga.js';
 import { esc, panel, insignia, frasesHtml, gep, tinte } from '../piezas.js';
 import { camiseta } from '../camisetas.js';
 import { escudo } from '../escudos.js';
-import { jugadores, empareja } from '../jugadores.js';
+import { jugadores, empareja, conApellido, mismoApellido } from '../jugadores.js';
 import { ui } from '../ui.js';
 import { BALON } from './acta.js';
 
-let de = null, J = {};
-const todos = () => { if (de !== S.actas) { de = S.actas; J = jugadores(S.actas, S.partidos); } return J; };
 const conFicha = i => S.hist[i].filter(m => S.actas?.[m.p.id]?.v >= 3), miles = v => v.toLocaleString('es-ES', { useGrouping: 'always' });
-// La ficha de alguien de la lista de goleadores (x.g) o de la de tarjetas (x.am), si se sabe con seguridad quién es
-let fichas = null, deQuien = null;
-export function fichaDe(x) {
-  if (!S.actas) return 0; const J = Object.values(todos());
-  if (!fichas || deQuien !== S.actas || fichas.l !== S.marcan) {
-    deQuien = S.actas; fichas = { l: S.marcan, m: new Map() };
-    for (const i of Object.keys(S.hist)) { const suyos = J.filter(j => j.e === i), todo = conFicha(i).length === S.hist[i].length; for (const [l, f] of [[S.marcan, (a, j) => a.g === j.g], [S.castigos, (a, j) => a.am === j.am && a.ex === j.ro]]) for (const [a, id] of empareja(l.filter(a => a.e === i), suyos, f, todo)) fichas.m.set(a, id); }
+let de = [], J = {}, fichas = new Map();
+function todos() {
+  if (de[0] === S.actas && de[1] === S.marcan) return J;
+  de = [S.actas, S.marcan]; J = jugadores(S.actas, S.partidos); fichas = new Map(); const corto = new Map(Object.values(J).filter(j => !j.n.trim().includes(' ')).map(j => [j.id, j.n]));
+  for (const i of Object.keys(S.hist)) {
+    const suyos = Object.values(J).filter(j => j.e === i), todo = conFicha(i).length === S.hist[i].length;
+    // Primero los comunicados, que traen el nombre oficial; La Mina completa los que falten y pone las tildes
+    for (const [l, f] of [[S.castigos, (a, j) => a.am === j.am && a.ex === j.ro], [S.marcan, (a, j) => a.g === j.g]]) for (const [a, id] of empareja(l.filter(a => a.e === i), suyos, f, todo)) {
+      fichas.set(a, id); const j = J[id], c = corto.get(id); if (c && (j.n === c || mismoApellido(j.n, a.n))) j.n = conApellido(c, a.n);
+    }
   }
-  return fichas.m.get(x) || 0;
+  return J;
 }
+// La ficha de alguien de la lista de goleadores (x.g) o de la de tarjetas (x.am), si se sabe con seguridad quién es
+export const fichaDe = x => S.actas ? (todos(), fichas.get(x) || 0) : 0;
+// El nombre de alguien de un acta, con el apellido si allí no viene
+export const nombreDe = (n, id) => todos()[id]?.n || n;
+export const quien = id => todos()[id];
 export const adonde = x => { const id = fichaDe(x); return id ? `#jugador-${id}` : `#equipo-${x.e}`; }; // para las filas enteras
 export const conLink = x => { const id = fichaDe(x); return id ? `<a class="ju" href="#jugador-${id}">${esc(x.n)}</a>` : esc(x.n); };
 export const fuente = (i, a = conFicha(i).length) => { const b = S.hist[i].length; return `<p class="nota">${a < b ? `Contados ${a} de los ${b} partidos del equipo: ${b - a === 1 ? 'falta el acta de uno' : `faltan las actas de ${b - a}`}. ` : ''}Según las actas de la <a href="https://www.asturfutbol.es/" target="_blank" rel="noopener">Federación Asturiana</a>.</p>`; };

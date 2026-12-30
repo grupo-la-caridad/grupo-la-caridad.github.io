@@ -109,6 +109,14 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .cinco { display: flex; gap: 4px; } .cinco .ficha { flex: 1 1 min-content; min-height: 50px; padding: 4px 5px; line-height: 1.15; text-align: center; }
 @media (max-width: 379px) { .cinco .ficha { font-size: 14px; padding-inline: 3px; } }
 @media (max-width: 350px) { .cinco { display: grid; grid-template-columns: repeat(6, 1fr); } .cinco .ficha { grid-column: span 2; } .cinco .ficha:nth-child(n + 4) { grid-column: span 3; } }
+/* el once probable, sobre el campo. Los nombres largos se estrechan para que quepan cinco */
+.elige { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; } .elige .ficha { min-height: 48px; padding: 0 8px; }
+.once { position: relative; display: grid; gap: 20px; margin-inline: calc(var(--lado) * -1); padding: 20px 4px 24px; background: var(--piz); color: #fff; overflow: hidden; } .once > div { position: relative; display: flex; justify-content: space-evenly; }
+.rayas { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #fff; stroke-opacity: .17; } .rayas path { stroke-width: 2; vector-effect: non-scaling-stroke; }
+.jug { flex: 0 1 88px; min-width: 0; display: grid; justify-items: center; font-size: 13px; line-height: 1.25; color: inherit; text-decoration: none; white-space: nowrap; }
+.jug .c { position: relative; height: 52px; margin-bottom: 6px; } .jug .c b { position: absolute; right: -7px; bottom: -3px; min-width: 22px; padding: 0 5px; border-radius: 10px; background: #fff; color: var(--piz0); line-height: 20px; text-align: center; font-variant-numeric: tabular-nums; }
+.jug em { font-style: normal; font-stretch: 85%; } .jug strong { font-weight: 650; font-stretch: 88%; } .jug .x { font-stretch: 76%; } .jug .xx { font-stretch: 64%; } .jug small { font-size: 13px; color: var(--cal2); }
+@media (max-width: 350px) { .jug .x { font-stretch: 68%; } }
 .cuerpo.solo { padding-bottom: 0; }
 .ficha.esc-f { padding: 0 8px; min-width: 48px; min-height: 50px; }
 .ficha.esc-f[aria-pressed=true] { background: var(--papel2); box-shadow: inset 0 0 0 2.5px var(--c, var(--tinta)); color: inherit; }
@@ -427,6 +435,7 @@ abbr { text-decoration: none; }
   .hoja .hora { font-size: 58px; } .hoja .hora.fecha { font-size: 46px; } .hoja .dia { font-size: 21px; } .hoja:not(.tanteo) { padding: 22px 0 24px; gap: 12px; } .hoja.tanteo { min-width: 164px; } .hoja.tanteo b { font-size: 62px; } .hoja.tanteo.diez b { font-size: 56px; }
   .insignia .pano { height: 210px; }
   .fichas { flex-wrap: wrap; } /* con ratón no se arrastran */
+  .once { margin-inline: 0; border-radius: var(--radio); }
   .album a:hover .esc { translate: 0 -4px; }
   .panel a:hover b, .cab a:hover { text-decoration: underline; text-underline-offset: 3px; }
   #aviso { bottom: 28px; }

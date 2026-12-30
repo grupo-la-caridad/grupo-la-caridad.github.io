@@ -94,6 +94,7 @@ document.addEventListener('click', e => {
   if (d.metrica) { ui.metrica = d.metrica; $$('[data-metrica]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#lista-goles').innerHTML = listaGoles(); return centra(); }
   if (d.gole != null || 'goltodos' in d) { if (d.gole != null) ui.golE = d.gole; else ui.golTodos = true; $$('[data-gole]').forEach(x => x.setAttribute('aria-pressed', x.dataset.gole === ui.golE)); $('#lista-gol').innerHTML = listaGoleadores(); return centra(); }
   if (d.tare != null || 'tartodos' in d) { if (d.tare != null) ui.tarE = d.tare; else ui.tarTodos = true; $$('[data-tare]').forEach(x => x.setAttribute('aria-pressed', x.dataset.tare === ui.tarE)); $('#lista-tar').innerHTML = listaTarjetas(); return centra(); }
+  if (d.once) { ui.once = d.once; return repinta(); }
   if ('pltodos' in d) { ui.plTodos = true; return repinta(); }
   if (d.qj) { ui.qj = +d.qj; ahora = { ...ahora, a: '' }; return repinta(); }
   if (d.marca) { marca(d.p, d.marca); const m = marcas()[d.p]; $$(`[data-p="${d.p}"]`).forEach(x => x.setAttribute('aria-pressed', x.dataset.marca === m)); return setTimeout(actualizaQ, 30); }

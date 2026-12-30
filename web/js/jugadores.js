@@ -53,11 +53,13 @@ export function porOrden(l, valor, menosEsMejor) {
 
 /* ---------- quién es quién ---------- */
 // La Mina y los comunicados no llevan el número de ficha y escriben los nombres a su manera: «Dani Burgue» es Daniel Burgue
-const APODO = { alex: 'alejandro', nacho: 'ignacio', pepe: 'jose', paco: 'francisco', kiko: 'francisco', kike: 'enrique', quique: 'enrique', charly: 'carlos', jony: 'jonathan', jonatan: 'jonathan' };
+const APODO = { alex: 'alejandro', nacho: 'ignacio', pepe: 'jose', paco: 'francisco', kiko: 'francisco', kike: 'enrique', quique: 'enrique', charly: 'carlos', jony: 'jonathan', jonatan: 'jonathan', litos: 'carlos', javito: 'javier' };
+const DOBLE = { juanjo: 'juan jose', juanky: 'juan carlos', juanma: 'juan manuel', juanpe: 'juan pedro', josema: 'jose manuel' };
 const llano = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 // Si lo escrito en el buscador casa con un nombre: cada palabra, con el principio de alguna de las suyas
 export const coincide = (q, n) => { const t = llano(n).split(/[^a-z0-9]+/), w = llano(q).split(/[^a-z0-9]+/).filter(Boolean); return w.length > 0 && w.every(x => t.some(y => y.startsWith(x) || y === APODO[x])); };
-const trozos = n => llano(n).replace(/[^a-z ]/g, ' ').split(' ').filter(t => t.length > 1 && !/^(de|del|la|las|los|da|do|dos|el|y)$/.test(t));
+const PARTE = /^(de|del|la|las|los|da|do|dos|el|y)$/i;
+const trozos = n => llano(n).replace(/[^a-z ]/g, ' ').split(' ').filter(t => t.length > 1 && !PARTE.test(t)).flatMap(t => DOBLE[t]?.split(' ') || t);
 const igual = (a, b) => a === b || APODO[a] === b || APODO[b] === a || (Math.min(a.length, b.length) > 2 && (a.startsWith(b) || b.startsWith(a)));
 const dentro = (a, b) => { const [c, l] = a.length <= b.length ? [a, [...b]] : [b, [...a]]; return c.every(t => { const k = l.findIndex(x => igual(t, x)); if (k >= 0) l.splice(k, 1); return k >= 0; }) && c.length; };
 // lista: [{ n }] de un equipo; suyos: sus jugadores; mismos(x, j): si las cuentas de los dos son las mismas; todo: si ya están todas las actas.
@@ -72,4 +74,53 @@ export function empareja(lista, suyos, mismos, todo) {
     for (const [x, c] of pares) if (c.length === 1 && pares.filter(p => p[1].includes(c[0])).length === 1) o.set(x, c[0]);
   }
   return o;
+}
+
+// «Ana María Diez» → ['Ana María', 'Diez']. De los nombres muy largos, solo el primero
+export function enDos(n) {
+  const t = n.trim().split(/\s+/); let k = t.length - 1; while (k > 1 && PARTE.test(t[k - 1])) k--;
+  const a = t.slice(0, k).join(' '); return [a.length > 13 ? t[0] : a, t.slice(k).join(' ')];
+}
+// Hay equipos en los que el acta trae solo el nombre de pila, el mote o un apellido: el resto se toma de otra lista donde salga entero
+export function conApellido(corto, entero) {
+  const a = enDos(entero)[1]; return !entero.trim().includes(' ') ? corto : llano(corto) === llano(a) ? entero : `${corto} ${a}`;
+}
+export const mismoApellido = (a, b) => llano(enDos(a)[1]) === llano(enDos(b)[1]);
+
+/* ---------- el once probable ---------- */
+// Manda lo reciente: cada partido vale un 70 % del siguiente. Probado con lo ya jugado, contar más cosas no acierta más
+const PESO = 0.7, CABEN = { def: 5, med: 5, del: 4 };
+// Los partidos que se perdió cada uno por sanción: Map(id → [cuáles]). El de después de la quinta amarilla y, tras una roja, los que
+// estuvo sin convocar, hasta tres: el acta no dice cuántos le cayeron, y más allá ya puede ser otra cosa
+export function porSancion(l, lado) {
+  const o = new Map(), am = {}, va = l.map((A, k) => new Set(A.l[lado[k]].flat().map(x => x[2])));
+  l.forEach((A, k) => { for (const [, s, c, , id] of A.t || []) { if (!id || s !== lado[k]) continue; if (c === 'a') { am[id] = (am[id] || 0) + 1; if (am[id] % 5) continue; } for (let q = k + 1; q < l.length && q <= k + (c === 'a' ? 1 : 3) && !va[q].has(id); q++) o.set(id, [...new Set([...(o.get(id) || []), q])]); } });
+  return o;
+}
+// historial: los partidos jugados del equipo, en orden. fuera: los que no pueden jugar. linea(id): su puesto, si se sabe, para no juntar a seis defensas.
+// Devuelve { por, once: los diez de campo, duda: el otro portero, cerca: los tres siguientes, n, de(id): en cuántos de los n últimos fue titular }
+export function onceProbable(actas, historial, { fuera = new Set(), linea = () => null } = {}) {
+  const H = historial.filter(m => actas?.[m.p.id]?.v >= 3), lado = m => actas[m.p.id].l[m.casa ? 0 : 1], l = H.map(m => lado(m)[0].map(x => x[2])); if (l.length < 3) return null;
+  const P = new Map(), C = new Map(); // el acta pone siempre primero al portero
+  l.forEach((t, k) => t.forEach((id, n) => { if (!id || fuera.has(id)) return; const M = n ? C : P; M.set(id, (M.get(id) || 0) + PESO ** (l.length - 1 - k)); }));
+  // Los partidos que uno se perdió por sanción no le cuentan en contra: es como si no se hubieran jugado
+  const no = porSancion(H.map(m => actas[m.p.id]), H.map(m => m.casa ? 0 : 1)), peso = k => PESO ** (l.length - 1 - k), todo = l.reduce((a, _, k) => a + peso(k), 0);
+  for (const [id, ks] of no) for (const M of [P, C]) if (M.has(id)) M.set(id, M.get(id) * todo / (todo - ks.reduce((a, k) => a + peso(k), 0)));
+  const orden = M => [...M].sort((a, b) => b[1] - a[1]).map(x => x[0]), [por, ...otros] = orden(P), once = [], van = {};
+  for (const id of orden(C)) { const s = linea(id), k = s === 'ext' ? 'del' : s; if (id === por || once.length === 10 || (k && van[k] >= CABEN[k])) continue; once.push(id); if (k) van[k] = (van[k] || 0) + 1; }
+  if (!por || once.length < 10) return null;
+  const de = id => l.filter((_, k) => !no.get(id)?.includes(k)).slice(-5).filter(t => t.includes(id)).length;
+  return { por, once, duda: otros.find(id => de(id) > 1 && l.slice(-3).some(t => t[0] === id)) || 0, cerca: orden(C).filter(id => !once.includes(id) && id !== por && de(id)).slice(0, 3), n: Math.min(5, l.length), de };
+}
+// Cuántos de los once acierta de media, probándolo en cada partido ya jugado solo con los de antes y sin los que ese día estaban sancionados
+export function aciertoOnce(actas, historiales) {
+  let bien = 0, n = 0;
+  for (const h of historiales) {
+    const H = h.filter(m => actas?.[m.p.id]?.v >= 3), no = porSancion(H.map(m => actas[m.p.id]), H.map(m => m.casa ? 0 : 1));
+    H.forEach((m, k) => {
+      const t = actas[m.p.id].l[m.casa ? 0 : 1][0].map(x => x[2]); if (k < 5 || t.length !== 11 || !t.every(Boolean)) return;
+      const o = onceProbable(actas, H.slice(0, k), { fuera: new Set([...no].filter(([, ks]) => ks.includes(k)).map(([id]) => id)) }); if (o) { bien += [o.por, ...o.once].filter(id => t.includes(id)).length; n++; }
+    });
+  }
+  return n ? bien / n : 0;
 }

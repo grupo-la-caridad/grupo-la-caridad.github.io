@@ -1,9 +1,10 @@
 // Lectura de las actas de la federación, con un acta de mentira del mismo formato y jugadores inventados.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { deduce, coloca } from '../web/js/colocar.js';
 import { actasDe, leeActa, encaja, horasDe, ponHoras, cercanas, toca } from '../herramientas/actas.mjs';
 import { corto } from '../herramientas/lee.mjs';
-import { jugadores, empareja, porCuartos, dobles, coincide, deSuplente, porOrden } from '../web/js/jugadores.js';
+import { jugadores, empareja, porCuartos, dobles, coincide, deSuplente, porOrden, enDos, conApellido, onceProbable, aciertoOnce, porSancion } from '../web/js/jugadores.js';
 import { leeJson, conMina } from '../herramientas/comun.mjs';
 import * as L from '../web/js/liga.js';
 import { deQuienEs } from '../web/js/piezas.js';
@@ -88,4 +89,40 @@ test('las listas de jugadores: los goles de suplente y los puestos empatados', (
   const j = (n, pj, g) => ({ n, pj, g }), l = porOrden([j('C', 5, 2), j('A', 9, 4), j('B', 4, 2), j('D', 1, 1)], x => x.g);
   assert.deepEqual(l.map(x => [x.j.n, x.pos]), [['A', 1], ['B', 2], ['C', 2], ['D', 4]]); assert.equal(porOrden([j('A', 1, 9), j('B', 1, 3)], x => x.g, true)[0].j.n, 'B');
   assert.deepEqual(deSuplente({ l: [{ tit: true, r: [0, 90], g: 3 }, { tit: false, r: [60, 90], g: 1 }, { tit: false, r: null, g: 0 }, { tit: false, r: [80, 90], g: 0 }] }), { n: 2, g: 1 });
+});
+test('el nombre en dos partes, y el apellido que falta en el acta', () => {
+  assert.deepEqual(['Jesús Manuel Uno', 'Ramiro de la Loma', 'Ramiro dos Montes', 'Cristóbal Federico Dos', 'Lolo'].map(enDos), [['Jesús Manuel', 'Uno'], ['Ramiro', 'de la Loma'], ['Ramiro', 'dos Montes'], ['Cristóbal', 'Dos'], ['', 'Lolo']]);
+  assert.equal(conApellido('Juanjo', 'Juan José Tres'), 'Juanjo Tres'); assert.equal(conApellido('Tres', 'Hugo Tres'), 'Hugo Tres'); assert.equal(conApellido('Lolo', 'Lolo'), 'Lolo');
+  // dos motes parecidos: las tarjetas dicen quién es quién
+  const J = [[1, 'Javi', 5], [2, 'Javito', 1], [3, 'Juanjo', 3], [4, 'Juanky', 3], [5, 'Litos', 1]].map(([id, n, am]) => ({ id, n, am })), x = [['Francisco Javier Uno', 5], ['Javier Dos', 1], ['Juan José Tres', 3], ['Juan Carlos Cuatro', 3], ['Carlos Francisco Cinco', 1]].map(([n, am]) => ({ n, am })), m = empareja(x, J, (a, j) => a.am === j.am, true);
+  assert.deepEqual(x.map(a => m.get(a)), [1, 2, 3, 4, 5]);
+});
+test('el once probable: manda lo reciente, el portero va aparte y no entran los que no pueden jugar', () => {
+  const once = (por, ...l) => [por, ...l].map(id => [id, `J${id}`, id]), diez = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11], actas = {}, h = [];
+  const juega = (k, l, casa = true) => { actas[k] = { v: 3, l: casa ? [[l, []], [[], []]] : [[[], []], [l, []]] }; h.push({ p: { id: k }, casa }); };
+  juega('a', once(1, ...diez)); juega('b', once(1, ...diez), false); assert.equal(onceProbable(actas, h), null); // con dos partidos no se sabe
+  juega('c', once(13, ...diez.slice(1), 20)); juega('d', once(13, ...diez.slice(1), 20));
+  const o = onceProbable(actas, h); assert.equal(o.por, 13); assert.deepEqual([...o.once].sort((a, b) => a - b), [...diez.slice(1), 20]); assert.equal(o.duda, 1); assert.deepEqual(o.cerca, [2]); assert.deepEqual([o.n, o.de(20), o.de(3), o.de(2)], [4, 2, 4, 2]);
+  const s = onceProbable(actas, h, { fuera: new Set([13, 20]) }); assert.equal(s.por, 1); assert.ok(s.once.includes(2) && !s.once.includes(20)); assert.equal(s.duda, 0);
+  assert.equal(onceProbable(actas, h, { fuera: new Set([3, 4]) }), null); // no llegan a once
+  const d = onceProbable(actas, h, { linea: id => id < 8 || id === 20 ? 'def' : id === 8 ? 'ext' : 'med' }); assert.equal(d, null); // siete defensas: no salen diez
+  assert.equal(aciertoOnce(actas, [h]), 0); for (const k of ['e', 'f']) juega(k, once(13, ...diez.slice(1), 20)); assert.equal(aciertoOnce(actas, [h]), 11);
+});
+test('el titular que vuelve de una sanción entra en el once probable', () => {
+  const diez = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11], h = 'abcd'.split('').map(id => ({ p: { id }, casa: true })), l = ids => [[ids.map(id => [id, `J${id}`, id]), []], [[], []]];
+  const actas = t => ({ a: { v: 3, l: l([1, ...diez.slice(0, 9), 20]) }, b: { v: 3, l: l([1, ...diez.slice(0, 9), 20]) }, c: { v: 3, t, l: l([1, ...diez]) }, d: { v: 3, l: l([1, ...diez.slice(1), 20]) } });
+  assert.ok(!onceProbable(actas([]), h).once.includes(2)); assert.ok(onceProbable(actas([[80, 0, 'r', 'J2', 2]]), h).once.includes(2)); assert.ok(!onceProbable(actas([[80, 0, 'a', 'J2', 2]]), h).once.includes(2));
+  assert.equal(onceProbable(actas([[80, 0, 'r', 'J2', 2]]), h).de(2), 3); // y sale «3 de…» con los que pudo jugar
+  const P = (ids, t = []) => ({ t, l: [[ids.map(id => [id, `J${id}`, id]), []], [[], []]] }), a = id => [5, 0, 'a', 'J', id], s = l => [...porSancion(l, l.map(() => 0))];
+  assert.deepEqual(s([P([1, 2], [[9, 0, 'r', 'J1', 1]]), P([2]), P([2]), P([2]), P([2])]), [[1, [1, 2, 3]]]); // tras una roja, hasta tres
+  assert.deepEqual(s([P([1], [[9, 0, 'd', 'J1', 1]]), P([2]), P([1]), P([2])]), [[1, [1]]]); // en cuanto vuelve, se acabó
+  assert.deepEqual(s([...Array.from({ length: 5 }, () => P([1], [a(1)])), P([2]), P([2])]), [[1, [5]]]); assert.deepEqual(s([P([1], [a(1)]), P([2])]), []); // la quinta amarilla, uno; las demás, ninguno
+});
+test('los puestos: los que dicen, los dichos; si no, por el dorsal y los goles', () => {
+  const ids = [2, 3, 4, 5, 6, 8, 10, 7, 9, 11], fila = [1, ...ids].map(id => [id, `J${id}`, id]), actas = {}, h = 'abcd'.split('').map(id => { actas[id] = { v: 3, g: [[20, 0, 'J9', '', 9], [30, 0, 'J11', 'p', 11]], c: [[60, 0, 'S', 'J7', 20, 7]], t: [], l: [[fila, [[12, 'S', 20]]], [[], []]] }; return { p: { id }, casa: true }; });
+  const o = coloca(ids, actas, h); assert.ok(o.aprox); assert.deepEqual(o.filas.map(l => [...l].sort((a, b) => a - b)), [[7, 9, 11], [6, 8, 10], [2, 3, 4, 5]]);
+  assert.deepEqual([o.filas[0], o.filas[2][0], o.filas[2][3]], [[11, 9, 7], 3, 2]); // cada uno en su lado
+  const s = coloca(ids, actas, h, { def: [9, 7, 11], med: [2, 3, 4, 5], ext: [6, 8], del: [10] }); assert.deepEqual(s, { filas: [[6, 10, 8], [2, 3, 4, 5], [9, 7, 11]], aprox: false });
+  const m = coloca(ids, actas, h, { def: [9] }); assert.ok(m.aprox && m.filas[2].includes(9)); // uno que no se sabe no mueve a los que sí
+  for (const j of deduce(actas, h).values()) assert.ok(Math.abs(j.p.reduce((a, b) => a + b) - 1) < 1e-6);
 });

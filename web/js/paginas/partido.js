@@ -6,6 +6,7 @@ import { escudo } from '../escudos.js';
 import { deDos } from './goleadores.js';
 import { conLink } from './jugador.js';
 import { delActa } from './acta.js';
+import { once } from './once.js';
 import { elTiempo } from '../cielo.js';
 
 const pts5 = i => S.hist[i].slice(-5).reduce((a, m) => a + (m.r === 'G' ? 3 : m.r === 'E' ? 1 : 0), 0);
@@ -55,6 +56,7 @@ export function partido(id) {
   ${pasa}
   ${j ? acierto.replace('class="panel ', 'class="panel o3 ') : panel('Marcadores más probables', `${cifras(top.map(([v, x, y]) => [`${x}\u2013${y}`, `sale el ${pc(v)} de las veces`]), 3).replace('--m:3', '--n:3;--m:3')}${marcadores(p, q)}<p class="nota">En vertical, los goles ${delC(p.a)} ${nomT(p.a)}; en horizontal, los ${delC(p.b)} ${nomT(p.b)}. Cada casilla, su probabilidad en tanto por ciento. De media se esperan ${n1(q.l1)} y ${n1(q.l2)} goles.</p>`, { cl: 'o7 sube' })}
   ${panel(j ? 'Los dos equipos, hoy' : 'Cómo llegan', `<div class="cabdos"><span>${escudo(p.a, 26)}${nomT(p.a)}</span><span>${nomT(p.b)}${escudo(p.b, 26)}</span></div>${comparacion(p.a, p.b, { sede: !j })}`, { cl: 'o3' })}
+  ${j ? '' : once(p)}
   ${j ? '' : bajas(p)}
   ${!j && marcan(p.a).length && marcan(p.b).length ? panel('Quién marca los goles', deDos(p.a, p.b), { mas: enlace('#goleadores', 'Goleadores'), cl: 'o3' }) : ''}
 </div><div class="col">
