@@ -31,6 +31,7 @@ const TRAZO = {
   equipos: '<path d="M12 3.6 19 6v6.2c0 3.8-2.7 6.6-7 8.3-4.3-1.7-7-4.5-7-8.3V6zM12 3.6v16.9M5.2 11.4h13.6"/>',
   sol: '<circle cx="12" cy="12" r="4"/><path d="M12 3v1.8M12 19.2V21M3 12h1.8M19.2 12H21M5.6 5.6l1.3 1.3M17.1 17.1l1.3 1.3M18.4 5.6l-1.3 1.3M6.9 17.1l-1.3 1.3"/>',
   luna: '<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>',
+  lupa: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4 21 21"/>',
   columnas: '<path d="M8.5 5.5v13M15.5 5.5v13M4 12h-.5M20.5 12H20"/><rect x="3.5" y="5.5" width="17" height="13" rx="1.5"/>',
   comparte: '<path d="M12 15V4M8 7.5 12 3.5l4 4M5 12.5V20h14v-7.5"/>',
   calendario: '<rect x="4" y="5.5" width="16" height="14.5" rx="1.5"/><path d="M4 10.5h16M8.5 3v4M15.5 3v4M12 13v4M10 15h4"/>'

@@ -1,7 +1,7 @@
 // Lo que el visitante tiene elegido en cada momento y las marcas de su quiniela.
 import { lee, guarda } from './liga.js';
 
-export const ui = { toda: lee('toda', false) === true, sede: 'total', evo: 'pos', sel: null, metrica: 'favor', golE: '', golTodos: false, tarE: '', tarTodos: false, plTodos: false, qj: null, da: null, db: null, vj: null };
+export const ui = { toda: lee('toda', false) === true, sede: 'total', evo: 'pos', sel: null, metrica: 'favor', golE: '', golTodos: false, tarE: '', tarTodos: false, plTodos: false, busca: '', qj: null, da: null, db: null, vj: null };
 export const ganchos = {}; // huecos para añadir apartados desde otro módulo
 
 let M = lee('quiniela', {});

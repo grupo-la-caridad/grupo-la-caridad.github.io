@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { actasDe, leeActa, encaja, horasDe, ponHoras, cercanas, toca } from '../herramientas/actas.mjs';
 import { corto } from '../herramientas/lee.mjs';
-import { jugadores, empareja, porCuartos, dobles } from '../web/js/jugadores.js';
+import { jugadores, empareja, porCuartos, dobles, coincide, deSuplente, porOrden } from '../web/js/jugadores.js';
 import { leeJson, conMina } from '../herramientas/comun.mjs';
 import * as L from '../web/js/liga.js';
 import { deQuienEs } from '../web/js/piezas.js';
@@ -78,4 +78,14 @@ test('cada nombre de las otras listas va a su ficha, y ante la duda a ninguna', 
 test('los goles van a su cuarto de hora, y el descuento al último de su parte', () => {
   const g = [1, 15, 16, 45, 45.02, 46, 60, 61, 90.05].map((m, k) => [m, k % 2]), A = { a: { g }, b: { g: null }, c: { g: [[30, 1]] } }, h = [['a', true], ['b', true], ['c', false], ['d', true]].map(([id, casa]) => ({ p: { id }, casa }));
   assert.deepEqual(porCuartos(A, h), { n: 2, f: [1, 2, 1, 1, 0, 1], c: [1, 0, 1, 1, 1, 0] }); assert.equal(porCuartos(null, h).n, 0);
+});
+test('el buscador encuentra con las primeras letras, sin tildes y con el apodo', () => {
+  const si = (q, n) => coincide(q, n);
+  assert.ok(si('jon', 'Jonás Pérez')); assert.ok(si('perez jo', 'Jonás Pérez')); assert.ok(si('PÉR', 'Jonás Pérez')); assert.ok(si('nacho', 'Ignacio Gil')); assert.ok(si('b', 'Hispano B'));
+  assert.ok(!si('nas', 'Jonás Pérez')); assert.ok(!si('jon gil', 'Jonás Pérez')); assert.ok(!si('  ', 'Jonás Pérez'));
+});
+test('las listas de jugadores: los goles de suplente y los puestos empatados', () => {
+  const j = (n, pj, g) => ({ n, pj, g }), l = porOrden([j('C', 5, 2), j('A', 9, 4), j('B', 4, 2), j('D', 1, 1)], x => x.g);
+  assert.deepEqual(l.map(x => [x.j.n, x.pos]), [['A', 1], ['B', 2], ['C', 2], ['D', 4]]); assert.equal(porOrden([j('A', 1, 9), j('B', 1, 3)], x => x.g, true)[0].j.n, 'B');
+  assert.deepEqual(deSuplente({ l: [{ tit: true, r: [0, 90], g: 3 }, { tit: false, r: [60, 90], g: 1 }, { tit: false, r: null, g: 0 }, { tit: false, r: [80, 90], g: 0 }] }), { n: 2, g: 1 });
 });

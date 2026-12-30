@@ -11,9 +11,10 @@ Web con los resultados, la clasificación, las estadísticas y las previsiones d
 - **Inicio**: el próximo partido, la clasificación, la jornada y los titulares. Se puede poner cualquier otro equipo en la portada.
 - **Partidos**: las treinta jornadas, con el pronóstico de los que faltan y lo más llamativo de los jugados. Cada partido tiene su ficha, con el minuto a minuto y las alineaciones si ya se ha jugado, y se puede compartir como imagen.
 - **Tabla**: total, en casa, fuera y últimas cinco, con los cinco últimos resultados de cada equipo por colores, y la evolución por jornadas.
-- **Estadísticas**: goles de cada equipo, goleadores del grupo, las rachas más largas partido a partido y tarjetas.
+- **Estadísticas**: goles de cada equipo, las listas de jugadores (goles, minutos, minutos por gol y goles saliendo del banquillo), las rachas más largas partido a partido y tarjetas.
 - **Previsión**: cómo puede acabar la liga, a quién animar esta jornada, qué pasaría si… y un cara a cara.
-- **Equipos**: ficha de cada uno, camisetas, campos y kilómetros de cada viaje.
+- **Equipos**: ficha de cada uno, con su resumen, sus partidos, su plantilla y sus cifras, camisetas, campos y kilómetros de cada viaje.
+- La lupa de arriba busca equipos y jugadores desde cualquier página.
 - Calendario de cada equipo al que suscribirse desde el móvil, tema claro u oscuro y uso sin conexión.
 
 ## Se actualiza sola

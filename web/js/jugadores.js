@@ -43,10 +43,21 @@ export function porCuartos(actas, historial) {
   return o;
 }
 
+// Los goles que marcó saliendo del banquillo y en cuántos partidos salió
+export const deSuplente = j => { const l = j.l.filter(m => !m.tit && m.r); return { n: l.length, g: l.reduce((a, m) => a + m.g, 0) }; };
+// De mejor a peor, con el puesto de cada uno; los que empatan lo comparten
+export function porOrden(l, valor, menosEsMejor) {
+  const o = l.map(j => ({ j, v: valor(j) })).sort((a, b) => (menosEsMejor ? a.v - b.v : b.v - a.v) || a.j.pj - b.j.pj || a.j.n.localeCompare(b.j.n, 'es'));
+  o.forEach((x, k) => { x.pos = k && o[k - 1].v === x.v ? o[k - 1].pos : k + 1; }); return o;
+}
+
 /* ---------- quién es quién ---------- */
 // La Mina y los comunicados no llevan el número de ficha y escriben los nombres a su manera: «Dani Burgue» es Daniel Burgue
 const APODO = { alex: 'alejandro', nacho: 'ignacio', pepe: 'jose', paco: 'francisco', kiko: 'francisco', kike: 'enrique', quique: 'enrique', charly: 'carlos', jony: 'jonathan', jonatan: 'jonathan' };
-const trozos = n => n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z ]/g, ' ').split(' ').filter(t => t.length > 1 && !/^(de|del|la|las|los|da|do|dos|el|y)$/.test(t));
+const llano = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+// Si lo escrito en el buscador casa con un nombre: cada palabra, con el principio de alguna de las suyas
+export const coincide = (q, n) => { const t = llano(n).split(/[^a-z0-9]+/), w = llano(q).split(/[^a-z0-9]+/).filter(Boolean); return w.length > 0 && w.every(x => t.some(y => y.startsWith(x) || y === APODO[x])); };
+const trozos = n => llano(n).replace(/[^a-z ]/g, ' ').split(' ').filter(t => t.length > 1 && !/^(de|del|la|las|los|da|do|dos|el|y)$/.test(t));
 const igual = (a, b) => a === b || APODO[a] === b || APODO[b] === a || (Math.min(a.length, b.length) > 2 && (a.startsWith(b) || b.startsWith(a)));
 const dentro = (a, b) => { const [c, l] = a.length <= b.length ? [a, [...b]] : [b, [...a]]; return c.every(t => { const k = l.findIndex(x => igual(t, x)); if (k >= 0) l.splice(k, 1); return k >= 0; }) && c.length; };
 // lista: [{ n }] de un equipo; suyos: sus jugadores; mismos(x, j): si las cuentas de los dos son las mismas; todo: si ya están todas las actas.

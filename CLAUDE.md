@@ -19,7 +19,7 @@ Hacen falta Node 22 o más nuevo y Chrome. No hay dependencias ni nada que compi
 ## Dónde está cada cosa
 
 - `web/js/nucleo.js`: las cuentas, sin página. `web/js/liga.js`: junta los datos en `S` y pone nombres y frases.
-- `web/js/app.js`: menú, direcciones (`#tabla`, `#equipo-car`, `#partido-14-pil-car`) y todos los clics, por su atributo `data-`. `web/js/ui.js`: lo que el visitante tiene elegido.
+- `web/js/app.js`: menú, direcciones (`#tabla`, `#equipo-car`, `#equipo-car-plantilla`, `#partido-14-pil-car`) y todos los clics, por su atributo `data-`. `web/js/ui.js`: lo que el visitante tiene elegido.
 - `web/js/paginas/`: cada página es una función que devuelve `{ titulo, nav, html, graf }`. `web/js/piezas.js`: lo que se repite (paneles, filas, iconos). `web/js/graficos.js`: los gráficos.
 - `web/js/jugadores.js`: las cuentas de cada jugador, sacadas de las actas; la plantilla y su página están en `web/js/paginas/jugador.js` (`#jugador-<número de ficha>`). Se le sigue por ese número, no por el nombre, porque hay compañeros que se llaman igual. En el acta, la segunda amarilla sale como otra amarilla más: `dobles` la convierte en expulsión, y así cuadra con los comunicados. Los goleadores y las tarjetas llegan sin número: `empareja` les busca la ficha y, ante la duda, los deja sin ella.
 - `web/js/compartir.js`: las imágenes que se comparten. `web/js/escudos.js` y `web/js/camisetas.js`: escudos, camisetas y telas.
@@ -33,8 +33,10 @@ Hacen falta Node 22 o más nuevo y Chrome. No hay dependencias ni nada que compi
 - Todo automático: nada que haya que apuntar, pegar o mandar cada semana.
 - No le gusta ver lo mismo en dos sitios.
 - Los resultados, siempre con los mismos colores: verde, ganado; amarillo, empatado; rojo, perdido.
-- El menú, igual en el ordenador y en el móvil: Inicio, Partidos, Tabla, Estadísticas, Previsión y Equipos. «Campos y viajes» va dentro de Equipos. Arriba solo están el menú y el botón del tema, sin título; al pie solo va cuándo se revisaron los datos por última vez, haya cambios o no (mandó quitar las fuentes y el aviso de web de aficionado).
-- Botón de tema claro u oscuro arriba a la derecha.
+- El menú, igual en el ordenador y en el móvil: Inicio, Partidos, Tabla, Estadísticas, Previsión y Equipos. «Campos y viajes» va dentro de Equipos. Arriba solo están el menú, la lupa y el botón del tema, sin título; al pie solo va cuándo se revisaron los datos por última vez, haya cambios o no (mandó quitar las fuentes y el aviso de web de aficionado).
+- Botón de tema claro u oscuro arriba a la derecha y, a su lado, la lupa: busca equipos y jugadores desde cualquier página (`web/js/paginas/buscar.js`). La página se pinta y la casilla se enfoca dentro del mismo toque; si se hace después, el iPhone no abre el teclado.
+- La ficha de un equipo, en cuatro pestañas (las aprobó el 30 de diciembre de 2026): Resumen, Partidos, Plantilla y Cifras. Todos sus partidos están ahí; los enlaces antiguos a `#partidos-car` llevan a esa pestaña.
+- En Estadísticas, la pestaña «Jugadores» tiene cuatro listas: Goles (de La Mina), Minutos, Minutos por gol y Desde el banquillo (de las actas). Los cuatro botones caben siempre en una fila.
 - En la cabecera de un partido, la caja lleva el día encima y la hora en grande (la eligió él entre cuatro); debajo solo va cuántos días faltan. Los escudos se colocan desde la caja, para que ni el más ancho quede pegado a ella. Vio varias ideas para el resultado final (casillas, franja de color, goleadores) y prefirió dejarlo como estaba. En las listas, el resultado lleva guion en medio.
 - El nombre de un jugador, salga donde salga, lleva a su ficha.
 - En «Partido a partido» de un jugador, dibujos en vez de solo texto (lo pidió el 30 de diciembre de 2026): una figura para titular, sale del banquillo, sentado en el banquillo y no convocado, y una barra con los 90 minutos y cada gol, tarjeta o cambio en su sitio. Las flechas de los cambios no se mueven nunca de su minuto, aunque no quepan los demás dibujos: una vez pasó y se entendía otra cosa.
@@ -47,7 +49,7 @@ Hacen falta Node 22 o más nuevo y Chrome. No hay dependencias ni nada que compi
   - la tira de escudos de arriba, en el móvil y en el ordenador;
   - en Inicio, «Opciones de acabar entre los cinco primeros» y «Lo que se juega» (este sigue en la página del partido, y en el móvil va al final), el gráfico del puesto con los cinco últimos, los goles a favor y en contra con quién los marca, «En qué se distingue» y «Tarjetas del equipo»: todo eso está en la ficha del equipo o en Estadísticas;
   - la pestaña Récords: de ella quedan las rachas más largas, en «Rachas»;
-  - en Partidos, «Tu quiniela» y «El calendario de un equipo» (el de cada uno está en su ficha); en Tabla, «Puntos de más y de menos»; en Tarjetas, «Juego limpio» y «Tarjetas en cada jornada»;
+  - en Partidos, «Tu quiniela» y «El calendario de un equipo» (el de cada uno está en su ficha, en «Partidos»); en Tabla, «Puntos de más y de menos»; en Tarjetas, «Juego limpio» y «Tarjetas en cada jornada»;
   - en Goles, los goleadores (tienen su apartado), «Gol a gol», «En casa», «Fuera» y «Racha marcando»;
   - en Previsión, «Cómo han cambiado las opciones».
 

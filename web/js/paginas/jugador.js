@@ -1,5 +1,5 @@
 // La plantilla de cada equipo y la página de cada jugador. Todo sale de las actas de la federación.
-import { S, N, nom, nomT, n1, plural } from '../liga.js';
+import { S, N, nom, nomT, plural } from '../liga.js';
 import { esc, panel, insignia, frasesHtml, gep, tinte } from '../piezas.js';
 import { camiseta } from '../camisetas.js';
 import { escudo } from '../escudos.js';
@@ -24,12 +24,13 @@ export const adonde = x => { const id = fichaDe(x); return id ? `#jugador-${id}`
 export const conLink = x => { const id = fichaDe(x); return id ? `<a class="ju" href="#jugador-${id}">${esc(x.n)}</a>` : esc(x.n); };
 export const fuente = (i, a = conFicha(i).length) => { const b = S.hist[i].length; return `<p class="nota">${a < b ? `Contados ${a} de los ${b} partidos del equipo: ${b - a === 1 ? 'falta el acta de uno' : `faltan las actas de ${b - a}`}. ` : ''}Según las actas de la <a href="https://www.asturfutbol.es/" target="_blank" rel="noopener">Federación Asturiana</a>.</p>`; };
 
+export const todosLosJugadores = () => Object.values(todos());
 const deBanquillo = j => j.pj - j.tit;
 const filaJug = j => `<a class="suyo gol juga" href="#jugador-${j.id}"><b class="dor">${j.d || ''}</b><span class="q"><b>${esc(j.n)}</b><span>${j.pj ? `${plural(j.pj, 'partido', 'partidos')}, ${j.tit} de titular` : `${plural(j.conv, 'convocatoria', 'convocatorias')}, sin jugar`}</span></span><span class="r p">${j.min ? `${miles(j.min)} min` : ''}</span></a>`;
 export function plantilla(i) {
-  if (!S.conActa.size) return ''; if (!S.actas) return panel.o(3)('Plantilla', '<p class="nota" style="min-height:420px">Un momento…</p>');
+  if (!S.conActa.size) return ''; if (!S.actas) return panel('Plantilla', '<p class="nota" style="min-height:420px">Un momento…</p>');
   const l = Object.values(todos()).filter(j => j.e === i).sort((a, b) => b.min - a.min || b.conv - a.conv || a.n.localeCompare(b.n, 'es')), n = ui.plTodos ? l.length : 11; if (!l.length) return '';
-  return panel.o(3)('Plantilla', `<div class="lista">${l.slice(0, n).map(filaJug).join('')}</div>${n < l.length ? `<div class="bots"><button class="bot sec" data-pltodos>Ver los ${l.length}</button></div>` : ''}${fuente(i)}`);
+  return panel('Plantilla', `<div class="lista">${l.slice(0, n).map(filaJug).join('')}</div>${n < l.length ? `<div class="bots"><button class="bot sec" data-pltodos>Ver los ${l.length}</button></div>` : ''}${fuente(i)}`);
 }
 
 /* ---------- los totales, cada uno con su dibujo ---------- */

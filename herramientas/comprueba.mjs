@@ -7,7 +7,7 @@ import * as L from '../web/js/liga.js';
 
 L.pon({ ...datos(), prevision: null }); const { S, N, IDS } = L, ancho = +(process.argv[2] || 390), s = await sirve(0), c = await abre(ancho, 844);
 if (!c) { console.log('::warning::No hay Chrome: no se han podido abrir las páginas.'); s.cierra(); process.exit(0); }
-const j = S.partidos.filter(N.jugado), q = S.partidos.filter(p => !N.jugado(p)), P = ['', 'partidos', `partidos-j${S.ult}`, 'partidos-j1', 'partidos-j30', 'partidos-car', ...[j[0], j[j.length - 1], q[0], q[q.length - 1]].filter(Boolean).map(p => `partido-${p.id}`), 'tabla', 'evolucion', 'equipos', 'campos', ...IDS.map(i => `equipo-${i}`), 'goles', 'goleadores', 'rachas', 'tarjetas', 'prevision', 'animar', 'quiniela', 'comparar', 'comparar-tap', 'no-existe'];
+const j = S.partidos.filter(N.jugado), q = S.partidos.filter(p => !N.jugado(p)), P = ['', 'partidos', `partidos-j${S.ult}`, 'partidos-j1', 'partidos-j30', 'partidos-car', ...[j[0], j[j.length - 1], q[0], q[q.length - 1]].filter(Boolean).map(p => `partido-${p.id}`), 'tabla', 'evolucion', 'equipos', 'campos', ...IDS.map(i => `equipo-${i}`), ...['car', S.tabla[0].id].flatMap(i => ['partidos', 'plantilla', 'cifras'].map(k => `equipo-${i}-${k}`)), 'buscar', 'goles', 'goleadores', 'goleadores-minutos', 'goleadores-ritmo', 'goleadores-banquillo', 'rachas', 'tarjetas', 'prevision', 'animar', 'quiniela', 'comparar', 'comparar-tap', 'no-existe'];
 // Tres jugadores: el primero de un acta, el último y uno que no existe, que lleva a la portada
 const uno = Object.values(leeJson('actas.json', { partidos: {} }).partidos).find(A => A.v >= 3); if (uno) P.push(`jugador-${uno.l[0][0][0][2]}`, `jugador-${uno.l[1].flat().at(-1)[2]}`, 'jugador-1');
 const mal = [];

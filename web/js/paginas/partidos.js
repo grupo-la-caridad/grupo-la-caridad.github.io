@@ -1,6 +1,6 @@
-// Jornadas y calendario de un equipo.
-import { S, N, IDS, EQUIPOS, nom, nomT, al, plural, pc, n1, lista as enLista, jornada, suyos, sorpresas, provisional, delC, fLarga } from '../liga.js';
-import { titulo, panel, porDias, suyo, lista, selector, frasesHtml, May } from '../piezas.js';
+// Las jornadas. El calendario de cada equipo está en su ficha.
+import { S, N, IDS, nom, al, plural, pc, n1, lista as enLista, jornada, sorpresas, fLarga } from '../liga.js';
+import { titulo, panel, porDias, frasesHtml, May } from '../piezas.js';
 import { tablaHtml } from './tabla.js';
 import { ganchos } from '../ui.js';
 
@@ -20,15 +20,7 @@ export function cronica(j) {
   }
   return o;
 }
-function deEquipo(i) {
-  const l = N.orden(suyos(i)), h = l.filter(N.jugado), q = l.filter(p => !N.jugado(p));
-  const html = `${titulo(`Calendario ${delC(i)} ${nomT(i)}`, `${plural(h.length, 'partido jugado', 'partidos jugados')} y ${q.length} por jugar.`, { antes: `<a class="volver" href="#partidos-j${S.jSig}">Ver por jornadas</a>` })}
-<div class="cuerpo par"><div class="col">${panel(q.length ? 'Por jugar' : 'No le queda ninguno', `${q.length ? lista(q, p => suyo(p, i)) : ''}${q.some(provisional) ? '<p class="nota">El día es el del calendario de la liga; la hora se confirma la semana del partido.</p>' : ''}`)}${panel('Llévatelo', `${q.length ? calendario(i) : ''}${selector('solo', i, { rotulo: 'Ver otro equipo' })}`)}</div>
-<div class="col">${panel('Jugados', lista(h.reverse(), p => suyo(p, i)))}</div></div>`;
-  return { titulo: `Calendario de ${nom(i)}`, nav: 'partidos', html };
-}
 export function partidos(arg) {
-  if (EQUIPOS[arg]) return deEquipo(arg);
   const m = /^j(\d{1,2})$/.exec(arg || ''), j = m ? Math.min(30, Math.max(1, +m[1])) : S.jSig, l = jornada(j), ju = l.filter(N.jugado), q = l.filter(p => !N.jugado(p)), dias = [...new Set(l.map(p => p.f))];
   const texto = !ju.length ? `${May(fLarga(dias[0]))}${dias.length > 1 ? ` y ${plural(dias.length - 1, 'día más', 'días más')}` : ''}.` : q.length ? `${plural(ju.length, 'partido jugado', 'partidos jugados')} y ${q.length} ${q.length === 1 ? 'pendiente' : 'pendientes'}.` : `${ju.reduce((a, p) => a + p.x + p.y, 0)} goles en ${ju.length} partidos.`;
   const nums = `<nav class="pest nums" aria-label="Jornadas">${Array.from({ length: 30 }, (_, k) => `<a href="#partidos-j${k + 1}" ${k + 1 === j ? 'aria-current="page"' : ''} aria-label="Jornada ${k + 1}">${k + 1}</a>`).join('')}</nav>`;

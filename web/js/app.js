@@ -1,6 +1,6 @@
 // Arranque, rutas y acciones.
 import { dobles } from './jugadores.js';
-import { S, N, pon, sigue, guarda, jornada, pron, nom, alDia } from './liga.js';
+import { S, N, EQUIPOS, pon, sigue, guarda, jornada, pron, nom, alDia } from './liga.js';
 import { simbolos, usaOficiales } from './escudos.js';
 import { tinte, icono, oscuro } from './piezas.js';
 import { monta, globos } from './graficos.js';
@@ -11,20 +11,22 @@ import { partido } from './paginas/partido.js';
 import { tabla, evolucion } from './paginas/tabla.js';
 import { equipos, campos, equipo } from './paginas/equipos.js';
 import { jugador } from './paginas/jugador.js';
+import { buscar, hallado } from './paginas/buscar.js';
 import { goles, rachas, vTarjetas, listaGoles, listaTarjetas } from './paginas/estadisticas.js';
 import { goleadores, listaGoleadores } from './paginas/goleadores.js';
 import { prevision, animar, quiniela, comparar, tablaQuiniela, resumenQuiniela } from './paginas/prevision.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], raiz = document.documentElement;
-export const PAGINAS = { inicio, partidos, partido, tabla, evolucion, equipos, campos, equipo, jugador, goles, goleadores, rachas, tarjetas: vTarjetas, prevision, animar, quiniela, comparar };
+export const PAGINAS = { inicio, partidos, partido, tabla, evolucion, equipos, campos, equipo, jugador, goles, goleadores, rachas, tarjetas: vTarjetas, buscar, prevision, animar, quiniela, comparar };
 const NAV = [['inicio', 'Inicio', ''], ['partidos', 'Partidos', 'partidos'], ['tabla', 'Tabla', 'tabla'], ['goles', 'Estadísticas', 'goles'], ['prevision', 'Previsión', 'prevision'], ['equipos', 'Equipos', 'equipos']];
-const CON_ACTAS = ['partido', 'equipo', 'jugador', 'goleadores', 'tarjetas'];
+const CON_ACTAS = ['buscar', 'partido', 'equipo', 'jugador', 'goleadores', 'tarjetas'];
 let ahora = null, vuelo = null;
 
 /* ---------- marco ---------- */
 function marco() {
   $('#nav').innerHTML = NAV.map(([k, t, h]) => `<a href="#${h}" data-nav="${k}">${t}</a>`).join('');
   $('#pie-nav').innerHTML = NAV.map(([k, t, h]) => `<a href="#${h}" data-nav="${k}">${icono(k)}${t}</a>`).join('');
+  $('#lupa').innerHTML = `${icono('lupa')}<span>Buscar</span>`;
   $('#cuando').textContent = alDia() ? `Datos revisados ${alDia()}.` : '';
   raiz.style.setProperty('--yo', S.yo === 'car' ? 'var(--rojo)' : tinte(S.yo));
 }
@@ -32,6 +34,7 @@ function marco() {
 /* ---------- rutas ---------- */
 function leer() {
   const t = decodeURIComponent(location.hash.slice(1)), k = t.indexOf('-'), n = k < 0 ? t : t.slice(0, k), a = k < 0 ? '' : t.slice(k + 1);
+  if (n === 'partidos' && EQUIPOS[a]) return { n: 'equipo', a: `${a}-partidos`, t }; // donde estaba antes el calendario de cada equipo
   return Object.hasOwn(PAGINAS, n) ? { n, a, t } : { n: 'inicio', a: '', t: '' };
 }
 function centra() { for (const e of $$('.pest [aria-current],.fichas:not(.envuelve) [aria-pressed=true]')) { const c = e.parentElement, a = e.getBoundingClientRect(), b = c.getBoundingClientRect(); c.scrollLeft += a.left - b.left - (b.width - a.width) / 2; } }
@@ -43,9 +46,12 @@ function pinta(r) {
 }
 // Vuelve a pintar lo mismo sin mover la página ni perder el foco
 export function repinta() {
+  if (document.activeElement?.id === 'busca') return void ($('#hallado').innerHTML = hallado()); // quitar la casilla cerraría el teclado
   const a = document.activeElement, y = scrollY, k = a?.closest('#vista') && (a.id ? `#${a.id}` : a.tagName.toLowerCase() + [...a.attributes].filter(x => x.name.startsWith('data-') || x.name === 'href').map(x => `[${x.name}="${CSS.escape(x.value)}"]`).join(''));
   pinta(ahora || leer()); scrollTo(0, y); if (k) try { $(k, $('#vista'))?.focus({ preventScroll: true }); } catch { /* ya no está */ }
 }
+// Al cambiar de apartado dentro de la ficha de un equipo o de las listas de jugadores, la página no se mueve
+const mismas = (a, b) => a.n === b?.n && (a.n === 'goleadores' || (a.n === 'equipo' && a.a.split('-')[0] === b.a.split('-')[0]));
 function va(y = 0) {
   const r = leer(), hace = () => { if (vuelo) vuelo.style.viewTransitionName = ''; pinta(r); scrollTo(0, y); const d = vuelo && $('.cosido.vuela'); if (d) d.style.viewTransitionName = 'escudo'; vuelo = null; };
   if (!document.startViewTransition || !ahora || matchMedia('(prefers-reduced-motion: reduce)').matches) return hace();
@@ -69,6 +75,10 @@ function calendario(i) {
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('button,a'); if (!b || b.disabled) return; const d = b.dataset;
+  if (b.id === 'lupa') { // todo dentro del toque: si no, el iPhone no abre el teclado
+    e.preventDefault(); if (ahora.n !== 'buscar') { try { history.replaceState({ y: scrollY }, ''); history.pushState(null, '', '#buscar'); } catch { /* al volver irá a la portada */ } ui.busca = ''; pinta({ n: 'buscar', a: '', t: 'buscar' }); scrollTo(0, 0); }
+    const c = $('#busca'); c.focus(); c.select(); return;
+  }
   if (b.tagName === 'A' && b.hash && b.getAttribute('href').startsWith('#')) {
     if (b.hash === location.hash || (b.getAttribute('href') === '#' && !location.hash)) { e.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' }); return; }
     if ('vuela' in d) vuelo = b.querySelector('.cosido,.esc'); try { history.replaceState({ y: scrollY }, ''); } catch { /* al volver empezará arriba */ } return;
@@ -92,9 +102,10 @@ document.addEventListener('click', e => {
   ganchos.clic?.(b, d);
 });
 export function actualizaQ() { const a = $('#q-tabla'), b = $('#q-res'); if (a) a.innerHTML = tablaQuiniela(ui.qj); if (b) b.innerHTML = resumenQuiniela(); }
+document.addEventListener('input', e => { if (e.target.id === 'busca') { ui.busca = e.target.value; $('#hallado').innerHTML = hallado(); } });
+document.addEventListener('submit', e => { e.preventDefault(); document.activeElement?.blur(); }); // «Buscar» en el teclado: lo cierra y deja ver la lista
 document.addEventListener('change', e => {
   const t = e.target;
-  if (t.id === 'solo' && t.value) location.hash = `partidos-${t.value}`;
   if (t.id === 'vj') { ui.vj = t.value; ahora = { ...ahora, a: '' }; repinta(); }
   if (t.id === 'da' || t.id === 'db') { const o = t.id === 'da' ? 'db' : 'da'; if (ui[o] === t.value) ui[o] = ui[t.id]; ui[t.id] = t.value; ahora = { ...ahora, a: '' }; repinta(); }
 });
@@ -132,7 +143,7 @@ export async function arranca(extra) {
   usaOficiales(window.LIGA?.oficiales || S.oficiales); $('#simbolos').innerHTML = simbolos();
   marco(); tema(); pinta(leer()); globos(); if (history.state?.y) scrollTo(0, history.state.y);
   history.scrollRestoration = 'manual';
-  addEventListener('hashchange', () => va(history.state?.y || 0)); // al volver atrás, a la altura en la que estaba
+  addEventListener('hashchange', () => va(history.state?.y ?? (mismas(leer(), ahora) ? scrollY : 0))); // al volver atrás, a la altura en la que estaba
   const colores = () => { marco(); tema(); repinta(); }; matchMedia('(prefers-color-scheme: dark)').addEventListener('change', colores); new MutationObserver(colores).observe(raiz, { attributeFilter: ['data-theme'] });
   document.addEventListener('visibilitychange', refresca); document.fonts?.ready.then(centra);
   if (sw && !copia) renueva(sw); // primera visita: la copia se hace al final, sin quitarle sitio a lo que se está viendo
