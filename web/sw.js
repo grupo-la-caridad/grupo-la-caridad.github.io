@@ -2,7 +2,7 @@
 // Al salir una versión nueva solo se bajan los archivos que han cambiado, que se saben por su huella; los demás salen de la copia que ya
 // había. Así llega en un momento, también con mala cobertura. Si algo no llega bien, sigue la versión de antes y se prueba otra vez al abrir.
 const V = 'caridad-' + '__VERSION__', ARCHIVOS = '__ARCHIVOS__', HUELLAS = 'huellas', OTROS = '__OTROS__'; // OTROS: los escudos de las demás categorías, que se guardan según se ven
-const DATOS = /datos\/(?:[a-z]\w*\/)?(?:liga|actas)\.json$/;
+const DATOS = /datos\/(?:[a-z]\w*\/)?(?:liga|actas|resumen)\.json$/;
 const huella = async r => [...new Uint8Array(await crypto.subtle.digest('SHA-256', await r.clone().arrayBuffer()))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 12);
 async function prepara() {
   let antes = null, tenia = {}; for (const k of (await caches.keys()).filter(k => k.startsWith('caridad-') && k !== V)) { antes = await caches.open(k); tenia = await (await antes.match(HUELLAS))?.json() ?? {}; }

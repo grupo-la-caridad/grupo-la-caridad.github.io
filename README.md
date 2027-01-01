@@ -15,6 +15,7 @@ Web con los resultados, la clasificación, las estadísticas y las previsiones d
 - **Previsión**: cómo puede acabar la liga, a quién animar esta jornada, qué pasaría si… y un cara a cara.
 - **Equipos**: ficha de cada uno, con su resumen, sus partidos, su plantilla con el once que más ha jugado y sus cifras, camisetas, campos y kilómetros de cada viaje.
 - La lupa de arriba busca equipos y jugadores desde cualquier página.
+- La estrella de arriba lleva a los favoritos: los equipos y jugadores que marca cada uno, de cualquiera de las categorías. Se guardan en su móvil, sin registrarse.
 - Calendario de cada equipo al que suscribirse desde el móvil, tema claro u oscuro y uso sin conexión.
 
 ## Se actualiza sola

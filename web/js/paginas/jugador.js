@@ -1,13 +1,14 @@
 // La plantilla de cada equipo y la página de cada jugador. Todo sale de las actas de la federación.
-import { S, N, nom, nomT, plural } from '../liga.js';
-import { esc, panel, insignia, frasesHtml, gep, tinte } from '../piezas.js';
+import { S, N, LIGA, nom, nomT, plural } from '../liga.js';
+import { esc, panel, insignia, frasesHtml, gep, tinte, estrella } from '../piezas.js';
 import { camiseta } from '../camisetas.js';
 import { escudo } from '../escudos.js';
 import { jugadores, empareja, conApellido, mismoApellido } from '../jugadores.js';
 import { ui } from '../ui.js';
 import { BALON } from './acta.js';
 
-const conFicha = i => S.hist[i].filter(m => S.actas?.[m.p.id]?.v >= 3), miles = v => v.toLocaleString('es-ES', { useGrouping: 'always' });
+export const conFicha = i => S.hist[i].filter(m => S.actas?.[m.p.id]?.v >= 3);
+export const miles = v => v.toLocaleString('es-ES', { useGrouping: 'always' });
 let de = [], J = {}, fichas = new Map();
 function todos() {
   if (de[0] === S.actas && de[1] === S.marcan) return J;
@@ -83,19 +84,23 @@ function noventa(m) {
   const pon = (v, k) => `<span class="${k}" style="left:${v.toFixed(1)}%">${MARCA[k]}</span>`;
   return `<span class="noventa" aria-hidden="true"><i class="rato" style="left:${en.toFixed(1)}%;width:${Math.max(3, sa - en).toFixed(1)}%"></i>${m.tit ? '' : pon(en, 'en')}${m.r[1] < Infinity && !echado ? pon(sa, 'sa') : ''}${l.map(([, k], n) => pon(x[n], k)).join('')}</span>`;
 }
-function filaPartido(p, i, m) {
+// `de`: el nombre del rival y el enlace, si es de otra categoría
+export function filaPartido(p, i, m, de = {}) {
   const casa = m ? m.casa : p.a === i, r = casa ? p.b : p.a, gf = casa ? p.x : p.y, gc = casa ? p.y : p.x, min = m?.r && plural(m.min, 'minuto', 'minutos');
   const roja = m?.hechos.find(([, k]) => k !== 'g' && k !== 'o' && k !== 'a')?.[1], que = !m ? 'No convocado' : !m.r ? `En el banquillo, no jugó${m.hechos.length ? `: ${dicho(m)}` : ''}` : m.tit ? (m.min >= 90 && !roja ? 'Titular, todo el partido' : `Titular, ${min}`) : `Salió del banquillo, ${min}`, echan = m?.r && roja ? ` Expulsado${roja === 'd' ? ' por dos amarillas' : ''}.` : '';
-  return `<a class="jp${m?.r ? '' : ' sin'}" href="#partido-${p.id}">${FIG[!m ? 'no' : !m.r ? 'banquillo' : m.tit ? 'titular' : 'entra']}<span class="riv">${escudo(r, 24)}<b>${nomT(r)}</b><span class="r">${p.x}–${p.y}</span>${gep(gf > gc ? 'G' : gf < gc ? 'P' : 'E')}</span>${m?.r ? noventa(m) : ''}<span class="que">J${p.j}. ${que}.${echan}${m?.r && m.hechos.length ? `<span class="sr"> ${dicho(m)}</span>` : ''}</span></a>`;
+  return `<a class="jp${m?.r ? '' : ' sin'}" href="${de.href || `#partido-${p.id}`}">${FIG[!m ? 'no' : !m.r ? 'banquillo' : m.tit ? 'titular' : 'entra']}<span class="riv">${escudo(r, 24)}<b>${de.n || nomT(r)}</b><span class="r">${p.x}–${p.y}</span>${gep(gf > gc ? 'G' : gf < gc ? 'P' : 'E')}</span>${m?.r ? noventa(m) : ''}<span class="que">J${p.j}. ${que}.${echan}${m?.r && m.hechos.length ? `<span class="sr"> ${dicho(m)}</span>` : ''}</span></a>`;
 }
 
+// El aviso de sanción sale de los comunicados, que van por nombre: solo si no hay dos iguales en el equipo
+export function avisoDe(j) {
+  const c = S.castigos.filter(x => x.e === j.e && x.n === j.n), solo = c.length === 1 && Object.values(J).filter(x => x.e === j.e && x.n === j.n).length === 1 ? c[0] : null;
+  return solo?.pend ? `Sancionado: ${solo.pend === 1 ? 'le queda' : 'le quedan'} ${plural(solo.pend, 'partido', 'partidos')}.` : solo?.aper ? 'Está a una amarilla de la sanción.' : '';
+}
 export function jugador(arg) {
   if (!S.actas && S.conActa.size) return { titulo: 'Jugador', nav: 'equipos', html: '<div class="cuerpo"><section class="panel" style="min-height:70vh"><h1>Un momento…</h1></section></div>' };
-  const j = todos()[arg]; if (!j) return null; const i = j.e, por = Object.fromEntries(j.l.map(m => [m.p.id, m]));
-  // El aviso de sanción sale de los comunicados, que van por nombre: solo si no hay dos iguales en el equipo
-  const c = S.castigos.filter(x => x.e === i && x.n === j.n), solo = c.length === 1 && Object.values(J).filter(x => x.e === i && x.n === j.n).length === 1 ? c[0] : null, aviso = solo?.pend ? `Sancionado: ${solo.pend === 1 ? 'le queda' : 'le quedan'} ${plural(solo.pend, 'partido', 'partidos')}.` : solo?.aper ? 'Está a una amarilla de la sanción.' : '';
+  const j = todos()[arg]; if (!j) return null; const i = j.e, por = Object.fromEntries(j.l.map(m => [m.p.id, m])), aviso = avisoDe(j);
   const ps = N.orden([...new Map([...conFicha(i).map(m => m.p), ...j.l.map(m => m.p)].map(p => [p.id, p])).values()]).reverse();
-  const html = `${insignia(i, `<h1>${esc(j.n)}</h1><p><a href="#equipo-${i}">${nomT(i)}</a>${j.d ? `, dorsal ${j.d}` : ''}.</p>${aviso ? `<p><b>${aviso}</b></p>` : ''}`)}
+  const html = `${insignia(i, `<h1>${esc(j.n)}</h1><p><a href="#equipo-${i}">${nomT(i)}</a>${j.d ? `, dorsal ${j.d}` : ''}.</p>${aviso ? `<p><b>${aviso}</b></p>` : ''}<div class="bots">${estrella(`jugador-${LIGA.id}-${j.id}`, { t: 'Favorito' })}</div>`)}
 <div class="cuerpo dos"><div class="col">
   ${panel('Esta temporada', `${totales(j)}${fuente(i)}`)}
   ${j.pj ? panel('En detalle', frasesHtml(detalles(j))) : ''}

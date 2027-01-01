@@ -14,6 +14,9 @@ const DE_CADA = ['equipo', 'quiniela', 'sim'], clave = k => `grupo-caridad:${DE_
 export const lee = (k, d) => { try { return JSON.parse(localStorage.getItem(clave(k))) ?? d; } catch { return d; } };
 export const guarda = (k, v) => { try { localStorage.setItem(clave(k), JSON.stringify(v)); } catch { /* sin almacenamiento local */ } };
 
+// Con qué categoría se abre la web: la última que se eligió arriba o, si nunca se ha elegido, la primera que se vio. Entrar en un favorito de otra no la cambia
+export const abreCon = (k, elegida) => { try { if (elegida || !localStorage.getItem('grupo-caridad:liga')) localStorage.setItem('grupo-caridad:liga', k); } catch { /* sin almacenamiento local */ } };
+
 /* ---------- nombres ---------- */
 const ART = /^(La|Los|Las|El) |^L’/, fem = i => EQUIPOS[i].fem; // «la Universidad»
 export const nom = i => EQUIPOS[i].c, largo = i => EQUIPOS[i].n;
