@@ -27,8 +27,8 @@ test('y de cada jugador, lo que lleva y lo que hizo en el último', () => {
   assert.deepEqual(v(101), ['Ramiro Inventado', 'car', 1, 90, true]); assert.deepEqual(v(102), ['Selmo Ficticio', 'car', 0, 60, true]); assert.deepEqual(v(103), ['Tino De Mentira', 'car', 0, 0, false]); assert.equal(j[103].m.r, null);
 });
 test('sin equipo propio no se destaca a ninguno, y con un favorito sale en Inicio; en el Grupo 3, siempre La Caridad', () => {
-  pon('rfef'); assert.equal(L.S.mio, null); assert.equal(L.S.yo, L.S.tabla[0].id); let h = inicio().html; assert.ok(h.includes('#equipos-mio') && !/class="(mio|yo)/.test(h)); assert.match(animar().html, /data-sigue="cov"/); assert.ok(comparar('').html.length > 500);
-  favorito('equipo-rfef-cov'); assert.equal(L.S.mio, 'cov'); assert.equal(L.S.prox.id, L.proximos('cov')[0].id); h = inicio().html; assert.ok(h.includes('Ver el partido') && !h.includes('#equipos-mio')); assert.ok(!animar().html.includes('data-sigue'));
+  pon('rfef'); assert.equal(L.S.mio, null); assert.equal(L.S.yo, L.S.tabla[0].id); let h = inicio().html; assert.ok(/Clasificación/.test(h) && !h.includes('Ver el partido') && !/class="(mio|yo)/.test(h)); assert.match(animar().html, /data-sigue="cov"/); assert.ok(comparar('').html.length > 500);
+  favorito('equipo-rfef-cov'); assert.equal(L.S.mio, 'cov'); assert.equal(L.S.prox.id, L.proximos('cov')[0].id); h = inicio().html; assert.ok(h.includes('Ver el partido')); assert.ok(!animar().html.includes('data-sigue'));
   elige('car'); favorito('equipo-rfef-car'); elige('cau'); assert.deepEqual(favoritos(), ['equipo-rfef-cau', 'equipo-rfef-cov']); assert.equal(L.S.mio, 'cau', 'el que se elige va delante'); favorito('equipo-rfef-cau'); favorito('equipo-rfef-cov'); assert.equal(L.S.mio, null);
   favorito('equipo-g3-tap'); pon('g3'); assert.equal(L.S.mio, 'car'); favorito('equipo-g3-tap'); assert.deepEqual(favoritos(), []);
 });

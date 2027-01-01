@@ -17,7 +17,7 @@ try {
     const uno = Object.values(leeJson('actas.json', { partidos: {} }).partidos).find(A => A.v >= 3); if (uno) P.push(`jugador-${uno.l[0][0][0][2]}`, `jugador-${uno.l[1].flat().at(-1)[2]}`, 'jugador-1');
     const carga = async () => { await c.evalua('window.vieja = 1'); await c.va(`${s.url}?liga=${liga}`); for (let k = 0; k < 100 && !await c.evalua('!window.vieja && !!document.querySelector("#vista section")'); k++) await new Promise(r => setTimeout(r, 100)); }, abre = async antes => { await carga(); await c.evalua(antes); await carga(); };
     // Primero como quien entra por primera vez, sin equipo propio, y después con los favoritos
-    const SIN = ['', 'partidos', 'tabla', 'animar', 'quiniela', 'comparar', 'equipos-mio', 'rachas'], SON = `localStorage.setItem('grupo-caridad:favoritos', ${JSON.stringify(JSON.stringify(FAVORITOS))})`; await abre('localStorage.clear()');
+    const SIN = ['', 'partidos', 'tabla', 'animar', 'quiniela', 'comparar', 'rachas'], SON = `localStorage.setItem('grupo-caridad:favoritos', ${JSON.stringify(JSON.stringify(FAVORITOS))})`; await abre('localStorage.clear()');
     for (const p of [...SIN, null, ...P]) {
       if (p === null) { await abre(SON); continue; }
       cuantas++;

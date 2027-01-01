@@ -96,7 +96,7 @@ document.addEventListener('click', e => {
   if (d.abre) { abreCon(d.abre, true); if (d.abre === LIGA.id) { e.preventDefault(); $('#cuales').hidePopover(); } return; }
   if (d.ics) { e.preventDefault(); return (ganchos.calendario || calendario)(d.ics); }
   if (b.id === 'tema') return tema(true);
-  if (d.sigue) { elige(d.sigue); color(); avisa(`Ya tienes ${al(d.sigue)} en Inicio y en tus favoritos.`); if (ahora.n === 'equipos') { location.hash = ''; return; } return repinta(); }
+  if (d.sigue) { elige(d.sigue); color(); avisa(`Ya tienes ${al(d.sigue)} en Inicio y en tus favoritos.`); return repinta(); }
   if (d.fav) {
     const antes = S.mio, si = favorito(d.fav); $$(`[data-fav="${d.fav}"]`).forEach(x => x.setAttribute('aria-pressed', si));
     if (S.mio !== antes) { color(); if (ahora.n === 'equipo') repinta(); } return avisa(si ? `Añadido a favoritos. ${S.mio !== antes ? 'Saldrá también en Inicio.' : 'Los tienes en la estrella de arriba.'}` : 'Quitado de favoritos.');
