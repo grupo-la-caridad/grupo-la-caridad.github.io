@@ -29,7 +29,7 @@ function hechos(p, A) {
 }
 // Las alineaciones, en el campo y de un equipo cada vez: en la camiseta, los goles y las tarjetas; debajo, el minuto del cambio
 function alineaciones(p, A) {
-  const i = [p.a, p.b].includes(ui.once) ? ui.once : S.yo === p.b ? p.b : p.a, s = i === p.a ? 0 : 1, [once, banco] = A.l[s], m = t => `${Math.floor(t)}'`;
+  const i = [p.a, p.b].includes(ui.once) ? ui.once : S.mio === p.b ? p.b : p.a, s = i === p.a ? 0 : 1, [once, banco] = A.l[s], m = t => `${Math.floor(t)}'`;
   const goles = id => (A.g || []).filter(g => g[4] === id && g[3] !== 'o').length, tar = id => { const l = A.t.filter(t => t[4] === id).map(t => t[2]); return l.find(c => c !== 'a') || l[0]; };
   const entra = id => A.c.find(c => c[1] === s && c[4] === id)?.[0], sale = id => A.c.find(c => c[1] === s && c[5] === id)?.[0];
   const gol = id => { const n = goles(id); return n ? `<span class="gols"><span class="sr">${n === 1 ? 'Un gol' : `${n} goles`}</span>${BALON}${n > 1 ? `<span aria-hidden="true">${n}</span>` : ''}</span>` : ''; };

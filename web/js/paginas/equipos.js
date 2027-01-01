@@ -1,7 +1,7 @@
 // Los dieciséis equipos, sus camisetas, sus campos y la ficha de cada uno.
 import { S, N, CASA, IDS, EQUIPOS, KM, MINUTOS, COORD, marcan, nom, nomT, largo, el, delC, pc, plural, puesto, campo, sim, entre, primeros, salvados, LIGA, NUM, proximos, provisional, frases, tarjetas, lista as enLista } from '../liga.js';
 import { TIERRA } from '../viajes.js';
-import { esc, titulo, pestanas, panel, enlace, insignia, forma, suyo, lista, fila, cifras, frasesHtml, conRes, datosGol, mio, trayecto, durac, mapaDe, selector, barraEq, May, racha, estrella } from '../piezas.js';
+import { esc, titulo, pestanas, panel, enlace, insignia, forma, suyo, lista, fila, cifras, frasesHtml, conRes, datosGol, mio, trayecto, durac, mapaDe, selector, barraEq, May, racha, estrella, album } from '../piezas.js';
 import { lineaPuesto, golAgol, espejo, barras, dispersion, mapa } from '../graficos.js';
 import { escudo, esOficial } from '../escudos.js';
 import { camiseta, kit, FUENTE_KIT, sinColor } from '../camisetas.js';
@@ -17,7 +17,7 @@ import { ui, ganchos } from '../ui.js';
 const PEST = () => KM ? [['equipos', 'Equipos'], ['campos', 'Campos y viajes']] : null;
 const puestoDe = r => `<span style="font-size:inherit;color:inherit;margin:0"><b class="${mio(r.id) ? 'yo' : ''}">${nomT(r.id)}</b><span>${r.pos}.º, ${r.pts} puntos</span></span>`;
 export function equipos(arg) {
-  if (arg === 'mio') return { titulo: 'Elige tu equipo', nav: 'equipos', html: `${titulo('Elige tu equipo', 'Saldrá en la portada cada vez que abras esta categoría.')}<div class="cuerpo">${panel('', `<div class="album">${S.tabla.map(r => `<button data-sigue="${r.id}">${escudo(r.id, 72)}${puestoDe(r)}</button>`).join('')}</div>`)}</div>` };
+  if (arg === 'mio' && !CASA) return { titulo: 'Elige tu equipo', nav: 'equipos', html: `${titulo('Elige tu equipo', 'Saldrá en Inicio al entrar en esta categoría, y lo tendrás en tus favoritos.')}<div class="cuerpo">${panel('', album())}</div>` };
   const at = i => Math.exp(S.modelo.at[i]), de = i => Math.exp(-S.modelo.de[i]);
   const p100 = v => Math.round(Math.abs(v * 100 - 100));
   const html = `${titulo('Equipos', '', { pest: PEST() ? pestanas(PEST(), 'equipos') : '' })}
@@ -86,7 +86,7 @@ export function equipo(arg) { // «car», o «car-plantilla» para otro apartado
   ${rs.length ? panel('Rachas más largas', `<div class="lista" style="--n:${R[rs[0][0]].max}">${rs.map(([k, t]) => racha(R[k], t)).join('')}</div>`, { mas: enlace('#rachas', 'Todo el grupo') }) : ''}
 </div>`
   }[ap]();
-  const html = `${insignia(i, `<h1>${nomT(i)}</h1><p>${esc(e.n)}. ${esc(campo(i))}.</p><p><b>${May(puesto(f.pos))}</b> con ${plural(f.pts, 'punto', 'puntos')} en ${f.pj} partidos.</p>${forma(i, 6)}<div class="bots">${estrella(`equipo-${LIGA.id}-${i}`, { t: 'Favorito' })}${mio(i) ? '' : `<button class="bot sec" data-sigue="${i}">Poner en mi portada</button>`}${CASA && i === S.yo && i !== CASA ? `<button class="bot sec" data-sigue="${CASA}">Quitar de mi portada</button>` : ''}</div>${pestanas(APARTADOS.map(([k, t]) => [`equipo-${i}${k && `-${k}`}`, t]), `equipo-${arg}`)}`)}
+  const html = `${insignia(i, `<h1>${nomT(i)}</h1><p>${esc(e.n)}. ${esc(campo(i))}.</p><p><b>${May(puesto(f.pos))}</b> con ${plural(f.pts, 'punto', 'puntos')} en ${f.pj} partidos.</p>${forma(i, 6)}<div class="bots">${estrella(`equipo-${LIGA.id}-${i}`, { t: 'Favorito' })}</div>${pestanas(APARTADOS.map(([k, t]) => [`equipo-${i}${k && `-${k}`}`, t]), `equipo-${arg}`)}`)}
 <div class="cuerpo dos">${dentro}</div>`;
   const color = mio(i) ? 'var(--yo)' : 'var(--dato)', Q = porCuartos(S.actas, h);
   return { titulo: nom(i), nav: 'equipos', html, graf: { puesto: lineaPuesto(conRes(i), { color }), gg: golAgol(datosGol(i), { color }), cuando: espejo(TRAMOS.map((x, k) => ({ x, f: Q.f[k], c: Q.c[k], tip: `${May(tramo(k))}\nMarca ${Q.f[k]} y encaja ${Q.c[k]}` })), { color }), fin: barras(m.pos.map((v, n) => ({ x: n + 1, v, on: n < 5, tip: `${n + 1}.º: ${pc(v)}` })), { alto: 150, valores: false, titulo: 'Probabilidad de cada puesto final', color }) } };

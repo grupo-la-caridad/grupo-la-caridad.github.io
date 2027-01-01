@@ -53,7 +53,7 @@ async function imagenTabla() {
   pon('Clasificación', 60, 104, { t: 68, peso: 800, ancho: 'expanded' }); pon(`${LIGA.n}. Tras la jornada ${S.ult}`, 60, 158, { t: 34, color: CAL2 });
   [['Últimos 5', F.fin], ...F.col, ['Pts', F.pts[0]]].forEach(([t, x]) => pon(t, x, y0 - 20, { t: F.rot, color: CAL2, a: 'right' }));
   S.tabla.forEach((r, k) => {
-    const y = y0 + al * k, yo = r.id === S.yo; g.fillStyle = yo ? '#a3151c' : k % 2 ? '#202e3a' : '#1b2833'; g.fillRect(0, y, W, al);
+    const y = y0 + al * k, yo = r.id === S.mio; g.fillStyle = yo ? '#a3151c' : k % 2 ? '#202e3a' : '#1b2833'; g.fillRect(0, y, W, al);
     const z = r.pos <= LIGA.sube ? '#35b27a' : r.pos <= LIGA.corte ? '#2b6a4d' : r.pos > IDS.length - LIGA.baja ? '#c2434b' : ''; if (z) { g.fillStyle = z; g.fillRect(0, y, 14, al); }
     pon(String(r.pos), F.pos[0], y + 50, { t: F.pos[1], peso: 700, a: 'right' }); g.drawImage(es[k], F.esc[0], y + F.esc[1], F.esc[2], F.esc[3]); pon(nom(r.id), F.nom[0], y + 50, { t: F.nom[1], peso: yo ? 800 : 600, max: F.nom[2], ancho: F.nom[3] });
     S.hist[r.id].slice(-5).forEach((m, n) => { g.beginPath(); g.roundRect(F.racha[0] + F.racha[1] * n, y + F.racha[2], F.racha[3], F.racha[4], 5); g.fillStyle = { G: '#2f9d63', E: '#f2b91d', P: '#e0525b' }[m.r]; g.fill(); if (yo) { g.lineWidth = 2; g.strokeStyle = CAL; g.stroke(); } });
