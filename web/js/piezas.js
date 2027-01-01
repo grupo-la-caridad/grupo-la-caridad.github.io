@@ -1,6 +1,7 @@
 // Piezas que se repiten en todas las páginas: filas de partido, barras, cabeceras… Cada una devuelve HTML.
 import { S, CASA, EQUIPOS, IDS, N, KM, MINUTOS, nom, nomT, pc, n1, plural, fCorta, fDia, fLarga, diasHasta, pron, provisional, jornada, MINA, FEDERACION } from './liga.js';
 import { escudo, cosido } from './escudos.js';
+import { favoritos } from './ui.js';
 import { tela, color, mezcla, contraste, parecidos } from './camisetas.js';
 
 export const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -32,6 +33,7 @@ const TRAZO = {
   equipos: '<path d="M12 3.6 19 6v6.2c0 3.8-2.7 6.6-7 8.3-4.3-1.7-7-4.5-7-8.3V6zM12 3.6v16.9M5.2 11.4h13.6"/>',
   sol: '<circle cx="12" cy="12" r="4"/><path d="M12 3v1.8M12 19.2V21M3 12h1.8M19.2 12H21M5.6 5.6l1.3 1.3M17.1 17.1l1.3 1.3M18.4 5.6l-1.3 1.3M6.9 17.1l-1.3 1.3"/>',
   luna: '<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>',
+  estrella: '<path d="M12 3.4l2.65 5.5 6 .8-4.4 4.2 1.1 6L12 17l-5.35 2.9 1.1-6-4.4-4.2 6-.8z"/>',
   lupa: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4 21 21"/>',
   columnas: '<path d="M8.5 5.5v13M15.5 5.5v13M4 12h-.5M20.5 12H20"/><rect x="3.5" y="5.5" width="17" height="13" rx="1.5"/>',
   comparte: '<path d="M12 15V4M8 7.5 12 3.5l4 4M5 12.5V20h14v-7.5"/>',
@@ -59,6 +61,8 @@ export function racha(r, de, { href = '', dibujo = '', mia = false } = {}) {
   const js = r.l.map(m => m.p.j), a = Math.min(...js), b = Math.max(...js), t = r.act === r.max ? `Desde la J${a}` : a === b ? `J${a}` : `J${a} a J${b}`, x = `${dibujo}<span><b>${de}</b><small>${t}</small></span>`;
   return `<div class="racha${mia ? ' mio' : ''}">${href ? `<a class="de" href="${href}">${x}</a>` : `<span class="de">${x}</span>`}${cuadros(r.l, 'Resultados', m => `<span class="gep ${m.r}" data-tip="${esc(dePartido(m))}">${m.r}</span>`)}<b class="n">${r.max}</b></div>`;
 }
+// Para marcar un favorito. Con texto es un botón entero; sin él, la estrella sola, y hay que decir de quién es
+export const estrella = (k, { t = '', de = '' } = {}) => `<button class="${t ? 'bot sec' : 'est'}" type="button" data-fav="${k}" aria-pressed="${favoritos().includes(k)}"${t ? '' : ` aria-label="${de}, favorito" title="Favorito"`}>${icono('estrella')}${t}</button>`;
 export const eqA = (i, t = 24) => `<a href="#equipo-${i}">${escudo(i, t)}<span>${nomT(i)}</span></a>`;
 export const conEsc = (i, t = 24) => `${escudo(i, t)}<span>${nomT(i)}</span>`;
 export const trozos = (p, q, noche) => { const [x, y] = pareja(p.a, p.b, noche); return `<span class="trozos" aria-hidden="true"><i style="flex:${q.p1};background:${x}"></i><i style="flex:${q.px}"></i><i style="flex:${q.p2};background:${y}"></i></span>`; };

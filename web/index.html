@@ -22,7 +22,7 @@
 <meta name="apple-mobile-web-app-title" content="La Caridad">
 <script>{ // qué categoría se ve: la de la dirección o, si se abre la web sin más, la última que se eligió. Y sus datos, cuanto antes y siempre los últimos
   const K = 'grupo-caridad:liga', u = new URLSearchParams(location.search).get('liga'); let c = u;
-  try { if (u) localStorage.setItem(K, u); else if (!location.hash) c = localStorage.getItem(K); } catch { /* sin almacenamiento */ }
+  try { if (!u && !location.hash) c = localStorage.getItem(K); } catch { /* sin almacenamiento */ }
   window.CUAL = /^[a-z]+$/.test(c || '') ? c : 'g3';
   const pide = d => fetch(`datos/${d}liga.json`, { cache: 'no-cache' }).catch(() => null), otra = window.CUAL !== 'g3';
   window.PRONTO = otra ? pide(`${window.CUAL}/`).then(r => { if (r?.status !== 404) return r; window.CUAL = 'g3'; return pide(''); }) : pide(''); // si ya no existe, la de siempre
@@ -41,7 +41,8 @@
 <div class="marco cabecera"><div class="ancho">
   <button id="cual" type="button" popovertarget="cuales" aria-label="Cambiar de categoría" hidden></button>
   <nav id="nav" aria-label="Principal"></nav>
-  <a class="icono" id="lupa" href="#buscar" data-nav="buscar" aria-label="Buscar"></a>
+  <a class="icono" id="favos" href="#favoritos" data-nav="favoritos" aria-label="Favoritos" title="Favoritos"></a>
+  <a class="icono" id="lupa" href="#buscar" data-nav="buscar" aria-label="Buscar" title="Buscar"></a>
   <button class="icono" id="tema" type="button"></button>
 </div></div>
 <nav id="cuales" popover aria-label="Categorías"></nav>
