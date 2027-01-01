@@ -1,6 +1,6 @@
 // Lo que puede pasar: opciones de cada uno, a quién animar, la quiniela y el cara a cara.
 import { S, N, IDS, LIGA, nom, nomT, largo, el, al, del, pc, n1, plural, lista as enLista, puesto, pron, sim, entre, hasta, primeros, salvados, reglas, apoyos, metaDe, proximos, jornada, fCorta, previo } from '../liga.js';
-import { esc, titulo, pestanas, panel, barra, barraEq, mio, fila, lista, cifras, diverge, selector, reparto, colores, May, suyo } from '../piezas.js';
+import { esc, titulo, pestanas, panel, barra, barraEq, mio, fila, lista, cifras, diverge, selector, reparto, colores, May, suyo, album } from '../piezas.js';
 import { intervalos, barras } from '../graficos.js';
 import { escudo } from '../escudos.js';
 import { tablaHtml } from './tabla.js';
@@ -30,6 +30,7 @@ export function prevision() {
 /* ---------- a quién animar ---------- */
 const finLiga = k => ({ titulo: 'Previsión', nav: 'prevision', html: `${titulo('La liga ha terminado', `${May(el(S.yo))} acaba ${puesto(S.fila[S.yo].pos)} con ${plural(S.fila[S.yo].pts, 'punto', 'puntos')}.`, { pest: pestanas(PEST, k) })}<div class="cuerpo">${panel('', '<div class="bots"><a class="bot" href="#tabla">Ver la clasificación</a></div>')}</div>` });
 export function animar() {
+  if (!S.mio && S.ult < S.fin) return { titulo: 'A quién animar', nav: 'prevision', html: `${titulo('A quién animar', 'Elige tu equipo y verás qué resultados le convienen.', { pest: pestanas(PEST, 'animar') })}<div class="cuerpo">${panel('', album())}</div>` };
   const i = S.yo, A = apoyos(i); if (!A) return finLiga('animar');
   const { mios, otros, igual, base } = A, mt = metaDe(i), px = A.prox, casa = px.a === i, riv = casa ? px.b : px.a, mio1 = mios.find(x => x.p.id === px.id && x.va >= 0.01), v = [...mios, ...otros].filter(x => x.va >= 0.01), quieto = !v.length, con = otros.filter(x => x.con).map(x => x.con), Q = nomT(i);
   // Dos escalas: la de sus partidos y la de los demás, que mueven bastante menos
@@ -86,7 +87,7 @@ export function quiniela(arg) {
 /* ---------- cara a cara ---------- */
 export function comparar(arg) {
   if (IDS.includes(arg)) { ui.da = arg; ui.db = arg === S.yo ? null : S.yo; }
-  const riv = S.prox ? (S.prox.a === S.yo ? S.prox.b : S.prox.a) : S.tabla[0].id, a = ui.da ||= S.yo, b = ui.db && ui.db !== a ? ui.db : ui.db = a === riv ? S.yo : riv;
+  const px = proximos(S.yo)[0], riv = px ? (px.a === S.yo ? px.b : px.a) : S.tabla.find(r => r.id !== S.yo).id, a = ui.da ||= S.yo, b = ui.db && ui.db !== a ? ui.db : ui.db = a === riv ? S.yo : riv;
   const ent = S.partidos.filter(p => (p.a === a && p.b === b) || (p.a === b && p.b === a)), qa = N.pronostico(S.modelo, a, b), qb = N.pronostico(S.modelo, b, a), xa = entre(a), xb = entre(b);
   const html = `${titulo('Cara a cara', '', { pest: pestanas(PEST, 'comparar'), antes: '' })}
 <div class="cuerpo dos"><div class="col">${panel('', `<div class="careo"><span><a href="#equipo-${a}" aria-label="${esc(nom(a))}">${escudo(a, 92)}</a>${selector('da', a, { rotulo: '<span class="sr">Primer equipo</span>' })}</span><span><a href="#equipo-${b}" aria-label="${esc(nom(b))}">${escudo(b, 92)}</a>${selector('db', b, { rotulo: '<span class="sr">Segundo equipo</span>' })}</span></div>${comparacion(a, b)}<div class="frente" style="${colores(a, b)}"><div class="l" style="border-top:1px solid var(--linea2)"><b class="${xa < xb ? 'peor' : ''}">${pc(xa)}</b><span class="t">Acabar entre ${primeros()}<span class="v"><i style="width:${100 * xa}%"></i><i style="width:${100 * xb}%"></i></span></span><b class="${xb < xa ? 'peor' : ''}">${pc(xb)}</b></div></div>`)}</div>

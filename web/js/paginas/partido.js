@@ -26,7 +26,7 @@ function marcadores(p, q) {
   return `<div class="calor" style="grid-template-columns:auto repeat(6,minmax(0,1fr))"><span class="h"></span>${[0, 1, 2, 3, 4, 5].map(k => `<span class="h">${k}</span>`).join('')}${[0, 1, 2, 3, 4, 5].map(x => `<span class="h" style="padding-right:8px">${x}</span>${[0, 1, 2, 3, 4, 5].map(y => { const z = v[x * 6 + y], c = x > y ? ca : x < y ? cb : oscuro() ? '#7f97a8' : '#8395a1'; return `<span class="c" data-tip="${esc(nom(p.a))} ${x}–${y} ${esc(nom(p.b))}: ${pc(z)}" style="${casilla(c, 0.08 + 0.8 * z / mx)}">${z >= 0.045 ? Math.round(z * 100) : ''}</span>`; }).join('')}`).join('')}</div>`;
 }
 function enJuego(p) { // lo que cambia para el equipo que se sigue
-  const i = S.yo, A = apoyos(i); if (!A || !A.por[p.id]) return '';
+  const i = S.mio, A = i && apoyos(i); if (!A || !A.por[p.id]) return '';
   const x = [...A.mios, ...A.otros, ...A.igual].find(o => o.p.id === p.id), m = metaDe(i); if (!x) return '';
   if (p.a === i || p.b === i) {
     const g = p.a === i ? '1' : '2', q = g === '1' ? '2' : '1'; if (x.va < 0.01) return '';

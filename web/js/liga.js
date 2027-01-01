@@ -9,13 +9,24 @@ export let EQUIPOS = {}, IDS = [];
 // La categoría que se ve (la elige index.html), el equipo de su portada y los viajes en coche entre sus campos, si se saben
 export let LIGA = LIGAS[globalThis.CUAL] || LIGAS.g3, CASA = LIGA.casa, KM = null, MINUTOS = null, COORD = null, MINA = '';
 export const FEDERACION = j => `https://www.asturfutbol.es/pnfg/NPcd/NFG_CmpJornada?cod_primaria=1000120&CodCompeticion=${LIGA.fed[0]}&CodGrupo=${LIGA.fed[1]}&CodTemporada=22&Sch_Codigo_Delegacion=1&CodJornada=${j}`;
-// Lo que elige el visitante se guarda en su dispositivo. El equipo de la portada y la quiniela son de cada categoría
-const DE_CADA = ['equipo', 'quiniela', 'sim'], clave = k => `grupo-caridad:${DE_CADA.includes(k) && LIGA !== LIGAS.g3 ? `${LIGA.id}:` : ''}${k}`;
+// Lo que elige el visitante se guarda en su dispositivo. La quiniela es de cada categoría
+const DE_CADA = ['quiniela', 'sim'], clave = k => `grupo-caridad:${DE_CADA.includes(k) && LIGA !== LIGAS.g3 ? `${LIGA.id}:` : ''}${k}`;
 export const lee = (k, d) => { try { return JSON.parse(localStorage.getItem(clave(k))) ?? d; } catch { return d; } };
 export const guarda = (k, v) => { try { localStorage.setItem(clave(k), JSON.stringify(v)); } catch { /* sin almacenamiento local */ } };
 
 // Con qué categoría se abre la web: la última que se eligió arriba o, si nunca se ha elegido, la primera que se vio. Entrar en un favorito de otra no la cambia
 export const abreCon = (k, elegida) => { try { if (elegida || !localStorage.getItem('grupo-caridad:liga')) localStorage.setItem('grupo-caridad:liga', k); } catch { /* sin almacenamiento local */ } };
+
+// Los favoritos, de todas las categorías juntas y en el orden en que se marcaron: «equipo-g3-car», «jugador-rfef-<número de ficha>»
+let F = lee('favoritos', []);
+for (const l in LIGAS) try { // hasta el 2 de enero de 2027 el equipo de la portada se elegía aparte: pasa a ser un favorito más
+  const k = `grupo-caridad:${l === 'g3' ? '' : `${l}:`}equipo`, i = JSON.parse(localStorage.getItem(k)); if (!i) continue;
+  if (i !== LIGAS[l].casa && !F.includes(`equipo-${l}-${i}`)) { F = [...F, `equipo-${l}-${i}`]; guarda('favoritos', F); } localStorage.removeItem(k);
+} catch { /* sin almacenamiento local */ }
+export const favoritos = () => F;
+const ponF = l => { F = l; guarda('favoritos', F); if (S.fila) ponMio(); };
+export function favorito(k) { F = lee('favoritos', F); ponF(F.includes(k) ? F.filter(x => x !== k) : [...F, k]); return F.includes(k); } // marca o desmarca, y dice cómo queda
+export function elige(i) { const k = `equipo-${LIGA.id}-${i}`; ponF([k, ...lee('favoritos', F).filter(x => x !== k)]); } // el equipo propio es el primero: va delante
 
 /* ---------- nombres ---------- */
 const ART = /^(La|Los|Las|El) |^L’/, fem = i => EQUIPOS[i].fem; // «la Universidad»
@@ -63,7 +74,12 @@ export function pon(datos, mas) {
   const v = datos.viajes || (LIGA === LIGAS.g3 ? V : {}); KM = v.KM || null; MINUTOS = v.MINUTOS || null; COORD = Object.fromEntries(IDS.map(i => [i, EQUIPOS[i].xy]));
   if (mas) extra = { ...extra, ...mas }; recalcula();
 }
-export function sigue(i) { if (!EQUIPOS[i]) return; S.yo = i; guarda('equipo', i); recalcula(); }
+// El equipo propio, que sale en Inicio y con su color: La Caridad en su grupo y, en las demás categorías, el primer favorito. `yo` es ese o,
+// si no hay ninguno, el primero de la tabla, para las páginas que necesitan un equipo con el que empezar
+function ponMio() {
+  S.mio = [CASA, ...F.map(k => k.split('-')).filter(([t, l]) => t === 'equipo' && l === LIGA.id).map(k => k[2])].find(i => EQUIPOS[i]) || null; S.yo = S.mio || S.tabla[0].id;
+  S.prox = S.mio && proximos(S.mio)[0] || null; S.jSig = S.prox?.j ?? N.orden(S.partidos.filter(p => !N.jugado(p) && p.j >= S.ult))[0]?.j ?? S.fin;
+}
 export function recalcula() {
   const mina = DATOS.mina || {}, fed = DATOS.federacion || {};
   S.partidos = DATOS.partidos.map(([j, f, h, a, x, y, b]) => {
@@ -79,7 +95,7 @@ export function recalcula() {
   const js = S.partidos.filter(N.jugado); S.jug = Math.max(1, ...js.map(p => p.j)); S.fin = Math.max(...S.partidos.map(p => p.j)); // la última de la temporada
   // La última jornada con la mitad de los partidos jugados: la que se enseña como «última»
   S.ult = Math.max(1, ...Array.from({ length: S.fin }, (_, k) => k + 1).filter(j => js.filter(p => p.j === j).length >= IDS.length / 4));
-  S.tabla = N.tabla(S.partidos, IDS); S.yo = [S.yo, lee('equipo', null), CASA].find(i => EQUIPOS[i]) || S.tabla[0].id; S.fila = Object.fromEntries(S.tabla.map(r => [r.id, r]));
+  S.tabla = N.tabla(S.partidos, IDS); S.fila = Object.fromEntries(S.tabla.map(r => [r.id, r]));
   // Las tarjetas de cada jugador: { n nombre, e equipo, am amarillas, ex expulsiones, pend partidos de sanción, aper si está a una amarilla }
   S.castigos = IDS.flatMap(e => (DATOS.castigos?.[e] || []).map(([n, am, ex, pend, aper]) => ({ n, e, am, ex, pend, aper }))).sort((a, b) => b.am + b.ex - a.am - a.ex || b.ex - a.ex || S.fila[a.e].pos - S.fila[b.e].pos || a.n.localeCompare(b.n, 'es'));
   S.conActa = new Set(DATOS.conActa || []);
@@ -89,7 +105,7 @@ export function recalcula() {
   S.marcan.forEach((x, k, l) => { x.pos = k && l[k - 1].g === x.g ? l[k - 1].pos : k + 1; });
   S.evo = N.evolucion(S.partidos, IDS, S.jug); S.hist = Object.fromEntries(IDS.map(i => [i, N.historial(S.partidos, i)]));
   S.modelo = N.ajustar(S.partidos, IDS);
-  S.prox = proximos(S.yo)[0] || null; S.jSig = S.prox?.j ?? Math.min(S.fin, S.jug + 1);
+  ponMio();
   S.pron_ = {}; S.ant_ = null; S.sor_ = null; S.sim_ = null; S.pal_ = {}; S.version = (S.version || 0) + 1;
 }
 export const suyos = i => S.partidos.filter(p => p.a === i || p.b === i);

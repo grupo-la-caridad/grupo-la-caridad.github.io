@@ -1,10 +1,10 @@
 // Arranque, rutas y acciones.
 import { dobles } from './jugadores.js';
-import { S, N, EQUIPOS, CASA, LIGA, LIGAS, al, pon, sigue, guarda, abreCon, jornada, pron, nom, alDia } from './liga.js';
+import { S, N, EQUIPOS, CASA, LIGA, LIGAS, al, pon, elige, favorito, guarda, abreCon, jornada, pron, nom, alDia } from './liga.js';
 import { simbolos, usaOficiales } from './escudos.js';
 import { tinte, icono, oscuro } from './piezas.js';
 import { monta, globos } from './graficos.js';
-import { ui, ganchos, marca, marcas, ponMarcas, favorito } from './ui.js';
+import { ui, ganchos, marca, marcas, ponMarcas } from './ui.js';
 import { inicio } from './paginas/inicio.js';
 import { partidos } from './paginas/partidos.js';
 import { partido } from './paginas/partido.js';
@@ -12,7 +12,8 @@ import { tabla, evolucion } from './paginas/tabla.js';
 import { equipos, campos, equipo } from './paginas/equipos.js';
 import { jugador } from './paginas/jugador.js';
 import { buscar, hallado } from './paginas/buscar.js';
-import { favoritosPag as favoritos, ligasFavoritas, ponResumen } from './paginas/favoritos.js';
+import { favoritosPag as favoritos, ligasFavoritas } from './paginas/favoritos.js';
+import { ponResumen, todas } from './resumenes.js';
 import { goles, rachas, listaGoles, listaTarjetas } from './paginas/estadisticas.js';
 import { goleadores, listaGoleadores } from './paginas/goleadores.js';
 import { prevision, animar, quiniela, comparar, tablaQuiniela, resumenQuiniela } from './paginas/prevision.js';
@@ -20,7 +21,7 @@ import { prevision, animar, quiniela, comparar, tablaQuiniela, resumenQuiniela }
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], raiz = document.documentElement;
 export const PAGINAS = { inicio, partidos, partido, tabla, evolucion, equipos, campos, equipo, jugador, goles, goleadores, rachas, buscar, favoritos, prevision, animar, quiniela, comparar };
 const NAV = [['inicio', 'Inicio', ''], ['partidos', 'Partidos', 'partidos'], ['tabla', 'Tabla', 'tabla'], ['goles', 'Estadísticas', 'goles'], ['prevision', 'Previsión', 'prevision'], ['equipos', 'Equipos', 'equipos']];
-const CON_ACTAS = ['buscar', 'partido', 'equipo', 'jugador', 'goleadores'];
+const CON_ACTAS = ['partido', 'equipo', 'jugador', 'goleadores'];
 let ahora = null, vuelo = null;
 
 /* ---------- marco ---------- */
@@ -32,8 +33,11 @@ function marco() {
   $('#cuales').innerHTML = S.ligas.map(k => `<a href="./?liga=${k}" data-abre="${k}"${LIGAS[k] === LIGA ? ' aria-current="true"' : ''}><b>${LIGAS[k].c}</b><span>${LIGAS[k].g}</span></a>`).join('');
   $('#favos').innerHTML = icono('estrella'); $('#lupa').innerHTML = icono('lupa');
   $('#cuando').textContent = alDia() ? `Datos revisados ${alDia()}.` : '';
-  raiz.style.setProperty('--yo', S.yo === CASA ? 'var(--rojo)' : tinte(S.yo));
+  color();
 }
+const color = () => raiz.style.setProperty('--yo', !S.mio ? 'var(--dato)' : S.mio === CASA ? 'var(--rojo)' : tinte(S.mio));
+// Al cambiar de categoría se sigue en el mismo apartado; lo que es de un equipo, un jugador o un partido lleva a la lista de la otra
+const MISMO = { inicio: '', equipo: 'equipos', jugador: 'equipos', partido: 'partidos', favoritos: '', buscar: '' }, apartado = r => r.n === 'goleadores' ? r.t : MISMO[r.n] ?? r.n;
 
 /* ---------- rutas ---------- */
 function leer() {
@@ -44,7 +48,8 @@ function leer() {
 }
 function centra() { for (const e of $$('.pest [aria-current],.fichas:not(.envuelve) [aria-pressed=true]')) { const c = e.parentElement, a = e.getBoundingClientRect(), b = c.getBoundingClientRect(); c.scrollLeft += a.left - b.left - (b.width - a.width) / 2; } }
 function pinta(r) {
-  const v = PAGINAS[r.n](r.a) || PAGINAS.inicio(); ahora = r; if (CON_ACTAS.includes(r.n) && !actas) pideActas(); if (r.n === 'favoritos') pideResumenes();
+  const v = PAGINAS[r.n](r.a) || PAGINAS.inicio(); ahora = r; if (CON_ACTAS.includes(r.n) && !actas) pideActas(); if (r.n === 'favoritos' || r.n === 'buscar') pideResumenes();
+  for (const a of $$('[data-abre]')) a.href = `./?liga=${a.dataset.abre}${apartado(r) && `#${apartado(r)}`}`;
   $('#vista').innerHTML = v.html; monta($('#vista'), v.graf || {}); const web = CASA ? 'Grupo de La Caridad' : LIGA.n; document.title = r.n === 'inicio' ? web : `${v.titulo} | ${web}`;
   for (const a of $$('[data-nav]')) if (a.dataset.nav === v.nav) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   centra();
@@ -88,11 +93,14 @@ document.addEventListener('click', e => {
     if (b.hash === location.hash || (b.getAttribute('href') === '#' && !location.hash)) { e.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' }); return; }
     if ('vuela' in d) vuelo = b.querySelector('.cosido,.esc'); try { history.replaceState({ y: scrollY }, ''); } catch { /* al volver empezará arriba */ } return;
   }
-  if (d.abre) return abreCon(d.abre, true);
+  if (d.abre) { abreCon(d.abre, true); if (d.abre === LIGA.id) { e.preventDefault(); $('#cuales').hidePopover(); } return; }
   if (d.ics) { e.preventDefault(); return (ganchos.calendario || calendario)(d.ics); }
   if (b.id === 'tema') return tema(true);
-  if (d.sigue) { sigue(d.sigue); marco(); avisa(d.sigue === CASA ? 'La portada vuelve a ser la de La Caridad.' : `La portada ahora sigue ${al(d.sigue)}.`); if (ahora.n === 'equipos') { location.hash = ''; return; } return repinta(); }
-  if (d.fav) { const si = favorito(d.fav); $$(`[data-fav="${d.fav}"]`).forEach(x => x.setAttribute('aria-pressed', si)); return avisa(si ? 'Añadido a favoritos. Los tienes en la estrella de arriba.' : 'Quitado de favoritos.'); }
+  if (d.sigue) { elige(d.sigue); color(); avisa(`Ya tienes ${al(d.sigue)} en Inicio y en tus favoritos.`); if (ahora.n === 'equipos') { location.hash = ''; return; } return repinta(); }
+  if (d.fav) {
+    const antes = S.mio, si = favorito(d.fav); $$(`[data-fav="${d.fav}"]`).forEach(x => x.setAttribute('aria-pressed', si));
+    if (S.mio !== antes) { color(); if (ahora.n === 'equipo') repinta(); } return avisa(si ? `Añadido a favoritos. ${S.mio !== antes ? 'Saldrá también en Inicio.' : 'Los tienes en la estrella de arriba.'}` : 'Quitado de favoritos.');
+  }
   if (d.sede) { ui.sede = d.sede; return repinta(); }
   if ('vista' in d) { ui.toda = !ui.toda; guarda('toda', ui.toda); return repinta(); }
   if (d.evo) { ui.evo = d.evo; return repinta(); }
@@ -128,11 +136,11 @@ function pideActas() {
   if (window.LIGA || !S.conActa.size) return;
   actas ??= fetch(dato('actas'), { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => { S.actas = dobles(d.partidos); }).catch(() => { actas = null; S.actas ??= {}; }).then(() => { if (CON_ACTAS.includes(ahora?.n)) repinta(); });
 }
-// Los favoritos pueden ser de varias categorías: de cada una se pide solo su resumen, y otra vez si han pasado dos minutos
+// Los favoritos y el buscador son de varias categorías: de cada una se pide solo su resumen, y otra vez si han pasado dos minutos
 const pedidos = {};
 function pideResumenes() {
-  if (window.LIGA) return; const l = ligasFavoritas().filter(k => !(Date.now() - pedidos[k] < 12e4)); if (!l.length) return;
-  Promise.all(l.map(k => { pedidos[k] = Date.now(); return fetch(dato('resumen', k), { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => ponResumen(k, d)).catch(() => { pedidos[k] -= 11e4; ponResumen(k, null); }); })).then(() => { if (ahora.n === 'favoritos') repinta(); });
+  if (window.LIGA) return; const l = (ahora.n === 'buscar' ? todas() : ligasFavoritas()).filter(k => !(Date.now() - pedidos[k] < 12e4)); if (!l.length) return;
+  Promise.all(l.map(k => { pedidos[k] = Date.now(); return fetch(dato('resumen', k), { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => ponResumen(k, d)).catch(() => { pedidos[k] -= 11e4; ponResumen(k, null); }); })).then(() => { if (ahora.n === 'favoritos' || ahora.n === 'buscar') repinta(); });
 }
 async function refresca() { // al volver a la web después de un rato, por si hay resultados nuevos
   if (window.LIGA || document.hidden || Date.now() - visto < 12e4) return; visto = Date.now();

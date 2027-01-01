@@ -1,6 +1,6 @@
 // Portada: el próximo partido, la clasificación, la jornada y los titulares.
-import { S, N, CASA, lee, nom, nomT, puesto, plural, fCorta, pron, jornada } from '../liga.js';
-import { esc, panel, enlace, duelo, cuandoTxt, reparto, porDias, lista, fila, insignia, icono } from '../piezas.js';
+import { S, N, nom, nomT, puesto, plural, fCorta, pron, jornada } from '../liga.js';
+import { esc, panel, enlace, duelo, cuandoTxt, reparto, porDias, lista, fila, insignia, icono, titulo } from '../piezas.js';
 import { elTiempo } from '../cielo.js';
 import { tablaCorta, botonVista } from './tabla.js';
 
@@ -18,18 +18,20 @@ export function camino(i) {
   return jm < jp ? `Fue ${mn}.º en la J${jm}, cayó al ${mx}.º y ahora es ${u}.º` : `Del ${mx}.º en la J${jp} al ${u}.º de hoy`;
 }
 export function inicio() {
-  const i = S.yo, f = S.fila[i], p = S.prox, u = S.ult;
+  const i = S.yo, f = S.fila[i], p = S.prox, u = S.ult, sin = !S.mio, j = sin ? S.jSig : p?.j ?? 0;
+  const pend = N.orden(S.partidos.filter(x => !N.jugado(x) && x.j <= j)), que = pend.some(x => x.j < j) ? 'Próximos partidos' : `Jornada ${j}`;
+  // Sin equipo propio no hay ninguno que destacar: delante va la jornada entera
   const cab = p ? duelo(p, { h1: `<h1 class="sr">Próximo partido: ${nom(p.a)} – ${nom(p.b)}</h1>`, dentro: `<p class="cuando">${cuandoTxt(p)}</p>${elTiempo(p)}${reparto(p, pron(p), true)}<div class="bots"><a class="bot" style="flex:1" href="#partido-${p.id}">Ver el partido</a><button class="bot sec" data-comparte="partido" data-id="${p.id}" aria-label="Compartir el partido" title="Compartir">${icono('comparte')}</button></div>` })
+    : sin && pend.length ? titulo(que, '', { extra: `<div class="bots"><a class="bot sec" href="#equipos-mio">${icono('estrella')}Elige tu equipo</a></div>` })
     : insignia(i, `<h1>${nomT(i)}, ${puesto(f.pos)}</h1><p>La liga ha terminado: ${plural(f.pts, 'punto', 'puntos')} en ${f.pj} partidos.</p>`);
-  const pend = N.orden(S.partidos.filter(x => !N.jugado(x) && x.j <= (p?.j ?? 0))), apl = pend.some(x => x.j < p?.j);
-  const html = `${cab}${CASA && i !== CASA ? `<div class="marco"><div class="ancho" style="padding-block:0 14px;text-align:center"><button class="enlace" data-sigue="${CASA}" style="min-height:44px">Volver a la portada de La Caridad</button></div></div>` : !CASA && !lee('equipo', null) ? '<div class="marco"><div class="ancho" style="padding-block:0 14px;text-align:center"><a class="enlace" href="#equipos-mio" style="display:inline-flex;align-items:center;min-height:44px">Elige tu equipo para la portada</a></div></div>' : ''}
+  const html = `${cab}
 <div class="cuerpo dos mezcla">
   <div class="col">
-    ${pend.length ? panel(apl ? 'Próximos partidos' : `Jornada ${p.j}`, porDias(pend), { mas: enlace(`#partidos-j${p.j}`, `Jornada ${p.j}`), cl: 'o3' }) : ''}
+    ${pend.length ? panel(sin ? '' : que, porDias(pend), { mas: enlace(`#partidos-j${j}`, `Jornada ${j}`), cl: sin ? 'o1' : 'o3' }) : ''}
     ${panel(`Resultados de la jornada ${u}`, lista(jornada(u).filter(N.jugado), x => fila(x)), { mas: enlace(`#partidos-j${u}`, 'Ver más'), cl: 'o5' })}
   </div>
   <div class="col">
-    ${panel('Clasificación', tablaCorta(i) + botonVista(), { mas: enlace('#tabla', 'Completa'), cl: 'o1' })}
+    ${panel('Clasificación', tablaCorta(i) + botonVista(), { mas: enlace('#tabla', 'Completa'), cl: 'o2' })}
     ${S.noticias.length ? panel('Noticias', noticias(S.noticias.slice(0, 5)), { cl: 'o9' }) : ''}
   </div>
 </div>`;

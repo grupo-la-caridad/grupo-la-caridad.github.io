@@ -36,7 +36,7 @@ ${panel(`La ${mj.x} fue la de más goles: ${mj.v}`, '<div data-graf="gj"></div>'
 export const RACHAS = [['invicto', 'Sin perder'], ['ganando', 'Ganando'], ['marcando', 'Marcando'], ['aCero', 'Sin encajar'], ['sinGanar', 'Sin ganar'], ['sinMarcar', 'Sin marcar']];
 export function rachas() {
   const R = Object.fromEntries(IDS.map(i => [i, N.rachas(S.hist[i])])), orden = k => S.tabla.map(r => r.id).filter(i => R[i][k].max).sort((a, b) => R[b][k].max - R[a][k].max);
-  const uno = ([k, t]) => { const o = orden(k), l = o.slice(0, 5); if (o.includes(S.yo) && !l.includes(S.yo)) l.push(S.yo); // el equipo de la portada sale siempre
+  const uno = ([k, t]) => { const o = orden(k), l = o.slice(0, 5); if (o.includes(S.mio) && !l.includes(S.mio)) l.push(S.mio); // el equipo propio sale siempre
     return l.length ? panel(t, `<div class="lista">${l.map(i => racha(R[i][k], nomT(i), { href: `#equipo-${i}`, dibujo: escudo(i, 24), mia: mio(i) })).join('')}</div>`) : ''; };
   const inv = orden('invicto'), m = inv.length ? R[inv[0]].invicto.max : 0, top = inv.filter(i => R[i].invicto.max === m);
   const html = `${titulo('Las rachas más largas', `${m > 1 ? `Sin perder, nadie ha llegado más lejos que ${esc(enLista(top.slice(0, 4).map(el)))}: ${m} partidos. ` : ''}Cada cuadro es un partido: verde, ganado; amarillo, empatado; rojo, perdido.`, { pest: pestanas(PEST, 'rachas') })}

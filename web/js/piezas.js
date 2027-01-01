@@ -1,12 +1,11 @@
 // Piezas que se repiten en todas las páginas: filas de partido, barras, cabeceras… Cada una devuelve HTML.
-import { S, CASA, EQUIPOS, IDS, N, KM, MINUTOS, nom, nomT, pc, n1, plural, fCorta, fDia, fLarga, diasHasta, pron, provisional, jornada, MINA, FEDERACION } from './liga.js';
+import { S, favoritos, CASA, EQUIPOS, IDS, N, KM, MINUTOS, nom, nomT, pc, n1, plural, fCorta, fDia, fLarga, diasHasta, pron, provisional, jornada, MINA, FEDERACION } from './liga.js';
 import { escudo, cosido } from './escudos.js';
-import { favoritos } from './ui.js';
 import { tela, color, mezcla, contraste, parecidos } from './camisetas.js';
 
 export const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const May = t => t[0].toUpperCase() + t.slice(1);
-export const mio = i => i === S.yo;
+export const mio = i => i === S.mio;
 export const oscuro = () => { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
 export const tinte = (i, noche = oscuro()) => color(i, noche);
 // Los colores de dos rivales: si se parecen (rojo contra rojo), uno pasa a neutro; La Caridad conserva siempre el suyo
@@ -63,6 +62,8 @@ export function racha(r, de, { href = '', dibujo = '', mia = false } = {}) {
 }
 // Para marcar un favorito. Con texto es un botón entero; sin él, la estrella sola, y hay que decir de quién es
 export const estrella = (k, { t = '', de = '' } = {}) => `<button class="${t ? 'bot sec' : 'est'}" type="button" data-fav="${k}" aria-pressed="${favoritos().includes(k)}"${t ? '' : ` aria-label="${de}, favorito" title="Favorito"`}>${icono('estrella')}${t}</button>`;
+// Los escudos de todos, para elegir el equipo propio
+export const album = () => `<div class="album">${S.tabla.map(r => `<button data-sigue="${r.id}">${escudo(r.id, 72)}<span style="font-size:inherit;color:inherit;margin:0"><b>${nomT(r.id)}</b><span>${r.pos}.º, ${r.pts} puntos</span></span></button>`).join('')}</div>`;
 export const eqA = (i, t = 24) => `<a href="#equipo-${i}">${escudo(i, t)}<span>${nomT(i)}</span></a>`;
 export const conEsc = (i, t = 24) => `${escudo(i, t)}<span>${nomT(i)}</span>`;
 export const trozos = (p, q, noche) => { const [x, y] = pareja(p.a, p.b, noche); return `<span class="trozos" aria-hidden="true"><i style="flex:${q.p1};background:${x}"></i><i style="flex:${q.px}"></i><i style="flex:${q.p2};background:${y}"></i></span>`; };
