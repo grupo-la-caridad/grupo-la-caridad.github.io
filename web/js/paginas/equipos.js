@@ -1,7 +1,7 @@
 // Los dieciséis equipos, sus camisetas, sus campos y la ficha de cada uno.
 import { S, N, CASA, IDS, EQUIPOS, KM, MINUTOS, COORD, marcan, nom, nomT, largo, el, delC, pc, plural, puesto, campo, sim, entre, primeros, salvados, LIGA, NUM, proximos, provisional, frases, tarjetas, lista as enLista } from '../liga.js';
 import { TIERRA } from '../viajes.js';
-import { esc, titulo, pestanas, panel, enlace, insignia, forma, suyo, lista, fila, cifras, frasesHtml, conRes, datosGol, mio, trayecto, durac, mapaDe, selector, barraEq, May, racha, estrella, album } from '../piezas.js';
+import { esc, titulo, pestanas, panel, enlace, insignia, forma, suyo, lista, fila, cifras, frasesHtml, conRes, datosGol, mio, trayecto, durac, mapaDe, selector, barraEq, May, racha, estrella } from '../piezas.js';
 import { lineaPuesto, golAgol, espejo, barras, dispersion, mapa } from '../graficos.js';
 import { escudo, esOficial } from '../escudos.js';
 import { camiseta, kit, FUENTE_KIT, sinColor } from '../camisetas.js';
@@ -16,8 +16,7 @@ import { ui, ganchos } from '../ui.js';
 
 const PEST = () => KM ? [['equipos', 'Equipos'], ['campos', 'Campos y viajes']] : null;
 const puestoDe = r => `<span style="font-size:inherit;color:inherit;margin:0"><b class="${mio(r.id) ? 'yo' : ''}">${nomT(r.id)}</b><span>${r.pos}.º, ${r.pts} puntos</span></span>`;
-export function equipos(arg) {
-  if (arg === 'mio' && !CASA) return { titulo: 'Elige tu equipo', nav: 'equipos', html: `${titulo('Elige tu equipo', 'Saldrá en Inicio al entrar en esta categoría, y lo tendrás en tus favoritos.')}<div class="cuerpo">${panel('', album())}</div>` };
+export function equipos() {
   const at = i => Math.exp(S.modelo.at[i]), de = i => Math.exp(-S.modelo.de[i]);
   const p100 = v => Math.round(Math.abs(v * 100 - 100));
   const html = `${titulo('Equipos', '', { pest: PEST() ? pestanas(PEST(), 'equipos') : '' })}

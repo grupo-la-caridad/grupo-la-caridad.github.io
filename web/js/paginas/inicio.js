@@ -1,6 +1,6 @@
 // Portada: el próximo partido, la clasificación, la jornada y los titulares.
-import { S, N, nom, nomT, puesto, plural, fCorta, pron, jornada } from '../liga.js';
-import { esc, panel, enlace, duelo, cuandoTxt, reparto, porDias, lista, fila, insignia, icono, titulo } from '../piezas.js';
+import { S, N, LIGA, nom, nomT, puesto, plural, fCorta, pron, jornada } from '../liga.js';
+import { esc, panel, enlace, duelo, cuandoTxt, reparto, porDias, lista, fila, insignia, icono } from '../piezas.js';
 import { elTiempo } from '../cielo.js';
 import { tablaCorta, botonVista } from './tabla.js';
 
@@ -20,18 +20,18 @@ export function camino(i) {
 export function inicio() {
   const i = S.yo, f = S.fila[i], p = S.prox, u = S.ult, sin = !S.mio, j = sin ? S.jSig : p?.j ?? 0;
   const pend = N.orden(S.partidos.filter(x => !N.jugado(x) && x.j <= j)), que = pend.some(x => x.j < j) ? 'Próximos partidos' : `Jornada ${j}`;
-  // Sin equipo propio no hay ninguno que destacar: delante va la jornada entera
+  // Sin equipo propio va lo mismo, pero sin el partido grande de arriba
   const cab = p ? duelo(p, { h1: `<h1 class="sr">Próximo partido: ${nom(p.a)} – ${nom(p.b)}</h1>`, dentro: `<p class="cuando">${cuandoTxt(p)}</p>${elTiempo(p)}${reparto(p, pron(p), true)}<div class="bots"><a class="bot" style="flex:1" href="#partido-${p.id}">Ver el partido</a><button class="bot sec" data-comparte="partido" data-id="${p.id}" aria-label="Compartir el partido" title="Compartir">${icono('comparte')}</button></div>` })
-    : sin && pend.length ? titulo(que, '', { extra: `<div class="bots"><a class="bot sec" href="#equipos-mio">${icono('estrella')}Elige tu equipo</a></div>` })
+    : sin ? `<h1 class="sr">${LIGA.n}</h1>`
     : insignia(i, `<h1>${nomT(i)}, ${puesto(f.pos)}</h1><p>La liga ha terminado: ${plural(f.pts, 'punto', 'puntos')} en ${f.pj} partidos.</p>`);
   const html = `${cab}
 <div class="cuerpo dos mezcla">
   <div class="col">
-    ${pend.length ? panel(sin ? '' : que, porDias(pend), { mas: enlace(`#partidos-j${j}`, `Jornada ${j}`), cl: sin ? 'o1' : 'o3' }) : ''}
+    ${pend.length ? panel(que, porDias(pend), { mas: enlace(`#partidos-j${j}`, `Jornada ${j}`), cl: 'o3' }) : ''}
     ${panel(`Resultados de la jornada ${u}`, lista(jornada(u).filter(N.jugado), x => fila(x)), { mas: enlace(`#partidos-j${u}`, 'Ver más'), cl: 'o5' })}
   </div>
   <div class="col">
-    ${panel('Clasificación', tablaCorta(i) + botonVista(), { mas: enlace('#tabla', 'Completa'), cl: 'o2' })}
+    ${panel('Clasificación', tablaCorta(i) + botonVista(), { mas: enlace('#tabla', 'Completa'), cl: 'o1' })}
     ${S.noticias.length ? panel('Noticias', noticias(S.noticias.slice(0, 5)), { cl: 'o9' }) : ''}
   </div>
 </div>`;
