@@ -5,15 +5,16 @@
 import { letras, llano } from './lee.mjs';
 import { pide, espera, UA } from './red.mjs';
 import { abre } from './chrome.mjs';
+import { DE } from './fuentes.mjs';
 
 const WEB = (process.env.MINA || 'https://www.laminadelfutbol.es').replace(/\/+$/, '');
-export const RESULTADOS = `${WEB}/3rffpa-g3/resultados`, GOLEADORES = `${WEB}/estadisticas?comp=3rffpa_gc`;
+export const RESULTADOS = `${WEB}/${DE.mina?.resultados}`, GOLEADORES = `${WEB}/estadisticas?comp=${DE.mina?.goleadores}`;
 
 /* ---------- sin red: interpretar y cruzar ---------- */
 // «Club Hispano B» → his. Tiene que ser el nombre entero: «Hispano» a secas es el primer equipo, que juega en otra categoría
-const clave = s => llano(s).replace(/\b(real|club|cd|cf|ud)\b/g, ' ').replace(/\s+/g, ' ').trim();
+const clave = s => llano(s).replace(/\b(real|club|cd|cf|ud|up|uc|sd|cdb)\b/g, ' ').replace(/\s+/g, ' ').trim();
 export function nombres(equipos) {
-  const m = new Map([['marino cudillero', 'mar']]); for (const [i, e] of Object.entries(equipos)) for (const n of [e.c, e.n]) m.set(clave(n), i);
+  const m = new Map([['marino cudillero', 'mar']]); for (const [i, e] of Object.entries(equipos)) for (const n of [e.c, e.n, ...(e.otros || [])]) m.set(clave(n), i);
   return t => t.length < 40 ? m.get(clave(t)) ?? null : null;
 }
 // El texto de una página, un trozo por etiqueta: «Real Tapia», «5-3», «UD La Espina», «19/12», «15:45»
@@ -44,7 +45,7 @@ function empareja(T, quien, filas) {
 export function resultados(T, equipos, filas) {
   const quien = nombres(equipos), de = new Map(T.map(t => [t, quien(t)])), lee = otros => empareja(T, t => otros[t] ?? de.get(t), filas), cuantos = o => Object.keys(o).length; let o = lee({}), llaman = {};
   // Tienen que estar casi todos los que ya se han jugado; de los que quedan, basta con las jornadas que esa web tenga puestas
-  const hechos = filas.filter(l => l[4] !== null).map(l => `${l[0]}-${l[3]}-${l[6]}`), vale = () => cuantos(o) >= 8 && hechos.filter(k => o[k]).length >= hechos.length * .9;
+  const hechos = filas.filter(l => l[4] !== null).map(l => `${l[0]}-${l[3]}-${l[6]}`), vale = () => cuantos(o) >= Object.keys(equipos).length / 2 && hechos.filter(k => o[k]).length >= hechos.length * .9;
   // Si a un equipo lo llaman de otra manera, no sale en ningún partido y descoloca los que van detrás en cada jornada. Su nombre es
   // el texto repetido con el que más partidos cuadran. Vale para uno o dos equipos a la vez
   const sin = Object.keys(equipos).filter(e => !Object.keys(o).some(k => k.includes(`-${e}`)));
@@ -63,11 +64,11 @@ const minuto = (f, h) => Date.parse(`${f}T${h}:00Z`) / 6e4;
 // las veces que no decían lo mismo. Devuelve, con los partidos ya en su orden bueno:
 //   gira   los que tienen el campo cambiado respecto a futbolasturiano.es: el de la ida y también el de la vuelta
 //   solo   resultados que en futbolasturiano.es no están todavía
-//   horas  { id: [día, hora, 1 si allí pone otra] }: donde allí falta la hora (los ocho partidos a las 12:00) o es distinta
+//   horas  { id: [día, hora, 1 si allí pone otra] }: donde allí falta la hora (todos los partidos a las 12:00) o es distinta
 //   dudas  lo que dice la web que no manda: { r: marcador de La Mina, h: día y hora de la otra, campo: 1 }
 // aclarado: lo que ha confirmado alguien que lo sabe, y ya no es una duda: «9-cas-car», «13-tap-esp 5-2», «13-bel-mar 2027-01-03 12:00»
 export function cruza(filas, R, { ahora = enMadrid(), aclarado = [] } = {}) {
-  const o = { gira: [], solo: {}, horas: {}, dudas: {} }, doce = {}, ya = minuto(...ahora.split(' ')), sabe = new Set(aclarado), par = (a, b) => [a, b].sort().join('-'), seguros = new Set(aclarado.filter(t => !t.includes(' ')).map(t => par(...t.split('-').slice(1))));
+  const o = { gira: [], solo: {}, horas: {}, dudas: {} }, doce = {}, doble = new Set(filas.map(l => l[3])).size, ya = minuto(...ahora.split(' ')), sabe = new Set(aclarado), par = (a, b) => [a, b].sort().join('-'), seguros = new Set(aclarado.filter(t => !t.includes(' ')).map(t => par(...t.split('-').slice(1))));
   for (const [j, f, h] of filas) if (h === '12:00') doce[`${j} ${f}`] = (doce[`${j} ${f}`] || 0) + 1;
   // Cada equipo juega una vez en casa, así que si se cambia un partido se cambian los dos, y dice cómo son el de la ida. El de la
   // vuelta solo cuenta si allí no está el otro: a veces cambian uno y no se acuerdan del segundo. Lo confirmado va por delante
@@ -83,7 +84,7 @@ export function cruza(filas, R, { ahora = enMadrid(), aclarado = [] } = {}) {
     if (x !== null) { if (mx !== null && (mx !== x || my !== y) && !sabe.has(`${id} ${x}-${y}`)) d.r = [mx, my]; }
     else if (mx !== null) { if (m.h ? minuto(dia, m.h) + 115 <= ya : dia < ahora.slice(0, 10)) o.solo[id] = [mx, my]; } // un marcador a medio partido no es un resultado
     else if (m.h) {
-      if (h === '12:00' && doce[`${j} ${f}`] > 5) o.horas[id] = [dia, m.h];
+      if (h === '12:00' && doce[`${j} ${f}`] >= doble * 3 / 8) o.horas[id] = [dia, m.h];
       else if (m.h !== h || dia !== f) { o.horas[id] = [dia, m.h, 1]; if (!sabe.has(`${id} ${dia} ${m.h}`)) d.h = [f, h]; }
     }
     if (Object.keys(d).length) o.dudas[id] = d;
@@ -99,7 +100,7 @@ export function goleadores(filas, equipos, marcados, antes = null) {
     const e = t.slice(1).map(quien).find(Boolean), n = (t[0] || '').normalize('NFC').trim();
     if (!e || !Number.isInteger(g) || g < 1 || g > 99 || n.length > 40 || !/^\p{L}[\p{L}\p{M}'’.ªº -]+$/u.test(n)) { raras++; continue; } (o[e] ||= []).push([n, g]);
   }
-  const n = Object.values(o).flat().length; if (n < 16 || Object.keys(o).length < 12 || raras > n / 10) throw new Error(`la lista no se entiende: ${n} jugadores de ${Object.keys(o).length} equipos y ${raras} filas raras`);
+  const n = Object.values(o).flat().length; const son = Object.keys(equipos).length; if (n < son || Object.keys(o).length < son * .75 || raras > n / 10) throw new Error(`la lista no se entiende: ${n} jugadores de ${Object.keys(o).length} equipos y ${raras} filas raras`);
   for (const e in o) { const s = suma({ e: o[e] }); if (s > marcados[e] + 2) throw new Error(`a ${equipos[e].c} le salen ${s} goles y lleva ${marcados[e]}`); o[e].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'es')); }
   const vacios = Object.keys(antes || {}).filter(e => antes[e].length > 2 && !o[e]); if (vacios.length) throw new Error(`no sale nadie de ${vacios.map(e => equipos[e].c).join(' ni de ')}`);
   if (antes && suma(o) < suma(antes) * .8) throw new Error(`había ${suma(antes)} goles repartidos y ahora ${suma(o)}`); // que falte alguno es normal: La Mina quita a quien se lo pide
@@ -124,7 +125,7 @@ export async function pideGoleadores() {
     const l = await c.evalua(`(async () => { ${EN_PAGINA}
       for (let k = 0; k < 20; k++) { const n = filas().length, b = [...document.querySelectorAll('button')].find(x => /mostrar m[aá]s/i.test(t(x)) && x.getClientRects().length); if (!b) break; b.click(); for (let i = 0; i < 40 && filas().length === n; i++) await ms(50); if (filas().length === n) break; }
       const col = [...tabla.tHead.rows[0].cells].findIndex(x => /Gol/i.test(t(x))), hojas = c => { const w = document.createTreeWalker(c, NodeFilter.SHOW_TEXT), o = []; while (w.nextNode()) { const v = w.currentNode.nodeValue.replace(/\\s+/g, ' ').trim(); if (v) o.push(v); } return o; };
-      return { hasta: +(/Grupo 3[^\\n]{0,20}Jornada (\\d+)/i.exec(document.body.innerText)?.[1] || 0) || null, filas: filas().map(r => [hojas(r.cells[0]), parseInt(t(r.cells[col]), 10) || 0]).filter(r => r[1] > 0) };
+      return { hasta: +((/${DE.mina?.rotulo}[^\\n]{0,20}Jornada (\\d+)/i.exec(document.body.innerText) || /Jornada (\\d+)/i.exec(document.body.innerText))?.[1] || 0) || null, filas: filas().map(r => [hojas(r.cells[0]), parseInt(t(r.cells[col]), 10) || 0]).filter(r => r[1] > 0) };
     })()`);
     return { ...l, json: [...json] };
   } finally { await c.cierra(); }

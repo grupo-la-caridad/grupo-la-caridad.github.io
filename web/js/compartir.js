@@ -1,5 +1,5 @@
 // Compartir un partido o la tabla como imagen, lista para WhatsApp o Instagram.
-import { S, N, nom, pc, pron, fLarga, provisional, campo } from './liga.js';
+import { S, N, IDS, LIGA, nom, pc, pron, fLarga, provisional, campo } from './liga.js';
 import { pareja, May } from './piezas.js';
 import { escudoSVG, esOficial, archivo } from './escudos.js';
 import { tela } from './camisetas.js';
@@ -49,12 +49,12 @@ const signo = v => v > 0 ? `+${v}` : String(v).replace('-', '\u2212');
 const CORTA = { pos: [92, 36], esc: [120, 7, 51, 60], nom: [200, 38, 280, 'semi-expanded'], racha: [500, 31, 25, 24, 24], fin: 652, rot: 28, t: 34, pts: [1010, 42], col: [['PJ', 742, r => r.pj], ['DG', 872, r => signo(r.dg)]] };
 const TODA = { pos: [82, 34], esc: [103, 9, 48, 56], nom: [170, 36, 262, 'normal'], racha: [446, 22, 23, 17, 28], fin: 551, rot: 27, t: 32, pts: [1048, 40], col: [['PJ', 606, r => r.pj], ['G', 658, r => r.g], ['E', 702, r => r.e], ['P', 752, r => r.p], ['GF', 822, r => r.gf], ['GC', 892, r => r.gc], ['DG', 972, r => signo(r.dg)]] };
 async function imagenTabla() {
-  const F = ui.toda ? TODA : CORTA, W = 1080, H = 1500, { c, g, pon } = lienzo(W, H), al = 74, y0 = 236, es = await Promise.all(S.tabla.map(r => imgEscudo(r.id, 0)));
-  pon('Clasificación', 60, 104, { t: 68, peso: 800, ancho: 'expanded' }); pon(`Tercera Asturfútbol, Grupo 3. Tras la jornada ${S.ult}`, 60, 158, { t: 34, color: CAL2 });
+  const F = ui.toda ? TODA : CORTA, W = 1080, H = 316 + 74 * IDS.length, { c, g, pon } = lienzo(W, H), al = 74, y0 = 236, es = await Promise.all(S.tabla.map(r => imgEscudo(r.id, 0)));
+  pon('Clasificación', 60, 104, { t: 68, peso: 800, ancho: 'expanded' }); pon(`${LIGA.n}. Tras la jornada ${S.ult}`, 60, 158, { t: 34, color: CAL2 });
   [['Últimos 5', F.fin], ...F.col, ['Pts', F.pts[0]]].forEach(([t, x]) => pon(t, x, y0 - 20, { t: F.rot, color: CAL2, a: 'right' }));
   S.tabla.forEach((r, k) => {
     const y = y0 + al * k, yo = r.id === S.yo; g.fillStyle = yo ? '#a3151c' : k % 2 ? '#202e3a' : '#1b2833'; g.fillRect(0, y, W, al);
-    if (r.pos < 6) { g.fillStyle = r.pos === 1 ? '#35b27a' : '#2b6a4d'; g.fillRect(0, y, 14, al); }
+    const z = r.pos <= LIGA.sube ? '#35b27a' : r.pos <= LIGA.corte ? '#2b6a4d' : r.pos > IDS.length - LIGA.baja ? '#c2434b' : ''; if (z) { g.fillStyle = z; g.fillRect(0, y, 14, al); }
     pon(String(r.pos), F.pos[0], y + 50, { t: F.pos[1], peso: 700, a: 'right' }); g.drawImage(es[k], F.esc[0], y + F.esc[1], F.esc[2], F.esc[3]); pon(nom(r.id), F.nom[0], y + 50, { t: F.nom[1], peso: yo ? 800 : 600, max: F.nom[2], ancho: F.nom[3] });
     S.hist[r.id].slice(-5).forEach((m, n) => { g.beginPath(); g.roundRect(F.racha[0] + F.racha[1] * n, y + F.racha[2], F.racha[3], F.racha[4], 5); g.fillStyle = { G: '#2f9d63', E: '#f2b91d', P: '#e0525b' }[m.r]; g.fill(); if (yo) { g.lineWidth = 2; g.strokeStyle = CAL; g.stroke(); } });
     for (const [, x, v] of F.col) pon(String(v(r)), x, y + 50, { t: F.t, color: yo ? CAL : CAL2, a: 'right' }); pon(String(r.pts), F.pts[0], y + 52, { t: F.pts[1], peso: 850, a: 'right' });

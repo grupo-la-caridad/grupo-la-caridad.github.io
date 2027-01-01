@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { ruta, datos } from '../herramientas/comun.mjs';
+import { ruta, datos, ligas, carpeta, leeJson } from '../herramientas/comun.mjs';
 import { ics, utc } from '../web/js/ics.js';
 import * as L from '../web/js/liga.js';
 
@@ -40,7 +40,7 @@ test('no hay enlaces internos a páginas que no existen', () => {
 });
 
 test('cada escudo de club está en los dos tamaños y con la medida justa', () => {
-  const dir = ruta('web', 'escudos'), ids = Object.keys(datos().equipos), mide = f => { const b = fs.readFileSync(f); assert.equal(b.toString('latin1', 8, 16), 'WEBPVP8X', `${f} no es un WebP con transparencia`); return [b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1]; };
+  const dir = ruta('web', 'escudos'), ids = ligas().flatMap(l => Object.keys(leeJson(`${carpeta(l)}equipos.json`))), mide = f => { const b = fs.readFileSync(f); assert.equal(b.toString('latin1', 8, 16), 'WEBPVP8X', `${f} no es un WebP con transparencia`); return [b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1]; };
   for (const [d, medida] of [[dir, [480, 560]], [path.join(dir, 'm'), [216, 252]]]) for (const f of fs.existsSync(d) ? fs.readdirSync(d).filter(x => x.endsWith('.webp')) : []) {
     assert.ok(ids.includes(f.slice(0, -5)), `${f} no es de ningún equipo`); assert.deepEqual(mide(path.join(d, f)), medida, f);
     assert.ok(fs.existsSync(path.join(d === dir ? path.join(dir, 'm') : dir, f)), `a ${f} le falta el otro tamaño`);

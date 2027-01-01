@@ -1,12 +1,12 @@
 // Clasificación y evolución por jornadas.
-import { S, N, IDS, nom, nomT, lista as enLista } from '../liga.js';
+import { S, N, IDS, LIGA, NUM, nom, nomT, lista as enLista } from '../liga.js';
 import { esc, titulo, pestanas, panel, forma, eqA, mio, icono } from '../piezas.js';
 import { madeja } from '../graficos.js';
 import { escudo } from '../escudos.js';
 import { ui } from '../ui.js';
 
 const PEST = [['tabla', 'Clasificación'], ['evolucion', 'Evolución']];
-const zona = n => n === 1 ? 'var(--zona)' : n < 6 ? 'var(--zona2)' : 'transparent';
+const zona = n => n <= LIGA.sube ? 'var(--zona)' : n <= LIGA.corte ? 'var(--zona2)' : n > IDS.length - LIGA.baja ? 'var(--zona3)' : 'transparent';
 const dg = v => v > 0 ? `+${v}` : v < 0 ? `\u2212${-v}` : '0';
 
 const CUALES = { casa: m => m.casa, fuera: m => !m.casa };
@@ -21,13 +21,13 @@ function extendida(f, { zonas, antes, racha }) {
 // El botón que la pone y la quita. Lo elegido vale para todas las tablas y se guarda en el dispositivo
 export const botonVista = () => `<button class="ficha vista" data-vista aria-pressed="${ui.toda}">${icono('columnas')}Vista extendida</button>`;
 
-// La ventana de la portada: seis puestos alrededor del equipo; en pantalla ancha y en la vista extendida, los dieciséis
+// La ventana de la portada: seis puestos alrededor del equipo; en pantalla ancha y en la vista extendida, todos
 export function tablaCorta(i) {
   if (ui.toda) return extendida(S.tabla, { zonas: true, racha: 'total' });
-  const n = S.fila[i].pos, a = Math.max(1, Math.min(11, n - 3)), b = a + 5;
+  const n = S.fila[i].pos, a = Math.max(1, Math.min(IDS.length - 5, n - 3)), b = a + 5;
   return `<table class="liga"><thead><tr><th class="pu"><span class="sr">Puesto</span></th><th class="l">Equipo</th><th class="fo">Últimos 5</th><th>PJ</th><th>DG</th><th>Pts</th></tr></thead><tbody>${S.tabla.map(r => `<tr class="${mio(r.id) ? 'mio' : ''}${r.pos < a || r.pos > b ? ' lejos' : ''}"><td class="pu" style="--z:${zona(r.pos)}">${r.pos}</td><td class="l">${eqA(r.id)}</td><td class="fo">${forma(r.id)}</td><td>${r.pj}</td><td>${dg(r.dg)}</td><td class="pt">${r.pts}</td></tr>`).join('')}</tbody></table>`;
 }
-export const claveZonas = '<p class="clave"><span><i style="--c:var(--zona)"></i>Ascenso</span><span><i style="--c:var(--zona2)"></i>Promoción</span></p>';
+export const claveZonas = () => `<p class="clave">${[['zona', 'Ascenso', LIGA.sube], ['zona2', 'Promoción', LIGA.corte > LIGA.sube], ['zona3', 'Descenso', LIGA.baja]].map(([c, t, si]) => si ? `<span><i style="--c:var(--${c})"></i>${t}</span>` : '').join('')}</p>`;
 
 // Con la racha al lado del nombre, en el móvil los ganados, empatados y perdidos van debajo de él
 export function tablaHtml(f, { zonas = true, antes = null, racha = '' } = {}) {
@@ -43,7 +43,7 @@ export function tabla() {
   const s = ui.sede, f = s === 'total' ? S.tabla : s === 'cinco' ? N.tabla(S.partidos, IDS, { ultimos: 5 }) : N.tabla(S.partidos, IDS, { sede: s });
   const ant = S.jug > 1 && s === 'total' ? Object.fromEntries(IDS.map(i => [i, S.evo[i][S.evo[i].length - 2].pos])) : null;
   const html = `${titulo('Clasificación', '', { pest: pestanas(PEST, 'tabla') })}
-<div class="cuerpo">${panel('', `<div class="fichas" role="group" aria-label="Qué partidos cuentan">${SEDES.map(([k, t]) => `<button class="ficha" data-sede="${k}" aria-pressed="${k === s}">${t}</button>`).join('')}</div>${botonVista()}${tablaHtml(f, { zonas: s === 'total', antes: ant, racha: s })}${s === 'total' ? claveZonas : ''}<p class="clave"><span><i class="bola" style="--c:var(--gana)"></i>Ganado</span><span><i class="bola" style="--c:var(--empata)"></i>Empatado</span><span><i class="bola" style="--c:var(--pierde)"></i>Perdido</span></p><p class="nota">Los cinco últimos${s === 'casa' ? ' en casa' : s === 'fuera' ? ' fuera' : ''}, con el más reciente a la derecha.</p>${s === 'total' ? `<p class="nota">Las flechas comparan con la jornada anterior. A igualdad de puntos, el orden es por diferencia de goles, como en futbolasturiano.es.${S.hecho.distinta?.length ? ` <b>Ahora mismo no coincide con la suya en ${esc(enLista(S.hecho.distinta.map(nom)))}.</b>` : ''}</p>` : ''}<div class="bots"><button class="bot sec" data-comparte="tabla">Compartir la tabla</button></div>`)}</div>`;
+<div class="cuerpo">${panel('', `<div class="fichas" role="group" aria-label="Qué partidos cuentan">${SEDES.map(([k, t]) => `<button class="ficha" data-sede="${k}" aria-pressed="${k === s}">${t}</button>`).join('')}</div>${botonVista()}${tablaHtml(f, { zonas: s === 'total', antes: ant, racha: s })}${s === 'total' ? claveZonas() : ''}<p class="clave"><span><i class="bola" style="--c:var(--gana)"></i>Ganado</span><span><i class="bola" style="--c:var(--empata)"></i>Empatado</span><span><i class="bola" style="--c:var(--pierde)"></i>Perdido</span></p><p class="nota">Los cinco últimos${s === 'casa' ? ' en casa' : s === 'fuera' ? ' fuera' : ''}, con el más reciente a la derecha.</p>${s === 'total' ? `<p class="nota">Las flechas comparan con la jornada anterior. A igualdad de puntos, el orden es por diferencia de goles, como en futbolasturiano.es.${S.hecho.distinta?.length ? ` <b>Ahora mismo no coincide con la suya en ${esc(enLista(S.hecho.distinta.map(nom)))}.</b>` : ''}</p>` : ''}<div class="bots"><button class="bot sec" data-comparte="tabla">Compartir la tabla</button></div>`)}</div>`;
   return { titulo: 'Clasificación', nav: 'tabla', html };
 }
 
@@ -51,8 +51,8 @@ export function evolucion() {
   const pos = ui.evo === 'pos', sel = ui.sel ||= [...new Set([S.yo, S.tabla[0].id, S.tabla[1].id, S.tabla[2].id])].slice(0, 3), top = Math.max(...S.tabla.map(r => r.pts)), COL = ['var(--yo)', 'var(--s2)', 'var(--s3)', 'var(--s4)'];
   const orden = [...sel].sort((a, b) => mio(b) - mio(a)), col = i => mio(i) ? COL[0] : COL[1 + orden.filter(x => !mio(x)).indexOf(i)];
   const E = Object.fromEntries(IDS.map(i => [i, S.evo[i].map(v => ({ ...v, v: pos ? v.pos : v.pts }))]));
-  const html = `${titulo('Evolución', 'El camino de los dieciséis, jornada a jornada. Los aplazados cuentan cuando se juegan.', { pest: pestanas(PEST, 'evolucion') })}
+  const html = `${titulo('Evolución', `El camino de los ${NUM[IDS.length]}, jornada a jornada. Los aplazados cuentan cuando se juegan.`, { pest: pestanas(PEST, 'evolucion') })}
 <div class="cuerpo">${panel('', `<div class="fichas" role="group" aria-label="Qué se dibuja"><button class="ficha" data-evo="pos" aria-pressed="${pos}">Puesto</button><button class="ficha" data-evo="pts" aria-pressed="${!pos}">Puntos</button></div>
 <div data-graf="evo"></div><h3>Resalta hasta cuatro equipos</h3><div class="fichas envuelve" role="group" aria-label="Equipos resaltados">${S.tabla.map(r => `<button class="ficha esc-f" data-sel="${r.id}" aria-pressed="${sel.includes(r.id)}" aria-label="${esc(nom(r.id))}" title="${esc(nom(r.id))}" style="--c:${sel.includes(r.id) ? col(r.id) : ''}">${escudo(r.id, 28)}</button>`).join('')}</div><p class="nota">Toca una jornada del gráfico para ver el dato.</p>`)}</div>`;
-  return { titulo: 'Evolución', nav: 'tabla', html, graf: { evo: madeja(E, orden.map(i => [i, col(i)]).reverse(), { alto: 460, inverso: pos, min: pos ? 1 : 0, max: pos ? 16 : top, marcas: pos ? [1, 5, 10, 16] : [0, 10, 20, 30, 40, 50, 60, 70, 80].filter(v => v <= top), nombre: nom, etiqueta: v => pos ? `${v.pos}.º (${v.pts} puntos)` : `${v.pts} puntos` }) } };
+  return { titulo: 'Evolución', nav: 'tabla', html, graf: { evo: madeja(E, orden.map(i => [i, col(i)]).reverse(), { alto: Math.max(460, 24 * IDS.length + 12), inverso: pos, min: pos ? 1 : 0, max: pos ? IDS.length : top, marcas: pos ? [...[1, 5, 10, 15].filter(v => v < IDS.length - 1), IDS.length] : [0, 10, 20, 30, 40, 50, 60, 70, 80].filter(v => v <= top), nombre: nom, etiqueta: v => pos ? `${v.pos}.º (${v.pts} puntos)` : `${v.pts} puntos` }) } };
 }

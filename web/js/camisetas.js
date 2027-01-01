@@ -1,5 +1,5 @@
-// Camisetas de los 16 equipos: dibujo genérico, sin marcas ni patrocinadores, con los colores de cada club.
-// El tipo de dibujo y los colores salen de Football Kit Archive y Wikipedia; el tono exacto es aproximado.
+// Camisetas de los equipos: dibujo genérico, sin marcas ni patrocinadores, con los colores de cada club.
+// En el Grupo 3, el tipo de dibujo y los colores salen de Football Kit Archive y Wikipedia; el tono exacto es aproximado.
 // De Salas y Belmonte solo se saben los colores que les pone La Mina del Fútbol.
 // Donde no hay dato la camiseta queda en gris.
 
@@ -8,7 +8,7 @@ import { archivo, esOficial } from './escudos.js';
 export const FUENTE_KIT = 'https://www.footballkitarchive.com/';
 const GRIS = ['#93a1ab', '#93a1ab', '#6c7b86'];
 
-// t: dibujo · c: [principal, segundo, cuello y puños] · te: temporada del dato · u: página del dato · w: dato de Wikipedia · m: página en La Mina del Fútbol
+// t: dibujo · c: [principal, segundo, cuello y puños] · te: temporada del dato · u: página del dato · w: dato de Wikipedia · m: página en La Mina del Fútbol · f: colores de la federación · e: los del escudo
 export const KITS = {
   car: { t: 'lisa', c: ['#d8232b', '#b3151c', '#b3151c'], te: '2023-24', u: 'la-caridad-cf-2023-24-home-kit/270036' },
   tap: { t: 'rayitas', c: ['#1f5fc0', '#ffffff', '#ffffff'], te: '2024-25', u: 'real-tapia-cf-2024-25-home-kit/310814' },
@@ -25,9 +25,38 @@ export const KITS = {
   rai: { t: 'franja', c: ['#ffffff', '#2463b5', '#d23238'], te: '2023-24', u: 'cd-raices-2023-24-home-kit-278474/' },
   bel: { t: 'lisa', c: ['#1f7a57', '#ffffff', '#ffffff'], m: 'ud-belmonte' },
   esp: { t: 'lisa', c: ['#1d1d20', '#f5c52b', '#f5c52b'], te: '2024-25', u: 'ud-la-espina-2024-25-home-kit-367864/' },
-  bar: { t: 'lisa', c: ['#1fae4b', '#10231a', '#10231a'], w: 1 }
+  bar: { t: 'lisa', c: ['#1fae4b', '#10231a', '#10231a'], w: 1 },
+  // Las otras categorías, con los colores de la ficha de cada club en la federación; si allí no están, los de su escudo
+  and: { t: 'rayas', c: ['#d0262e', '#1f55b0', '#1f55b0'], f: 1 }, ast: { t: 'lisa', c: ['#d0262e', '#1f55b0', '#1f55b0'], f: 1 },
+  avs: { t: 'rayas', c: ['#1f55b0', '#ffffff', '#1f55b0'], f: 1 }, pra: { t: 'lisa', c: ['#d0262e', '#ffffff', '#ffffff'], f: 1 },
+  cau: { t: 'lisa', c: ['#ffffff', '#1d1d20', '#1d1d20'], f: 1 }, sie: { t: 'rayas', c: ['#d0262e', '#ffffff', '#d0262e'], f: 1 },
+  col: { t: 'lisa', c: ['#8c2342', '#ffffff', '#ffffff'], f: 1 }, cov: { t: 'lisa', c: ['#1f55b0', '#ffffff', '#ffffff'], f: 1 },
+  lea: { t: 'lisa', c: ['#1d1d20', '#ffffff', '#ffffff'], f: 1 }, con: { t: 'lisa', c: ['#d0262e', '#1f55b0', '#1f55b0'], f: 1 },
+  smt: { t: 'lisa', c: ['#1f55b0', '#ffffff', '#ffffff'], f: 1 }, gij: { t: 'rayas', c: ['#8c2342', '#ffffff', '#8c2342'], f: 1 },
+  cea: { t: 'lisa', c: ['#d0262e', '#1f55b0', '#1f55b0'], f: 1 }, lan: { t: 'rayas', c: ['#1f55b0', '#d0262e', '#1f55b0'], f: 1 },
+  lln: { t: 'lisa', c: ['#1c8a4a', '#ffffff', '#ffffff'], f: 1 }, mos: { t: 'rayas', c: ['#1f55b0', '#ffffff', '#1f55b0'], f: 1 },
+  ent: { t: 'rayas', c: ['#d0262e', '#ffffff', '#d0262e'], f: 1 }, spo: { t: 'rayas', c: ['#d0262e', '#ffffff', '#d0262e'], f: 1 },
+  tin: { t: 'lisa', c: ['#ffffff', '#d0262e', '#d0262e'], f: 1 }, tui: { t: 'lisa', c: ['#1f55b0', '#ffffff', '#ffffff'], f: 1 },
+  eur: { t: 'lisa', c: ['#ffffff', '#1f55b0', '#1f55b0'], f: 1 }, fre: { t: 'lisa', c: ['#1c8a4a', '#1d1d20', '#1d1d20'], f: 1 },
+  pum: { t: 'lisa', c: ['#d0262e', '#ffffff', '#ffffff'], f: 1 }, avb: { t: 'rayas', c: ['#1f55b0', '#ffffff', '#1f55b0'], e: 1 },
+  len: { t: 'lisa', c: ['#1c8a4a', '#1d1d20', '#1d1d20'], f: 1 }, roc: { t: 'lisa', c: ['#ffffff', '#1b2a52', '#1b2a52'], f: 1 },
+  val: { t: 'lisa', c: ['#1f55b0', '#ffffff', '#ffffff'], f: 1 }, can: { t: 'lisa', c: ['#d0262e', '#1f55b0', '#1f55b0'], f: 1 },
+  nal: { t: 'lisa', c: ['#1c8a4a', '#1d1d20', '#1d1d20'], f: 1 }, nav: { t: 'rayas', c: ['#1b2a52', '#8c2342', '#8c2342'], f: 1 },
+  spc: { t: 'rayas', c: ['#d0262e', '#ffffff', '#d0262e'], f: 1 }, tit: { t: 'lisa', c: ['#d0262e', '#1f55b0', '#1f55b0'], f: 1 },
+  scl: { t: 'lisa', c: ['#f4c21f', '#1f55b0', '#1f55b0'], f: 1 }, uni: { t: 'lisa', c: ['#1c8a4a', '#1d1d20', '#1d1d20'], f: 1 },
+  hia: { t: 'lisa', c: ['#1c8a4a', '#1d1d20', '#1d1d20'], f: 1 }, pto: { t: 'lisa', c: ['#1c8a4a', '#ffffff', '#ffffff'], f: 1 },
+  rib: { t: 'lisa', c: ['#d0262e', '#1f55b0', '#1f55b0'], f: 1 }, vds: { t: 'lisa', c: ['#1f55b0', '#ffffff', '#ffffff'], f: 1 },
+  gru: { t: 'lisa', c: ['#1c8a4a', '#ffffff', '#ffffff'], f: 1 }, mob: { t: 'rayas', c: ['#1f55b0', '#ffffff', '#1f55b0'], f: 1 },
+  nvi: { t: 'lisa', c: ['#d0262e', '#1f55b0', '#1f55b0'], f: 1 }, juv: { t: 'lisa', c: ['#1f55b0', '#ffffff', '#ffffff'], f: 1 },
+  bca: { t: 'lisa', c: ['#1c8a4a', '#1d1d20', '#1d1d20'], f: 1 }, mtm: { t: 'lisa', c: ['#ffffff', '#1d1d20', '#1d1d20'], f: 1 },
+  mur: { t: 'lisa', c: ['#f4c21f', '#1f55b0', '#1f55b0'], f: 1 }, prb: { t: 'lisa', c: ['#d0262e', '#1f55b0', '#1f55b0'], f: 1 },
+  nar: { t: 'lisa', c: ['#d0262e', '#1f55b0', '#1f55b0'], f: 1 }, crr: { t: 'lisa', c: ['#1f55b0', '#ffffff', '#ffffff'], f: 1 },
+  efr: { t: 'lisa', c: ['#1f55b0', '#ffffff', '#ffffff'], f: 1 }, goz: { t: 'lisa', c: ['#1f55b0', '#ffffff', '#ffffff'], f: 1 },
+  sid: { t: 'lisa', c: ['#8c2342', '#ffffff', '#ffffff'], f: 1 }, uco: { t: 'lisa', c: ['#1d1d20', '#f4c21f', '#f4c21f'], f: 1 },
+  lua: { t: 'lisa', c: ['#d0262e', '#1d1d20', '#1d1d20'], f: 1 }, veg: { t: 'lisa', c: ['#f4c21f', '#1d1d20', '#1d1d20'], f: 1 },
+  tre: { t: 'lisa', c: ['#1f6fb8', '#ffffff', '#ffffff'], e: 1 }, cor: { t: 'lisa', c: ['#ffffff', '#1f5fa8', '#1f5fa8'], e: 1 }
 };
-export const sinColor = i => KITS[i].c === GRIS;
+export const kit = i => KITS[i] || { t: 'lisa', c: GRIS }, sinColor = i => kit(i).c === GRIS;
 
 /* ---------- color ---------- */
 const rgb = h => [1, 3, 5].map(k => parseInt(h.slice(k, k + 2), 16));
@@ -40,7 +69,7 @@ export const mezcla = (a, b, t) => '#' + rgb(a).map((v, k) => Math.round(v + (rg
 // El color de un equipo para barras y textos, ajustado para que se lea sobre el papel claro u oscuro
 export function color(i, oscuro) {
   if (i === 'car') return oscuro ? '#f0616a' : '#c81e27';
-  const { c } = KITS[i], papel = oscuro ? '#18222b' : '#ffffff';
+  const { c } = kit(i), papel = oscuro ? '#18222b' : '#ffffff';
   let k = sinColor(i) ? '#5a6a76' : luz(c[0]) > 0.75 ? c[1] : c[0];
   for (let n = 0; n < 24 && contraste(k, papel) < 4.6; n++) k = mezcla(k, oscuro ? '#ffffff' : '#0d151b', 0.08);
   return k;
@@ -71,7 +100,7 @@ const TRAMA = {
 // La camiseta en un cuadro de 100 × 100, con el escudo del club en el pecho. En las muy pequeñas va en el centro y más grande, para que se distinga
 const pecho = (i, t) => { const [x, y, n] = t < 60 ? [36, 23, 28] : [54, 23.5, 16]; return esOficial(i) ? `<image href="${archivo(i, n * t / 100)}" x="${x}" y="${y}" width="${n}" height="${n}"/>` : `<use href="#e-${i}" x="${x}" y="${y}" width="${n}" height="${n}"/>`; };
 export function camiseta(i, t = 120, cl = '') {
-  const { t: tipo, c } = KITS[i], [a, b, d] = c, id = `cam-${i}-${Math.round(t)}`;
+  const { t: tipo, c } = kit(i), [a, b, d] = c, id = `cam-${i}-${Math.round(t)}`;
   const vivo = tipo === 'lisa' ? `<g fill="${b}">${espejo('<path d="M5.4 36.6 23.6 45.4 24.9 42.6 6.7 33.8Z"/>')}</g>` : '';
   return `<svg class="camiseta ${cl}" width="${t}" height="${t}" viewBox="0 0 100 100" aria-hidden="true"><clipPath id="${id}"><path d="${CORTE}"/></clipPath>
 <g clip-path="url(#${id})"><rect width="100" height="100" fill="${a}"/><g fill="${b}">${TRAMA[tipo]()}</g>${vivo}<g fill="${d}">${espejo(PUNO)}</g>
@@ -82,6 +111,6 @@ ${pecho(i, t)}<path d="${CORTE}" fill="none" stroke="#04121c" stroke-opacity=".2
 }
 // Un paño con la tela de la camiseta, para las cabeceras
 export function tela(i, cl = '') {
-  const { t, c } = KITS[i], id = `luz-${i}`;
+  const { t, c } = kit(i), id = `luz-${i}`;
   return `<svg class="tela ${cl}" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2=".35"><stop offset="0" stop-color="#fff" stop-opacity=".12"/><stop offset=".32" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#04121c" stop-opacity=".12"/><stop offset=".68" stop-color="#fff" stop-opacity=".07"/><stop offset="1" stop-color="#04121c" stop-opacity=".22"/></linearGradient><pattern id="${id}-p" width="1.1" height="1.1" patternUnits="userSpaceOnUse"><circle cx=".3" cy=".3" r=".16" fill="#04121c" opacity=".16"/><circle cx=".85" cy=".85" r=".16" fill="#04121c" opacity=".16"/></pattern></defs><rect width="100" height="100" fill="${c[0]}"/><g fill="${c[1]}">${TRAMA[t]()}</g><rect width="100" height="100" fill="url(#${id}-p)"/><rect width="100" height="100" fill="url(#${id})"/></svg>`;
 }

@@ -21,7 +21,7 @@ const acta = goles => `<div class=font_widgetL>La Caridad C.F. A</div><h2><span 
 const GOLES = gol("45'+2", B[8][1]) + gol("50'", 'SUPLENTE DE LA TORRE, ANA', 'Gol de penalti') + gol("80'", B[4][1], 'Gol en propia puerta');
 
 test('los nombres se quedan en el nombre y el primer apellido', () => {
-  assert.equal(corto('LOPEZ RODRIGUEZ, MANUEL'), 'Manuel López'); assert.equal(corto('DE LA FUENTE GIL, ANA'), 'Ana de la Fuente'); assert.equal(corto('PÉREZ, JOSE LUIS'), 'José Luis Pérez');
+  assert.equal(corto('LOPEZ RODRIGUEZ, FULANO'), 'Fulano López'); assert.equal(corto('DE LA FUENTE GIL, ANA'), 'Ana de la Fuente'); assert.equal(corto('PÉREZ, JOSE LUIS'), 'José Luis Pérez');
 });
 test('cada acta va con el local de antes y el visitante de después', () => {
   const e = n => `<a href="NFG_VisEquipos?cod=1&Codigo_Equipo=2"> ${n} </a>`, c = n => `<a href="/pnfg/NPcd/NFG_CmpPartido?cod_primaria=1&CodActa=${n}&cod_acta=${n}"></a>`;

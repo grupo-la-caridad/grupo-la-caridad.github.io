@@ -23,7 +23,7 @@ concurrency:
 jobs:
   web:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     environment:
       name: github-pages
       url: ${{ steps.publica.outputs.page_url || steps.otra.outputs.page_url }}
@@ -37,7 +37,7 @@ jobs:
       - name: Buscar datos nuevos
         env:
           ANTES: ${{ inputs.antes }}
-        run: node herramientas/actualiza.mjs
+        run: node herramientas/todas.mjs
       - name: Comprobar que todo cuadra
         run: node --test "pruebas/*.test.mjs"
       - name: Rehacer las previsiones

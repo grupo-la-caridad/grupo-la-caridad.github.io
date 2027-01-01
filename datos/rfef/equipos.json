@@ -1,0 +1,20 @@
+{
+ "and": {"n": "Andés CF", "c": "Andés", "campo": "San Pedro", "lugar": "Andés, Navia", "slug": "andes-cf", "fid": 495, "xy": [-6.7041, 43.5484]},
+ "ast": {"n": "Astur CF", "c": "Astur", "campo": "Hermanos Llana", "lugar": "Oviedo", "slug": "astur-cf", "fid": 494, "xy": [-5.8704, 43.3627]},
+ "avs": {"n": "Avilés Stadium CF", "c": "Avilés Stadium", "campo": "Muro de Zaro", "lugar": "Llaranes, Avilés", "slug": "aviles-stadium", "fid": 456, "xy": [-5.8982, 43.5482], "otros": ["Avilés Stadium"]},
+ "pra": {"n": "CD Praviano", "c": "Praviano", "campo": "Santa Catalina", "lugar": "Pravia", "slug": "cd-praviano", "fid": 442, "xy": [-6.1165, 43.4949]},
+ "cau": {"n": "Caudal Deportivo", "c": "Caudal", "campo": "Hermanos Antuña", "lugar": "Mieres", "slug": "caudal-deportivo", "fid": 419, "xy": [-5.7808, 43.2566]},
+ "sie": {"n": "Club Siero", "c": "Siero", "campo": "El Bayu", "lugar": "Pola de Siero", "slug": "club-siero", "fid": 444, "xy": [-5.6603, 43.3841]},
+ "col": {"n": "CD Colunga", "c": "Colunga", "campo": "Santianes", "lugar": "Colunga", "slug": "cd-colunga", "fid": 438, "xy": [-5.2678, 43.491]},
+ "cov": {"n": "CD Covadonga", "c": "Covadonga", "campo": "Álvarez Rabanal", "lugar": "Oviedo", "slug": "cd-covadonga", "fid": 439, "xy": [-5.8371, 43.3787]},
+ "lea": {"n": "CD Lealtad", "c": "Lealtad", "campo": "Las Callejas", "lugar": "Villaviciosa", "slug": "cd-lealtad-de-villaviciosa", "fid": 1468, "xy": [-5.4328, 43.4874], "otros": ["CD Lealtad de Villaviciosa"]},
+ "con": {"n": "Condal CF", "c": "Condal", "campo": "Alejandro Ortea", "lugar": "Noreña", "slug": "condal-cf", "fid": 445, "xy": [-5.7043, 43.392]},
+ "smt": {"n": "EI San Martín", "c": "San Martín", "campo": "El Florán", "lugar": "Sotrondio", "slug": "el-san-martin", "fid": 891, "xy": [-5.5951, 43.2754]},
+ "gij": {"n": "UD Gijón Industrial", "c": "Gijón Industrial", "campo": "Santa Cruz", "lugar": "Gijón", "slug": "gijon-industrial-2", "fid": 440, "xy": [-5.7004, 43.543], "otros": ["Gijón Industrial"]},
+ "cea": {"n": "UC Ceares", "c": "Ceares", "campo": "La Cruz", "lugar": "Gijón", "slug": "u-c-ceares", "fid": 136, "xy": [-5.656, 43.5263], "otros": ["U.C. Ceares"]},
+ "lan": {"n": "UP Langreo", "c": "Langreo", "campo": "Nuevo Ganzábal", "lugar": "La Felguera, Langreo", "slug": "up-langreo", "fid": 1466, "xy": [-5.6897, 43.302]},
+ "lln": {"n": "CD Llanes", "c": "Llanes", "campo": "San José", "lugar": "Llanes", "slug": "cd-llanes", "fid": 441, "xy": [-4.7638, 43.421]},
+ "mos": {"n": "CD Mosconia", "c": "Mosconia", "campo": "Vega de Anzo", "lugar": "Grado", "slug": "cd-mosconia", "fid": 448, "xy": [-6.0702, 43.389]},
+ "ent": {"n": "L’Entregu CF", "c": "L’Entregu", "campo": "Nuevo Nalón", "lugar": "El Entrego", "slug": "lentregu-cf", "fid": 447, "xy": [-5.648, 43.2873], "otros": ["L’Entregu C.F."]},
+ "spo": {"n": "Sporting Atlético", "c": "Sporting Atlético", "campo": "Mareo", "lugar": "Gijón", "slug": "sporting-atletico", "fid": 449, "xy": [-5.6811, 43.4977]}
+}

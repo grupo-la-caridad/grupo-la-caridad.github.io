@@ -2,6 +2,7 @@ dist/
 node_modules/
 .DS_Store
 # Lleva nombres: vive en la web publicada, no en el historial del repositorio
-datos/goleadores.json
-datos/actas.json
-datos/castigos.json
+datos/**/goleadores.json
+datos/**/actas.json
+datos/**/castigos.json
+datos/**/noticias.json

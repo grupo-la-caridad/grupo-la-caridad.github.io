@@ -23,6 +23,7 @@ export const mapaDe = i => `https://www.google.com/maps/search/?api=1&query=${en
 
 /* ---------- iconos ---------- */
 const TRAZO = {
+  abajo: '<path d="M6 9.5l6 6 6-6"/>',
   inicio: '<path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/>',
   partidos: '<rect x="4" y="5.5" width="16" height="14.5" rx="1.5"/><path d="M4 10.5h16M8.5 3v4M15.5 3v4"/>',
   tabla: '<path d="M4 6h2M4 12h2M4 18h2M10 6h10M10 12h10M10 18h7"/>',

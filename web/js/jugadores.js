@@ -52,7 +52,7 @@ export function porOrden(l, valor, menosEsMejor) {
 }
 
 /* ---------- quién es quién ---------- */
-// La Mina y los comunicados no llevan el número de ficha y escriben los nombres a su manera: «Dani Burgue» es Daniel Burgue
+// La Mina y los comunicados no llevan el número de ficha y escriben los nombres a su manera: «Dani Fulano» es Daniel Fulano
 const APODO = { alex: 'alejandro', nacho: 'ignacio', pepe: 'jose', paco: 'francisco', kiko: 'francisco', kike: 'enrique', quique: 'enrique', charly: 'carlos', jony: 'jonathan', jonatan: 'jonathan', litos: 'carlos', javito: 'javier' };
 const DOBLE = { juanjo: 'juan jose', juanky: 'juan carlos', juanma: 'juan manuel', juanpe: 'juan pedro', josema: 'jose manuel' };
 const llano = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();

@@ -14,7 +14,7 @@ const entero = v => { const n = typeof v === 'string' && v.trim() !== '' ? Numbe
 const TILDE = Object.fromEntries('Álvarez Benítez Díaz Díez Domínguez Fernández García Gómez González Gutiérrez Hernández Ibáñez Jiménez López Márquez Martín Martínez Méndez Menéndez Muñiz Núñez Peláez Pérez Ramírez Rodríguez Sánchez Suárez Vázquez Velázquez Adán Adrián Álex Andrés Ángel Aarón César Cristóbal Germán Héctor Iván Jesús Joaquín José Julián Martín Matías Nicolás Óscar Ramón Raúl Rubén Saúl Sebastián Tomás Víctor Álvaro'.split(' ').map(n => [llano(n), n]));
 const PARTE = /^(de|del|la|las|los|da|do|dos|van|von|el|san|y)$/i;
 const mayus = p => TILDE[llano(p)] || p.toLowerCase().replace(/(^|[-'’])(\p{L})/gu, (_, a, b) => a + b.toUpperCase());
-// «LOPEZ RODRIGUEZ, MANUEL» → «Manuel López». El primer apellido lleva sus partículas: «DE LA FUENTE GIL» → «de la Fuente»
+// «LOPEZ RODRIGUEZ, FULANO» → «Fulano López». El primer apellido lleva sus partículas: «DE LA FUENTE GIL» → «de la Fuente»
 export function corto(t) {
   const [ap, no = ''] = t.replace(/\s+/g, ' ').trim().split(/\s*,\s*/), a = ap.split(' '); let k = 0; while (k < a.length - 1 && PARTE.test(a[k])) k++;
   return [...no.split(' ').filter(Boolean).map(mayus), ...a.slice(0, k + 1).map(p => PARTE.test(p) ? p.toLowerCase() : mayus(p))].join(' ');
@@ -57,7 +57,7 @@ export function horarios(html, equipos, pares, { inicio = 2026 } = {}) {
     if (iso || fe) ant = m.index; // otro enlace del mismo partido no vuelve a leer la fecha del siguiente
   }
   // Los nombres, tal como salen en la página, con comillas o sin ellas
-  const T = llano(texto(html)), nombres = {}; for (const [i, e] of Object.entries(equipos)) nombres[llano(e.n)] = i;
+  const T = llano(texto(html)), nombres = {}; for (const [i, e] of Object.entries(equipos)) for (const n of [e.n, ...(e.otros || [])]) nombres[llano(n)] = i;
   const N = Object.keys(nombres).sort((a, b) => b.length - a.length).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
   for (const m of T.matchAll(new RegExp(`(\\d{1,2})\\s+(ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)[a-z]*\\s*[·|,-]?\\s*(\\d{1,2}:\\d\\d)\\s*(${N})\\s*(?:vs|\\d+\\s*-\\s*\\d+)\\s*(${N})(?![a-z])`, 'g'))) {
     const k = `${nombres[m[4]]}-${nombres[m[5]]}`; pon(B, k, ...fecha(m[1], m[2], m[3]));
@@ -70,21 +70,27 @@ export function horarios(html, equipos, pares, { inicio = 2026 } = {}) {
 /* ---------- comunicados de sanciones ---------- */
 const CLUB = c => llano(c).replace(/\b(real|cd|cf|ud|c f|c d|u d|club)\b/g, ' ').replace(/\s+/g, ' ').trim();
 export function deQuien(club, equipos) { // «Real Tapia C.F. "A"» → tap. Los filiales («B») solo valen para los que juegan aquí con el suyo
-  const m = /^(.*?)\s*[«"“]\s*([A-Z])\s*[»"”]?\s*$/.exec(club.trim()), n = CLUB(m ? m[1] : club), f = m?.[2] || 'A';
+  const m = /^(.*?)\s*[«"“]\s*([A-Z])\s*[»"”]?\s*$/.exec(club.trim()), n = CLUB(m ? m[1] : club), f = (m?.[2] || 'A').toLowerCase();
   for (const [i, e] of Object.entries(equipos)) {
-    const c = llano(e.c), b = / b$/.test(c), base = c.replace(/ b$/, ''); if (b !== (f === 'B')) continue;
-    if (n === base || n.split(' ').join(' ').includes(base)) return i;
+    const c = llano(e.c), letra = / ([b-d])$/.exec(c)?.[1] || 'a', base = c.replace(/ [b-d]$/, ''); if (letra !== f) continue;
+    if ([base, ...(e.otros || []).map(CLUB)].some(x => n.includes(x))) return i; // `otros`: cómo lo llaman en otros sitios
   }
   return null;
 }
 const TIPO = t => /ACUMULACI/.test(t) ? 'C' : /DOBLE AMONESTACI/.test(t) ? 'D' : /INFRACCI|REGLAS DE JUEGO/.test(t) ? 'E' : /OTRAS SUSPENSIONES/.test(t) ? 'O' : /AMONESTACI/.test(t) ? 'A' : null;
 // Devuelve [[jornada, quién, tipo, partidos, equipo, nombre]]. «Quién» es el nombre sin tildes, para que la cuenta sea la misma aunque un día lo escriban de otra forma.
-export function sanciones(html, equipos) {
+// El comunicado trae la jornada y su fecha, y a veces se equivoca de número: si en esa fecha se jugó otra, es la otra
+export function porFecha(partidos) {
+  const dia = {}; for (const p of partidos) { const d = dia[p.j] ||= {}; d[p.f] = (d[p.f] || 0) + 1; }
+  const de = Object.entries(dia).map(([j, d]) => [+j, new Date(Object.entries(d).sort((a, b) => b[1] - a[1])[0][0]) / 864e5]);
+  return (j, t) => { const f = /\((\d+)-(\d+)-(\d+)\)/.exec(t); if (!f) return j; const v = Date.UTC(f[3] % 100 + 2000, f[2] - 1, f[1]) / 864e5, lejos = x => Math.abs(x - v), suya = de.find(x => x[0] === j); if (suya && lejos(suya[1]) <= 3) return j; return de.find(x => lejos(x[1]) <= 1)?.[0] ?? j; };
+}
+export function sanciones(html, equipos, suya = /TERCERA\s+ASTUR\s*FUTBOL.*GRUPO\s*3/, corrige = j => j) {
   const o = [], h = html.replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|h\d|li|div|blockquote)>/gi, '\n').replace(/<(h\d)[^>]*>/gi, '\n@@ '), lineas = letras(h.replace(/<[^>]+>/g, '')).replace(/\u00a0/g, ' ').split('\n').map(l => l.trim()).filter(Boolean);
   let j = 0, tipo = null, jug = true;
   for (const l of lineas) {
     const t = l.replace(/^@@ /, ''), M = t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase(), g = /JORNADA\s*:?\s*(\d+)/.exec(M);
-    if (g && /TEMPORADA|GRUPO|ASTURFUTBOL/.test(M)) { j = /TERCERA\s+ASTUR\s*FUTBOL.*GRUPO\s*3/.test(M) ? +g[1] : 0; tipo = null; jug = true; continue; }
+    if (g && /TEMPORADA|GRUPO|ASTURFUTBOL/.test(M)) { j = suya.test(M) && !/FEMENIN/.test(M) ? corrige(+g[1], t) : 0; tipo = null; jug = true; continue; }
     if (!j) continue;
     if (/^(I|II|III|IV)\s*[-.]?\s*(JUGADORES|CLUBES|ENTRENADORES|DELEGADOS|OTROS)/.test(M)) { jug = /JUGADORES/.test(M); tipo = null; continue; }
     if (/^\d+\s*[.-]/.test(M) && !/\([^)]*«/.test(t)) { tipo = TIPO(M); continue; }
@@ -121,11 +127,14 @@ export function castigos(filas, partidos, ids, N) {
 
 /* ---------- titulares ---------- */
 const NOMBRE = { tap: /\bTapia\b/, sal: /\bSalas\b/, ver: /\bVersalles\b/, pil: /\bPillarno\b/, lla: /\bLlaranes\b/, pod: /\bPodes\b/, cam: /\bLos Campos\b/, car: /\bLa Caridad\b/, his: /\bHispano\b/, boa: /\bBoal\b/, cas: /\bCastros\b/, mar: /\bMarino\b(?! de Luanco)/, rai: /\bRa[ií]ces\b/, bel: /\bBelmonte\b/, esp: /\bLa Espina\b/, bar: /\bBarcia\b/ };
-export function titulares(lista, antes = [], tope = 20) {
-  const o = new Map(antes.map(n => [n.u, n]));
+// En las demás categorías, el nombre corto sin la letra del filial, o como los llaman allí
+const APODO = { cov: 'Cova|Covadonga', gij: 'Indus|Gijón Industrial', avs: 'Stadium', eur: 'Europa', uni: 'Uni|Universidad', pto: 'Puerto de Vega|Puerto Vega' }, pelado = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const nombres = equipos => equipos ? Object.fromEntries(Object.entries(equipos).map(([i, e]) => { const r = new RegExp(`(?<![A-Za-z])(${pelado(APODO[i] || e.c.replace(/ B$/, '')).replace(/[’']/g, '.')})(?![A-Za-z])`); return [i, { test: t => r.test(pelado(t)) }]; })) : NOMBRE;
+export function titulares(lista, antes = [], equipos = null, tope = 20) {
+  const o = new Map(antes.map(n => [n.u, n])), NOM = nombres(equipos);
   for (const p of lista) {
     const t = texto(p.title?.rendered ?? p.title ?? ''), f = (p.date || '').slice(0, 10); if (!t || !/^\d{4}-\d\d-\d\d$/.test(f) || !/^https:\/\/www\.futbolasturiano\.es\//.test(p.link || '') || /^Sanciones\b/i.test(t)) continue;
-    const e = Object.keys(NOMBRE).filter(i => NOMBRE[i].test(t)); if (!e.length && !/^(Horarios|Partidos|Calendario|Aplazad|Suspendid)/i.test(t)) continue;
+    const e = Object.keys(NOM).filter(i => NOM[i].test(t)); if (!e.length && !/^(Horarios|Partidos|Calendario|Aplazad|Suspendid)/i.test(t) && !(equipos && /\b(Tercera RFEF|Primera AF|Segunda AF)\b/.test(t))) continue;
     o.set(p.link, { f, t, u: p.link, e });
   }
   return [...o.values()].sort((a, b) => a.f < b.f ? 1 : a.f > b.f ? -1 : 0).slice(0, tope);

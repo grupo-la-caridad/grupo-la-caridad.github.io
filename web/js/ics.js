@@ -13,13 +13,13 @@ function parte(l) {
   o.push(s); return o.join('\r\n');
 }
 // partidos: [{ id, j, f, h, a, b, x, y, provisional }]
-export function ics(nombre, partidos, { nom, campo, sello, web = '' }) {
+export function ics(nombre, partidos, { nom, campo, sello, web = '', liga = '' }) {
   const l = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Grupo de La Caridad//ES', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', `X-WR-CALNAME:${limpia(nombre)}`, 'X-WR-TIMEZONE:Europe/Madrid', 'REFRESH-INTERVAL;VALUE=DURATION:PT12H', 'X-PUBLISHED-TTL:PT12H'];
   for (const p of partidos) {
     const j = p.x != null, titulo = j ? `${nom(p.a)} ${p.x}–${p.y} ${nom(p.b)}` : `${nom(p.a)} – ${nom(p.b)}`, dia = p.f.replace(/-/g, ''), sig = new Date(Date.UTC(...p.f.split('-').map((v, k) => k === 1 ? v - 1 : k === 2 ? +v + 1 : +v))).toISOString().slice(0, 10).replace(/-/g, '');
     l.push('BEGIN:VEVENT', `UID:${p.id}@grupo-la-caridad`, `DTSTAMP:${sello}`,
       ...(p.provisional ? [`DTSTART;VALUE=DATE:${dia}`, `DTEND;VALUE=DATE:${sig}`] : [`DTSTART:${utc(p.f, p.h)}`, `DTEND:${utc(p.f, p.h, 110)}`]),
-      `SUMMARY:${limpia(titulo)}`, `LOCATION:${limpia(campo(p.a))}`, `DESCRIPTION:${limpia(`Jornada ${p.j}.${p.provisional ? ' Hora por confirmar.' : ''}${web ? `\n${web}#partido-${p.id}` : ''}`)}`, ...(web ? [`URL:${web}#partido-${p.id}`] : []), 'TRANSP:TRANSPARENT', 'END:VEVENT');
+      `SUMMARY:${limpia(titulo)}`, `LOCATION:${limpia(campo(p.a))}`, `DESCRIPTION:${limpia(`Jornada ${p.j}.${p.provisional ? ' Hora por confirmar.' : ''}${web ? `\n${web}${liga}#partido-${p.id}` : ''}`)}`, ...(web ? [`URL:${web}${liga}#partido-${p.id}`] : []), 'TRANSP:TRANSPARENT', 'END:VEVENT');
   }
   l.push('END:VCALENDAR', ''); return l.map(parte).join('\r\n');
 }

@@ -44,3 +44,10 @@ test('si desaparecen muchos resultados de golpe no se toca nada', () => {
 test('la tabla calculada aquí se compara con la publicada', () => {
   const T = N.tabla(partidos, ids), O = Object.fromEntries(T.map(r => [r.id, { ...r }])); assert.deepEqual(L.compara(T, O), []); O.car.pts -= 3; assert.deepEqual(L.compara(T, O), ['car']); assert.equal(L.compara(T, null), null);
 });
+
+test('si el comunicado se equivoca de jornada, manda la fecha', () => {
+  const j = L.porFecha([{ j: 4, f: '2026-10-04' }, { j: 5, f: '2026-10-11' }, { j: 5, f: '2026-10-11' }, { j: 5, f: '2026-11-01' }, { j: 6, f: '2026-10-18' }]);
+  assert.equal(j(4, 'Primera AsturFútbol – JORNADA:4 (11-10-2026)'), 5); assert.equal(j(5, 'JORNADA:5 (11-10-26)'), 5); assert.equal(j(5, 'JORNADA:5 (18-10-2026)'), 6); assert.equal(j(4, 'JORNADA:4 (25-12-2026)'), 4); assert.equal(j(4, 'JORNADA:4'), 4);
+  const t = '<p>Primera AsturFútbol – Temporada: 2026-2027 – JORNADA:1 (20-09-2026)</p><p>I.- JUGADORES</p><p>1.- AMONESTACIÓN</p><p>PÉREZ PÉREZ, JUAN (C.D. Uno «A»)</p>', E = { uno: { c: 'Uno', largo: 'CD Uno', campo: '', slug: 'uno' } };
+  assert.equal(L.sanciones(t, E).length, 0); assert.equal(L.sanciones(t, E, /PRIMERA/)[0][0], 1); assert.equal(L.sanciones(t, E, /PRIMERA/, () => 2)[0][0], 2);
+});

@@ -1,6 +1,6 @@
 # Grupo de La Caridad
 
-Web con los resultados, la clasificación, las estadísticas y las previsiones de la **Tercera Asturfútbol, Grupo 3** (temporada 2026/27), el grupo de La Caridad CF.
+Web con los resultados, la clasificación, las estadísticas y las previsiones de la **Tercera Asturfútbol, Grupo 3** (temporada 2026/27), el grupo de La Caridad CF. Con el botón de arriba a la izquierda se cambia a otras tres categorías, que tienen lo mismo: Tercera Federación (Grupo 2), Primera Asturfútbol y Segunda Asturfútbol (Grupo 1).
 
 **https://grupo-la-caridad.github.io/**
 
@@ -9,7 +9,7 @@ Web con los resultados, la clasificación, las estadísticas y las previsiones d
 ## Qué tiene
 
 - **Inicio**: el próximo partido, la clasificación, la jornada y los titulares. Se puede poner cualquier otro equipo en la portada.
-- **Partidos**: las treinta jornadas, con el pronóstico de los que faltan y lo más llamativo de los jugados. Cada partido tiene su ficha, con la previa, el once probable y el pronóstico si está por jugar, y con el minuto a minuto y las alineaciones si ya se ha jugado, y se puede compartir como imagen.
+- **Partidos**: todas las jornadas, con el pronóstico de los que faltan y lo más llamativo de los jugados. Cada partido tiene su ficha, con la previa, el once probable y el pronóstico si está por jugar, y con el minuto a minuto y las alineaciones si ya se ha jugado, y se puede compartir como imagen.
 - **Tabla**: total, en casa, fuera y últimas cinco, con los cinco últimos resultados de cada equipo por colores, y la evolución por jornadas.
 - **Estadísticas**: goles de cada equipo, las listas de jugadores (goles, tarjetas, minutos, minutos por gol y goles saliendo del banquillo) y las rachas más largas partido a partido.
 - **Previsión**: cómo puede acabar la liga, a quién animar esta jornada, qué pasaría si… y un cara a cara.
@@ -23,11 +23,11 @@ Web con los resultados, la clasificación, las estadísticas y las previsiones d
 
 La lanza `.github/workflows/reloj.yml`: cada media hora mientras falte el resultado de un partido que ya ha acabado, cada dos horas en día de partido y cada tres el resto del tiempo, menos de madrugada (`herramientas/reloj.mjs`). No se usa el horario de GitHub porque en un repositorio nuevo se salta la mayoría de las horas: cada vuelta del reloj espera media hora, mira si toca y deja en marcha la siguiente. La espera la pone GitHub, sin gastar máquina: en *Settings → Environments → media-hora* tiene que estar marcado *Wait timer* con 30 minutos. Si el reloj se para, lo vuelve a arrancar cualquier publicación.
 
-Hay tres webs de origen. A las dos primeras, cada pasada les hace nueve o diez consultas en total, con pausas y diciendo quién pregunta:
+Hay tres webs de origen. A las dos primeras, cada pasada les hace nueve o diez consultas en total por categoría, con pausas y diciendo quién pregunta:
 
 - [futbolasturiano.es](https://www.futbolasturiano.es/): resultados, calendario, campos, sanciones y titulares. La clasificación se recalcula partido a partido y se compara con la que publica.
-- [La Mina del Fútbol](https://www.laminadelfutbol.es/3rffpa/g3), con su permiso: los goleadores, y los resultados y horarios para comprobar los de la otra. Si un marcador o una hora sale antes allí, se coge de allí. De La Mina no se lee nada más, los resultados son una sola petición y la lista de goleadores, que cambia los miércoles, solo se mira entre semana.
-- [asturfutbol.es](https://www.asturfutbol.es/), la federación, con su permiso: el día y la hora de los próximos partidos, que salen allí antes que en ningún sitio, y las actas, de las que salen los goles con su minuto, los cambios, las tarjetas y las alineaciones. Cada acta se lee una vez, con diez segundos entre una y otra y con un tope de treinta en cada pasada. El marcador no se coge de allí: los goles del acta tienen que cuadrar con el que ya hay y, si no, no se enseñan.
+- [La Mina del Fútbol](https://www.laminadelfutbol.es/3rffpa/g3), con su permiso: solo para el Grupo 3, los goleadores, y los resultados y horarios para comprobar los de la otra. En las demás categorías, los goleadores se cuentan de las actas. Si un marcador o una hora sale antes allí, se coge de allí. De La Mina no se lee nada más, los resultados son una sola petición y la lista de goleadores, que cambia los miércoles, solo se mira entre semana.
+- [asturfutbol.es](https://www.asturfutbol.es/), la federación, con su permiso: el día y la hora de los próximos partidos, que salen allí antes que en ningún sitio, y las actas, de las que salen los goles con su minuto, los cambios, las tarjetas y las alineaciones. Cada acta se lee una vez, con diez segundos entre una y otra y con un tope de nueve por categoría en cada pasada. El marcador no se coge de allí: los goles del acta tienen que cuadrar con el que ya hay y, si no, no se enseñan.
 
 Los horarios se miran cada dos horas o más, solo los de las jornadas cercanas.
 
@@ -46,7 +46,7 @@ Sin dependencias: HTML, CSS y JavaScript a pelo, y Node 22 para preparar los dat
 | Carpeta | Qué hay |
 | --- | --- |
 | `web/` | La web: `js/nucleo.js` son las cuentas, `js/liga.js` junta los datos, `js/paginas/` es cada página |
-| `datos/` | Equipos, partidos, lo que cambia con La Mina, los horarios de la federación, lo confirmado a mano, tarjetas contadas por equipo, titulares y previsiones |
+| `datos/` | Lo del Grupo 3 y, en una carpeta cada una, las demás categorías: equipos, partidos, lo que cambia con La Mina, los horarios de la federación, lo confirmado a mano, tarjetas contadas por equipo y previsiones |
 | `herramientas/` | Buscar datos, calcular previsiones, preparar la web y las vistas previas |
 | `pruebas/` | Pruebas de la lectura de datos y de las cuentas, con dos webs de origen de mentira |
 
@@ -69,12 +69,13 @@ Si llevas un club y prefieres que no salga el vuestro, abre una incidencia y se 
 
 En este repositorio no hay nombres de jugadores.
 
-- **Tarjetas**: en el repositorio se guardan contadas por equipo (`datos/tarjetas.json`). Las de cada jugador, con su nombre, van en `datos/castigos.json`, que no se guarda aquí, solo en la web publicada. Salen de los comunicados de sanciones que publica futbolasturiano.es.
+- **Tarjetas**: en el repositorio se guardan contadas por equipo (`datos/tarjetas.json`). Las de cada jugador, con su nombre, van en `datos/castigos.json`, que no se guarda aquí, solo en la web publicada. Lo mismo en la carpeta de cada categoría. Salen de los comunicados de sanciones que publica futbolasturiano.es.
 - **Actas**: van en `datos/actas.json`, que tampoco se guarda aquí, solo en la web publicada. Llevan los nombres de quienes jugaron, marcaron o vieron una tarjeta. De ellas salen la plantilla de cada equipo y la página de cada jugador (`#jugador-<número de ficha>`), con sus convocatorias, minutos, goles y tarjetas: las cuentas las hace `web/js/jugadores.js`.
+- **Titulares**: van en `datos/noticias.json`, que tampoco se guarda aquí, porque muchos nombran a algún jugador.
 - **Goleadores**: la web los enseña con el nombre que les pone La Mina del Fútbol. La lista va en la web publicada y no se guarda aquí (`datos/goleadores.json` está en `.gitignore`), para que quien pida a La Mina que lo quite desaparezca también de esta web, sin dejar rastro en el historial.
 
 ## Créditos
 
-Datos de [futbolasturiano.es](https://www.futbolasturiano.es/). Goleadores de [La Mina del Fútbol](https://www.laminadelfutbol.es/). Colores de las camisetas según [Football Kit Archive](https://www.footballkitarchive.com/) y Wikipedia. Mapa de [OpenStreetMap](https://www.openstreetmap.org/copyright) y rutas de [OSRM](https://project-osrm.org/). Tipografía [Archivo](https://github.com/Omnibus-Type/Archivo), con licencia OFL.
+Datos de [futbolasturiano.es](https://www.futbolasturiano.es/). Goleadores de [La Mina del Fútbol](https://www.laminadelfutbol.es/). Colores de las camisetas según [Football Kit Archive](https://www.footballkitarchive.com/), Wikipedia y las fichas de los clubes en la [federación](https://www.asturfutbol.es/). Mapa de [OpenStreetMap](https://www.openstreetmap.org/copyright) y rutas de [OSRM](https://project-osrm.org/). Tipografía [Archivo](https://github.com/Omnibus-Type/Archivo), con licencia OFL.
 
 Web de aficionado, sin relación con la federación ni con los clubes.

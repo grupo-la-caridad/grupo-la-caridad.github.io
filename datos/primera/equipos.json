@@ -1,0 +1,22 @@
+{
+ "tin": {"n": "CD Tineo", "c": "Tineo", "campo": "Municipal de Tineo", "lugar": "Tineo", "slug": "cd-tineo", "fid": 15136, "xy": [-6.4037, 43.3371]},
+ "tui": {"n": "CD Tuilla", "c": "Tuilla", "campo": "El Candín", "lugar": "Tuilla, Langreo", "slug": "cd-tuilla", "fid": 443, "xy": [-5.6439, 43.3264]},
+ "eur": {"n": "Europa de Nava", "c": "Europa de Nava", "campo": "Municipal de Nava", "lugar": "Nava", "slug": "europa-de-nava", "fid": 15129, "xy": [-5.5102, 43.3595], "otros": ["Europa"]},
+ "fre": {"n": "CF La Fresneda", "c": "La Fresneda", "campo": "Alcúcar", "lugar": "La Fresneda, Siero", "slug": "la-fresneda-cf", "fid": 499, "xy": [-5.7883, 43.4127], "otros": ["La Fresneda CF"]},
+ "pum": {"n": "Pumarín CF", "c": "Pumarín", "campo": "Luis Oliver", "lugar": "Oviedo", "slug": "pumarin-cf", "fid": 15130, "xy": [-5.8361, 43.3788]},
+ "avb": {"n": "Real Avilés ‘B’", "c": "Real Avilés B", "campo": "La Toba", "lugar": "Avilés", "slug": "real-aviles-industrial-b", "fid": 15134, "xy": [-5.9188, 43.548], "otros": ["Real Avilés Industrial ‘B’", "Real Avilés Industrial"]},
+ "len": {"n": "SD Lenense", "c": "Lenense", "campo": "El Sotón", "lugar": "Pola de Lena", "slug": "sd-lenense", "fid": 452, "xy": [-5.8228, 43.1491]},
+ "roc": {"n": "TSK Roces", "c": "Roces", "campo": "Covadonga", "lugar": "Roces, Gijón", "slug": "tsk-roces", "fid": 451, "xy": [-5.6779, 43.5169]},
+ "val": {"n": "CD Vallobín", "c": "Vallobín", "campo": "Vallobín", "lugar": "Oviedo", "slug": "cd-vallobin", "fid": 489, "xy": [-5.8652, 43.3719]},
+ "can": {"n": "Candás CF", "c": "Candás", "campo": "La Mata", "lugar": "Candás", "slug": "candas-cf", "fid": 485, "xy": [-5.7756, 43.5887]},
+ "nal": {"n": "Nalón CF", "c": "Nalón", "campo": "La Fumea", "lugar": "Olloniego, Oviedo", "slug": "nalon-cf", "fid": 15135, "xy": [-5.8272, 43.3]},
+ "nav": {"n": "Navarro CF", "c": "Navarro", "campo": "Tabiella", "lugar": "Navarro, Avilés", "slug": "navarro-cf", "fid": 488, "xy": [-5.8932, 43.5736]},
+ "spc": {"n": "Sporting de Gijón ‘C’", "c": "Sporting C", "campo": "Mareo", "lugar": "Gijón", "slug": "sporting-c", "fid": 466, "xy": [-5.6811, 43.4977], "otros": ["Real Sporting ‘C’", "Sporting ‘C’"]},
+ "tit": {"n": "Real Titánico", "c": "Titánico", "campo": "Las Tolvas", "lugar": "Pola de Laviana", "slug": "real-titanico", "fid": 450, "xy": [-5.5675, 43.252]},
+ "scl": {"n": "UD San Claudio", "c": "San Claudio", "campo": "José Ramón Suárez", "lugar": "San Claudio, Oviedo", "slug": "ud-san-claudio", "fid": 15133, "xy": [-5.9231, 43.3555]},
+ "uni": {"n": "Universidad de Oviedo", "c": "Universidad", "campo": "Estadio Universitario", "lugar": "Oviedo", "slug": "cd-universidad-de-oviedo", "fid": 487, "xy": [-5.853, 43.3549], "otros": ["CD Universidad de Oviedo"], "fem": 1},
+ "hia": {"n": "Club Hispano", "c": "Hispano", "campo": "Ferrota", "lugar": "Piedras Blancas, Castrillón", "slug": "hispano", "fid": 15131, "xy": [-5.9775, 43.5572], "otros": ["Hispano"]},
+ "pto": {"n": "Puerto de Vega CF", "c": "Puerto de Vega", "campo": "El Campón", "lugar": "Puerto de Vega, Navia", "slug": "puerto-vega-cf", "fid": 498, "xy": [-6.6363, 43.5604], "otros": ["Puerto Vega CF"]},
+ "rib": {"n": "Ribadesella CF", "c": "Ribadesella", "campo": "Oreyana", "lugar": "Ribadesella", "slug": "ribadesella-cf", "fid": 15132, "xy": [-5.0462, 43.4571]},
+ "vds": {"n": "Valdesoto CF", "c": "Valdesoto", "campo": "Villarea", "lugar": "Valdesoto, Siero", "slug": "valdesoto-cf", "fid": 486, "xy": [-5.6656, 43.3578]}
+}
