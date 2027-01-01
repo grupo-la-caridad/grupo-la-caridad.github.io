@@ -20,7 +20,14 @@
 <link rel="icon" href="img/icono-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="img/app-180.png?3">
 <meta name="apple-mobile-web-app-title" content="La Caridad">
-<script>window.PRONTO = fetch('datos/liga.json', { cache: 'no-cache' }).catch(() => null) // los datos, cuanto antes y siempre los últimos</script>
+<script>{ // qué categoría se ve: la de la dirección o, si se abre la web sin más, la última que se eligió. Y sus datos, cuanto antes y siempre los últimos
+  const K = 'grupo-caridad:liga', u = new URLSearchParams(location.search).get('liga'); let c = u;
+  try { if (u) localStorage.setItem(K, u); else if (!location.hash) c = localStorage.getItem(K); } catch { /* sin almacenamiento */ }
+  window.CUAL = /^[a-z]+$/.test(c || '') ? c : 'g3';
+  const pide = d => fetch(`datos/${d}liga.json`, { cache: 'no-cache' }).catch(() => null), otra = window.CUAL !== 'g3';
+  window.PRONTO = otra ? pide(`${window.CUAL}/`).then(r => { if (r?.status !== 404) return r; window.CUAL = 'g3'; return pide(''); }) : pide(''); // si ya no existe, la de siempre
+  if ((u || null) !== (otra ? c : null)) history.replaceState(history.state, '', `./${otra ? `?liga=${c}` : ''}${location.hash}`);
+}</script>
 <!--/web-->
 <link rel="preload" href="fuentes/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/web.css">
@@ -32,10 +39,12 @@
 <body>
 <div id="simbolos"></div>
 <div class="marco cabecera"><div class="ancho">
+  <button id="cual" type="button" popovertarget="cuales" aria-label="Cambiar de categoría" hidden></button>
   <nav id="nav" aria-label="Principal"></nav>
   <a class="icono" id="lupa" href="#buscar" data-nav="buscar" aria-label="Buscar"></a>
   <button class="icono" id="tema" type="button"></button>
 </div></div>
+<nav id="cuales" popover aria-label="Categorías"></nav>
 <main id="vista"><noscript><p style="padding:24px">Esta web necesita JavaScript para mostrar los datos.</p></noscript></main>
 <footer class="fin"><div class="ancho">
   <p><span id="cuando"></span></p>

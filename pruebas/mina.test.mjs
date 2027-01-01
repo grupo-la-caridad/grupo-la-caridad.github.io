@@ -75,7 +75,7 @@ test('quien se da de baja en La Mina desaparece también de aquí', () => {
   const l = filasDe(jugadores()), G = M.goleadores(l, EQ, marcados), [quien] = G.car[0], H = M.goleadores(l.filter(([t]) => !(t[0] === quien && t[1] === EQUIPO.car)), EQ, marcados, G); assert.ok(!H.car.some(x => x[0] === quien)); assert.equal(H.tap.length, G.tap.length);
 });
 test('lo aclarado se escribe de una de estas tres maneras', () => { for (const t of leeJson('aclarado.json', [])) assert.match(t, /^\d{1,2}-[a-z]{3}-[a-z]{3}( \d{1,2}-\d{1,2}| \d{4}-\d\d-\d\d \d\d:\d\d)?$/); });
-test('la lista de goleadores no se guarda en el repositorio', () => { assert.match(fs.readFileSync(ruta('.gitignore'), 'utf8'), /^datos\/goleadores\.json$/m); });
+test('la lista de goleadores no se guarda en el repositorio', () => { assert.match(fs.readFileSync(ruta('.gitignore'), 'utf8'), /^datos\/\*\*\/goleadores\.json$/m); });
 test('la tabla de goleadores se lee entera de la página, y solo nombre, equipo y goles', { skip: busca() ? false : 'no hay Chrome' }, async () => {
   const js = jugadores(), t = await M.pideGoleadores(), con = js.filter(j => j[2]); assert.equal(t.hasta, 13); assert.equal(t.filas.length, con.length); assert.ok(js.length > 50, 'hay que pedir más filas');
   assert.deepEqual(t.filas[0], [[con[0][0], EQUIPO[con[0][1]]], con[0][2]]); assert.deepEqual(M.goleadores(t.filas, EQ, marcados), M.goleadores(filasDe(js), EQ, marcados)); assert.ok(t.json[0].endsWith('/jugadores.json'));

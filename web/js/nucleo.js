@@ -156,7 +156,7 @@ export const signo = p => p.x > p.y ? '1' : p.x < p.y ? '2' : 'X';
 
 /* ---------- Simulación del resto de la liga ---------- */
 function azar(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-export function simular({ partidos, ids, modelo, n = 10000, semilla = 2026, fijos = {}, foco = 'car', prox = null }) {
+export function simular({ partidos, ids, modelo, n = 10000, semilla = 2026, fijos = {}, foco = ids[0], prox = null }) {
   const N = ids.length, ix = Object.fromEntries(ids.map((t, i) => [t, i])), r = azar(semilla), fi = ix[foco];
   const bp = new Int16Array(N), bf = new Int16Array(N), bc = new Int16Array(N), hx = new Int8Array(N * N).fill(-1), hy = new Int8Array(N * N).fill(-1);
   const pen = [];
@@ -221,7 +221,7 @@ export function simular({ partidos, ids, modelo, n = 10000, semilla = 2026, fijo
 // Cuánto cambian las opciones de `foco` de acabar entre los `corte` primeros según termine cada partido de `mira`.
 // Cada final de liga se juega una sola vez; después se cambia el signo de un partido y se vuelve a mirar la tabla.
 // Al comparar siempre sobre la misma liga, la diferencia se debe a ese partido y no al azar del sorteo.
-export function palancas({ partidos, ids, modelo, mira = [], n = 10000, semilla = 2026, foco = 'car', corte = 5 }) {
+export function palancas({ partidos, ids, modelo, mira = [], n = 10000, semilla = 2026, foco, corte = 5 }) {
   const N = ids.length, ix = Object.fromEntries(ids.map((t, i) => [t, i])), r = azar(semilla), fi = ix[foco], SG = ['1', 'X', '2'];
   const bp = new Int16Array(N), bf = new Int16Array(N), bc = new Int16Array(N), hx = new Int8Array(N * N).fill(-1), hy = new Int8Array(N * N).fill(-1), pen = [];
   const saco = (G, f) => { const C = [], V = []; let s = 0; for (let k = 0; k < K * K; k++) { const i = k / K | 0, j = k % K; if ((f === '1' && i <= j) || (f === '2' && i >= j) || (f === 'X' && i !== j) || G[k] < 1e-7) continue; s += G[k]; C.push(s); V.push(k); } return { C: Float64Array.from(C, v => v / s), V: Uint16Array.from(V) }; };

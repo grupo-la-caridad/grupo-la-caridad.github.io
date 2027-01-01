@@ -1,24 +1,28 @@
 // La liga: junta los datos, calcula clasificación, rachas y pronósticos, y los deja listos para las páginas.
 import * as N from './nucleo.js';
-import { KM, MINUTOS, COORD } from './viajes.js';
+import * as V from './viajes.js';
+import { LIGAS } from './ligas.js';
 
-export { N, KM, MINUTOS, COORD };
+export { N, LIGAS };
 export const S = {}; // todo lo calculado
 export let EQUIPOS = {}, IDS = [];
-export const CASA = 'car'; // el equipo de la web: La Caridad
-const LS = 'grupo-caridad:';
-export const lee = (k, d) => { try { return JSON.parse(localStorage.getItem(LS + k)) ?? d; } catch { return d; } };
-export const guarda = (k, v) => { try { localStorage.setItem(LS + k, JSON.stringify(v)); } catch { /* sin almacenamiento local */ } };
+// La categoría que se ve (la elige index.html), el equipo de su portada y los viajes en coche entre sus campos, si se saben
+export let LIGA = LIGAS[globalThis.CUAL] || LIGAS.g3, CASA = LIGA.casa, KM = null, MINUTOS = null, COORD = null, MINA = '';
+export const FEDERACION = j => `https://www.asturfutbol.es/pnfg/NPcd/NFG_CmpJornada?cod_primaria=1000120&CodCompeticion=${LIGA.fed[0]}&CodGrupo=${LIGA.fed[1]}&CodTemporada=22&Sch_Codigo_Delegacion=1&CodJornada=${j}`;
+// Lo que elige el visitante se guarda en su dispositivo. El equipo de la portada y la quiniela son de cada categoría
+const DE_CADA = ['equipo', 'quiniela', 'sim'], clave = k => `grupo-caridad:${DE_CADA.includes(k) && LIGA !== LIGAS.g3 ? `${LIGA.id}:` : ''}${k}`;
+export const lee = (k, d) => { try { return JSON.parse(localStorage.getItem(clave(k))) ?? d; } catch { return d; } };
+export const guarda = (k, v) => { try { localStorage.setItem(clave(k), JSON.stringify(v)); } catch { /* sin almacenamiento local */ } };
 
 /* ---------- nombres ---------- */
-const ART = /^(La|Los|Las|El) /;
+const ART = /^(La|Los|Las|El) |^L’/, fem = i => EQUIPOS[i].fem; // «la Universidad»
 export const nom = i => EQUIPOS[i].c, largo = i => EQUIPOS[i].n;
 export const nomT = i => nom(i).replace(/ (?=\S$)/, '\u00a0'); // «Barcia B» no se parte en dos líneas
-export const al = i => ART.test(nom(i)) ? `a ${nomT(i)}` : `al ${nomT(i)}`;
-export const el = i => ART.test(nom(i)) ? nomT(i) : `el ${nomT(i)}`;
-export const del = i => ART.test(nom(i)) ? `de ${nomT(i)}` : `del ${nomT(i)}`;
+export const al = i => ART.test(nom(i)) ? `a ${nomT(i)}` : `${fem(i) ? 'a la' : 'al'} ${nomT(i)}`;
+export const el = i => ART.test(nom(i)) ? nomT(i) : `${fem(i) ? 'la' : 'el'} ${nomT(i)}`;
+export const del = i => `${delC(i)} ${nomT(i)}`;
 export const campo = i => EQUIPOS[i].juega || (EQUIPOS[i].campo === EQUIPOS[i].lugar ? `Campo de ${EQUIPOS[i].campo}` : `${EQUIPOS[i].campo}, ${EQUIPOS[i].lugar}`);
-export const delC = i => ART.test(nom(i)) ? 'de' : 'del'; // «de La Caridad», «del Tapia»
+export const delC = i => ART.test(nom(i)) ? 'de' : fem(i) ? 'de la' : 'del'; // «de La Caridad», «del Tapia»
 export const lista = l => l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} ${/^h?[ií](?![aeiouáéíóú])/i.test(l[l.length - 1]) ? 'e' : 'y'} ${l[l.length - 1]}`; // «Tapia e Hispano»
 export const plural = (n, a, b) => `${n} ${n === 1 ? a : b}`;
 
@@ -43,18 +47,21 @@ export function alDia() {
 /* ---------- números ---------- */
 export const n1 = v => v.toFixed(1).replace('.', ',');
 export const pc = v => { const p = v * 100; return `${p > 0 && p < 1 ? '<\u202f1' : p > 99 && p < 100 ? '>\u202f99' : Math.round(p)}\u00a0%`; };
-const ORD = ['', 'primero', 'segundo', 'tercero', 'cuarto', 'quinto', 'sexto', 'séptimo', 'octavo', 'noveno', 'décimo', 'undécimo', 'duodécimo', 'decimotercero', 'decimocuarto', 'decimoquinto', 'decimosexto'];
+const ORD = ['', 'primero', 'segundo', 'tercero', 'cuarto', 'quinto', 'sexto', 'séptimo', 'octavo', 'noveno', 'décimo', 'undécimo', 'duodécimo', 'decimotercero', 'decimocuarto', 'decimoquinto', 'decimosexto', 'decimoséptimo', 'decimoctavo', 'decimonoveno', 'vigésimo'];
 export const puesto = n => ORD[n];
-export const NUM = ['cero', 'un', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce'];
+export const NUM = ['cero', 'un', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce', 'trece', 'catorce', 'quince', 'dieciséis', 'diecisiete', 'dieciocho', 'diecinueve', 'veinte'];
 
 /* ---------- carga y cálculo ---------- */
 let DATOS = null, extra = { resultados: {}, horarios: {} };
 export const idP = (j, a, b) => `${j}-${a}-${b}`;
 const entero = v => Number.isInteger(v) && v >= 0 && v < 60;
-export function pon(datos, mas) { DATOS = datos; EQUIPOS = datos.equipos; IDS = Object.keys(EQUIPOS); if (mas) extra = { ...extra, ...mas }; recalcula(); }
+export function pon(datos, mas) {
+  DATOS = datos; EQUIPOS = datos.equipos; IDS = Object.keys(EQUIPOS); LIGA = LIGAS[datos.liga] || LIGAS.g3; CASA = LIGA.casa; MINA = `https://www.laminadelfutbol.es/${LIGA.mina || ''}`;
+  const v = datos.viajes || (LIGA === LIGAS.g3 ? V : {}); KM = v.KM || null; MINUTOS = v.MINUTOS || null; COORD = Object.fromEntries(IDS.map(i => [i, EQUIPOS[i].xy]));
+  if (mas) extra = { ...extra, ...mas }; recalcula();
+}
 export function sigue(i) { if (!EQUIPOS[i]) return; S.yo = i; guarda('equipo', i); recalcula(); }
 export function recalcula() {
-  S.yo = EQUIPOS[S.yo] ? S.yo : EQUIPOS[lee('equipo', CASA)] ? lee('equipo', CASA) : CASA;
   const mina = DATOS.mina || {}, fed = DATOS.federacion || {};
   S.partidos = DATOS.partidos.map(([j, f, h, a, x, y, b]) => {
     const id = idP(j, a, b), p = { id, j, f, h, a, b, x, y }, r = extra.resultados[id], t = extra.horarios[id];
@@ -65,20 +72,21 @@ export function recalcula() {
     if (t && /^\d{4}-\d\d-\d\d$/.test(t.f || '')) p.f = t.f; if (t && /^\d\d:\d\d$/.test(t.h || '')) p.h = t.h;
     if (r && entero(r.x) && entero(r.y)) { p.x = r.x; p.y = r.y; } return p;
   });
-  S.porId = Object.fromEntries(S.partidos.map(p => [p.id, p])); S.noticias = DATOS.noticias || []; S.tiempo = DATOS.tiempo; S.tarjetas = DATOS.tarjetas; S.hecho = DATOS.hecho || {}; S.oficiales = DATOS.oficiales || {}; S.previas = DATOS.previas || [];
-  const js = S.partidos.filter(N.jugado); S.jug = Math.max(1, ...js.map(p => p.j));
-  // La última jornada con más de la mitad de los partidos jugados: la que se enseña como «última»
-  S.ult = Math.max(1, ...Array.from({ length: 30 }, (_, k) => k + 1).filter(j => js.filter(p => p.j === j).length > 3));
-  S.tabla = N.tabla(S.partidos, IDS); S.fila = Object.fromEntries(S.tabla.map(r => [r.id, r]));
+  S.porId = Object.fromEntries(S.partidos.map(p => [p.id, p])); S.noticias = DATOS.noticias || []; S.tiempo = DATOS.tiempo; S.tarjetas = DATOS.tarjetas; S.hecho = DATOS.hecho || {}; S.oficiales = DATOS.oficiales || {}; S.previas = DATOS.previas || []; S.ligas = DATOS.ligas || [LIGA.id];
+  const js = S.partidos.filter(N.jugado); S.jug = Math.max(1, ...js.map(p => p.j)); S.fin = Math.max(...S.partidos.map(p => p.j)); // la última de la temporada
+  // La última jornada con la mitad de los partidos jugados: la que se enseña como «última»
+  S.ult = Math.max(1, ...Array.from({ length: S.fin }, (_, k) => k + 1).filter(j => js.filter(p => p.j === j).length >= IDS.length / 4));
+  S.tabla = N.tabla(S.partidos, IDS); S.yo = [S.yo, lee('equipo', null), CASA].find(i => EQUIPOS[i]) || S.tabla[0].id; S.fila = Object.fromEntries(S.tabla.map(r => [r.id, r]));
   // Las tarjetas de cada jugador: { n nombre, e equipo, am amarillas, ex expulsiones, pend partidos de sanción, aper si está a una amarilla }
   S.castigos = IDS.flatMap(e => (DATOS.castigos?.[e] || []).map(([n, am, ex, pend, aper]) => ({ n, e, am, ex, pend, aper }))).sort((a, b) => b.am + b.ex - a.am - a.ex || b.ex - a.ex || S.fila[a.e].pos - S.fila[b.e].pos || a.n.localeCompare(b.n, 'es'));
   S.conActa = new Set(DATOS.conActa || []);
   // Los goleadores, de más a menos; los empatados comparten puesto
-  S.marcanHasta = DATOS.goleadores?.hasta || null; S.marcan = IDS.flatMap(e => (DATOS.goleadores?.equipos[e] || []).map(([n, g]) => ({ n, g, e }))).sort((a, b) => b.g - a.g || S.fila[a.e].pos - S.fila[b.e].pos || a.n.localeCompare(b.n, 'es'));
+  // Los goleadores son de La Mina o, donde no se lee, de las actas
+  S.deActas = !LIGA.mina; S.marcanHasta = DATOS.goleadores?.hasta || null; S.marcan = IDS.flatMap(e => (DATOS.goleadores?.equipos[e] || []).map(([n, g]) => ({ n, g, e }))).sort((a, b) => b.g - a.g || S.fila[a.e].pos - S.fila[b.e].pos || a.n.localeCompare(b.n, 'es'));
   S.marcan.forEach((x, k, l) => { x.pos = k && l[k - 1].g === x.g ? l[k - 1].pos : k + 1; });
   S.evo = N.evolucion(S.partidos, IDS, S.jug); S.hist = Object.fromEntries(IDS.map(i => [i, N.historial(S.partidos, i)]));
   S.modelo = N.ajustar(S.partidos, IDS);
-  S.prox = proximos(S.yo)[0] || null; S.jSig = S.prox?.j ?? Math.min(30, S.jug + 1);
+  S.prox = proximos(S.yo)[0] || null; S.jSig = S.prox?.j ?? Math.min(S.fin, S.jug + 1);
   S.pron_ = {}; S.ant_ = null; S.sor_ = null; S.sim_ = null; S.pal_ = {}; S.version = (S.version || 0) + 1;
 }
 export const suyos = i => S.partidos.filter(p => p.a === i || p.b === i);
@@ -90,9 +98,9 @@ export function bajasDe(i, p) {
   return { antes: l.slice(0, n), fuera: c.filter(x => x.pend > n), justos: n ? [] : c.filter(x => x.aper && !x.pend) };
 }
 export const jornada = j => N.orden(S.partidos.filter(p => p.j === j));
-// Mientras no hay horarios, la web de origen pone los ocho partidos a las 12:00 del mismo día: esa hora no vale como dato,
+// Mientras no hay horarios, la web de origen pone todos los partidos a las 12:00 del mismo día: esa hora no vale como dato,
 // salvo que la federación o La Mina del Fútbol ya tengan la buena (`ok`).
-export const provisional = p => p.h === '12:00' && !p.ok && !N.jugado(p) && (p.sin || jornada(p.j).filter(o => o.relleno || (o.h === '12:00' && o.f === p.f)).length > 5);
+export const provisional = p => p.h === '12:00' && !p.ok && !N.jugado(p) && (p.sin || jornada(p.j).filter(o => o.relleno || (o.h === '12:00' && o.f === p.f)).length >= IDS.length * 3 / 8);
 // El tiempo previsto para un partido: solo si se miró hace menos de un día y el partido sigue a la misma hora
 export function tiempoDe(p, ahora = Date.now()) {
   const [f, h, cielo, grados, prob] = S.tiempo?.partidos[p.id] || [];
@@ -101,10 +109,9 @@ export function tiempoDe(p, ahora = Date.now()) {
 export const pron = p => S.pron_[p.id] ||= N.pronostico(S.modelo, p.a, p.b);
 
 /* ---------- goleadores ---------- */
-export const MINA = 'https://www.laminadelfutbol.es/3rffpa/g3', FEDERACION = j => `https://www.asturfutbol.es/pnfg/NPcd/NFG_CmpJornada?cod_primaria=1000120&CodCompeticion=22880347&CodGrupo=23036378&CodTemporada=22&Sch_Codigo_Delegacion=1&CodJornada=${j}`;
 export const marcan = i => S.marcan.filter(x => x.e === i);
 // Goles de un equipo que no son de nadie de la lista: en propia puerta, o de alguien que La Mina no tiene apuntado
-export const sinDueno = i => Math.max(0, S.hist[i].filter(m => m.p.j <= (S.marcanHasta || 30)).reduce((a, m) => a + m.gf, 0) - marcan(i).reduce((a, x) => a + x.g, 0));
+export const sinDueno = i => Math.max(0, S.hist[i].filter(m => S.deActas ? S.conActa.has(m.p.id) : m.p.j <= (S.marcanHasta || S.fin)).reduce((a, m) => a + m.gf, 0) - marcan(i).reduce((a, x) => a + x.g, 0));
 
 /* ---------- previsiones ---------- */
 // Huella de los resultados: mientras no cambien valen las previsiones que ya vienen calculadas.
@@ -118,13 +125,19 @@ export function sim() {
   const c = lee('sim', null); if (c?.f === f) return S.sim_ = c.s;
   S.sim_ = N.simular({ partidos: S.partidos, ids: IDS, modelo: S.modelo, n: 10000 }); guarda('sim', { f, s: S.sim_ }); return S.sim_;
 }
-// La meta de cada equipo: ser campeón si ya casi seguro acaba entre los cinco primeros; si no, entrar en ellos
-export const metaDe = i => { const e = sim().eq[i]; return e.top5 >= .97 ? { k: 'camp', corte: 1, t: 'acabar primero', de: 'de acabar primero', v: e.camp } : { k: 'top5', corte: 5, t: 'acabar entre los cinco primeros', de: 'de acabar entre los cinco primeros', v: e.top5 }; };
+// Los puestos por los que se pelea: «los cinco primeros» y, donde se desciende, los que se salvan
+export const primeros = (n = LIGA.corte) => `los ${NUM[n]} primeros`, hasta = (e, n) => e.pos.slice(0, n).reduce((a, v) => a + v, 0), entre = (i, n = LIGA.corte) => hasta(sim().eq[i], n), salvados = () => IDS.length - LIGA.baja;
+export const reglas = () => [LIGA.sube === 1 ? 'Asciende el primero' : `Ascienden ${primeros(LIGA.sube)}`, LIGA.corte > LIGA.sube && `del ${puesto(LIGA.sube + 1)} al ${puesto(LIGA.corte)} juegan la promoción`, LIGA.baja && `descienden los ${NUM[LIGA.baja]} últimos`].filter(Boolean).join('; ');
+// La meta de cada equipo: ser campeón si ya casi seguro acaba arriba, librarse del descenso si ya no puede subir y, si no, entrar entre los primeros
+export const metaDe = i => {
+  const v = entre(i), m = (corte, t) => ({ corte, t, de: `de ${t}`, v: entre(i, corte) });
+  return v >= .97 ? m(1, 'acabar primero') : LIGA.baja && v < .03 ? m(salvados(), 'librarse del descenso') : m(LIGA.corte, `acabar entre ${primeros()}`);
+};
 export function calculaPalancas(i, n = 10000) {
   const px = proximos(i)[0]; if (!px) return null; const corte = metaDe(i).corte;
   const mira = S.partidos.filter(p => !N.jugado(p) && p.j <= px.j).map(p => p.id), b = { partidos: S.partidos, ids: IDS, modelo: S.modelo, foco: i, corte, n };
-  const R = N.palancas({ ...b, mira }), k = corte === 1 ? 'camp' : 'top5';
-  const junto = q => N.simular({ partidos: S.partidos, ids: IDS, modelo: S.modelo, n, fijos: Object.fromEntries(mira.map(id => [id, Object.entries(R.por[id]).sort((x, y) => q * (y[1] - x[1]))[0][0]])) }).eq[i][k];
+  const R = N.palancas({ ...b, mira });
+  const junto = q => hasta(N.simular({ partidos: S.partidos, ids: IDS, modelo: S.modelo, n, fijos: Object.fromEntries(mira.map(id => [id, Object.entries(R.por[id]).sort((x, y) => q * (y[1] - x[1]))[0][0]])) }).eq[i], corte);
   return { base: R.base, por: R.por, delante: R.delante, cara: junto(1), cruz: junto(-1) };
 }
 export function palancas(i = S.yo, soloSiEsta = false) {
@@ -151,8 +164,8 @@ export function tarjetas(i) {
 }
 
 /* ---------- lo que cuentan los números ---------- */
-const ORM = ['', 'mejor', 'segundo', 'tercer', 'cuarto', 'quinto', 'sexto', 'séptimo', 'octavo', 'noveno', 'décimo', 'undécimo', 'duodécimo', 'decimotercer', 'decimocuarto', 'decimoquinto', 'peor'];
-const lugar = (n, fem) => `${fem ? 'la' : 'el'} ${fem ? ORM[n].replace(/tercer$/, 'tercera').replace(/o$/, 'a') : ORM[n]}`;
+const ORM = ['', 'mejor', 'segundo', 'tercer', 'cuarto', 'quinto', 'sexto', 'séptimo', 'octavo', 'noveno', 'décimo', 'undécimo', 'duodécimo', 'decimotercer', 'decimocuarto', 'decimoquinto', 'decimosexto', 'decimoséptimo', 'decimoctavo', 'decimonoveno'];
+const lugar = (n, fem) => { const t = n === IDS.length ? 'peor' : ORM[n]; return fem ? `la ${t.replace(/tercer$/, 'tercera').replace(/o$/, 'a')}` : `el ${t}`; };
 export const rango = (f, i, asc) => IDS.filter(k => asc ? f(k) < f(i) : f(k) > f(i)).length + 1;
 export function frases(i) { // [cifra, texto, interés]
   const h = S.hist[i], R = N.rachas(h), C = N.cifras(h), casa = h.filter(m => m.casa), fuera = h.filter(m => !m.casa), o = []; if (!h.length) return o;

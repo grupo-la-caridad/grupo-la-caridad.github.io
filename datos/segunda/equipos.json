@@ -1,0 +1,20 @@
+{
+ "gru": {"n": "CD Grujoan", "c": "Grujoan", "campo": "Luis Oliver", "lugar": "Oviedo", "slug": "cd-grujoan", "fid": 15704, "xy": [-5.8361, 43.3788]},
+ "mob": {"n": "CD Mosconia ‘B’", "c": "Mosconia B", "campo": "El Casal", "lugar": "Grado", "slug": "cd-mosconia-b", "fid": 15705, "xy": [-6.0702, 43.389], "otros": ["CD Mosconia B"]},
+ "nvi": {"n": "Navia CF", "c": "Navia", "campo": "El Pardo", "lugar": "Navia", "slug": "navia-cf", "fid": 15712, "xy": [-6.723, 43.5472]},
+ "juv": {"n": "Real Juvencia", "c": "Juvencia", "campo": "Quintana", "lugar": "Trubia, Oviedo", "slug": "real-juvencia", "fid": 15713, "xy": [-5.9676, 43.3486]},
+ "bca": {"n": "Barcia CF", "c": "Barcia", "campo": "San Sebastián", "lugar": "Barcia, Valdés", "slug": "barcia-cf", "fid": 484, "xy": [-6.5044, 43.5351]},
+ "cor": {"n": "CD Cornellana", "c": "Cornellana", "campo": "Vista Alegre", "lugar": "Cornellana, Salas", "slug": "cdb-cornellana", "fid": 15708, "xy": [-6.1588, 43.4115], "otros": ["CDB Cornellana"]},
+ "mtm": {"n": "Marítimo Racing Club", "c": "Marítimo", "campo": "El Pico", "lugar": "Soto del Barco", "slug": "maritimo-rc", "fid": 15711, "xy": [-6.0695, 43.5329], "otros": ["Marítimo RC", "Marítimo Racing"]},
+ "mur": {"n": "CD Muros Balompié", "c": "Muros", "campo": "Municipal de Muros", "lugar": "Muros de Nalón", "slug": "cd-muros-balompie", "fid": 500, "xy": [-6.1071, 43.5412]},
+ "prb": {"n": "CD Praviano ‘B’", "c": "Praviano B", "campo": "Santa Catalina", "lugar": "Pravia", "slug": "cd-praviano-b", "fid": 15706, "xy": [-6.1165, 43.4949], "otros": ["CD Praviano B"]},
+ "tre": {"n": "CD Treviense", "c": "Treviense", "campo": "San Miguel", "lugar": "Trevías, Valdés", "slug": "cd-treviense", "fid": 15707, "xy": [-6.4356, 43.4993]},
+ "nar": {"n": "SD Narcea", "c": "Narcea", "campo": "El Reguerón", "lugar": "Cangas del Narcea", "slug": "sd-narcea", "fid": 15714, "xy": [-6.5455, 43.184]},
+ "crr": {"n": "SDCR La Corredoria", "c": "La Corredoria", "campo": "Díaz Vega", "lugar": "La Corredoria, Oviedo", "slug": "scdr-la-corredoria", "fid": 15715, "xy": [-5.8178, 43.3874], "otros": ["SCDR La Corredoria", "La Corredoria"]},
+ "efr": {"n": "EFRO", "c": "EFRO", "campo": "Tensi", "lugar": "Piedramuelle, Oviedo", "slug": "efro", "fid": 15709, "xy": [-5.9065, 43.3509]},
+ "goz": {"n": "Gozón CF", "c": "Gozón", "campo": "Balbín", "lugar": "Luanco", "slug": "gozon-cf", "fid": 15710, "xy": [-5.7963, 43.6145]},
+ "sid": {"n": "Siderúrgico CF", "c": "Siderúrgico", "campo": "Santo Domingo", "lugar": "Miranda, Avilés", "slug": "siderurgico-cf", "fid": 15716, "xy": [-5.9439, 43.5444]},
+ "uco": {"n": "Unión Comercial CF", "c": "Unión Comercial", "campo": "La Isla", "lugar": "Tudela Veguín, Oviedo", "slug": "union-comercial-cf", "fid": 497, "xy": [-5.7818, 43.3283], "otros": ["U. Comercial"], "fem": 1},
+ "lua": {"n": "Luarca CF", "c": "Luarca", "campo": "La Veigona", "lugar": "Luarca", "slug": "luarca-cf", "fid": 492, "xy": [-6.5345, 43.5385]},
+ "veg": {"n": "Vegadeo CF", "c": "Vegadeo", "campo": "El Soutón", "lugar": "Vegadeo", "slug": "vegadeo-cf", "fid": 15717, "xy": [-7.0398, 43.4623]}
+}

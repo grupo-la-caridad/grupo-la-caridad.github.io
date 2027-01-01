@@ -7,7 +7,7 @@
   "engines": { "node": ">=22" },
   "scripts": {
     "test": "node --test \"pruebas/*.test.mjs\"",
-    "actualiza": "node herramientas/actualiza.mjs",
+    "actualiza": "node herramientas/todas.mjs",
     "prevision": "node herramientas/prevision.mjs",
     "construye": "node herramientas/construye.mjs",
     "comprueba": "node herramientas/comprueba.mjs",

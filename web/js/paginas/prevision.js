@@ -1,5 +1,5 @@
 // Lo que puede pasar: opciones de cada uno, a quién animar, la quiniela y el cara a cara.
-import { S, N, IDS, nom, nomT, largo, el, al, del, pc, n1, plural, lista as enLista, puesto, pron, sim, apoyos, metaDe, proximos, jornada, fCorta, previo } from '../liga.js';
+import { S, N, IDS, LIGA, nom, nomT, largo, el, al, del, pc, n1, plural, lista as enLista, puesto, pron, sim, entre, hasta, primeros, salvados, reglas, apoyos, metaDe, proximos, jornada, fCorta, previo } from '../liga.js';
 import { esc, titulo, pestanas, panel, barra, barraEq, mio, fila, lista, cifras, diverge, selector, reparto, colores, May, suyo } from '../piezas.js';
 import { intervalos, barras } from '../graficos.js';
 import { escudo } from '../escudos.js';
@@ -11,14 +11,15 @@ const PEST = [['prevision', 'Cómo puede acabar'], ['animar', 'A quién animar']
 const NUME = ['', 'un', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez'];
 
 export function prevision() {
-  const m = sim(), o = [...IDS].sort((a, b) => m.eq[b].pts - m.eq[a].pts), pr = [...IDS].sort((a, b) => m.eq[b].top5 - m.eq[a].top5).filter(i => m.eq[i].top5 > 0.005);
+  const m = sim(), o = [...IDS].sort((a, b) => m.eq[b].pts - m.eq[a].pts), sube = i => entre(i), cae = i => 1 - entre(i, salvados()), las = f => [...IDS].sort((a, b) => f(b) - f(a)).filter(i => f(i) > 0.005).map(i => barraEq(i, f(i), 1, pc(f(i)))).join('');
   const M2 = { ...S.modelo, at: { ...S.modelo.at, medio: 0 }, de: { ...S.modelo.de, medio: 0 } };
   const ap = Object.fromEntries(IDS.map(i => [i, proximos(i).map(p => { const q = p.a === i ? N.pronostico(M2, 'medio', p.b) : N.pronostico(M2, p.a, 'medio'); return q.px + 3 * (p.a === i ? q.p1 : q.p2); })])), todos = IDS.flatMap(i => ap[i]), md = todos.reduce((a, v) => a + v, 0) / (todos.length || 1);
   const cal = IDS.map(i => [i, ap[i].reduce((a, v) => a + v - md, 0)]).sort((a, b) => b[1] - a[1]), fin = !todos.length;
   const html = `${titulo(fin ? 'La liga ha terminado' : 'Cómo puede acabar', fin ? `${nomT(S.tabla[0].id)}, campeón con ${S.tabla[0].pts} puntos.` : '', { pest: pestanas(PEST, 'prevision') })}
 <div class="cuerpo dos"><div class="col">
-  ${panel('Entre los cinco primeros', `<div>${pr.map(i => barraEq(i, m.eq[i].top5, 1, pc(m.eq[i].top5))).join('')}</div><p class="nota">Asciende el primero; del segundo al quinto juegan la promoción. Es lo que sale al jugar ${m.n.toLocaleString('es-ES')} veces lo que falta de liga, según lo que marca y encaja cada uno. No sabe de lesiones ni de fichajes.</p>`)}
-  ${panel('En qué puesto acaba cada uno', `<div class="calor fino" style="grid-template-columns:auto repeat(16,minmax(0,1fr))"><span></span>${Array.from({ length: 16 }, (_, k) => `<span class="h">${k + 1}</span>`).join('')}${o.map(i => `<a class="r${mio(i) ? ' yo' : ''}" href="#equipo-${i}" aria-label="${esc(nom(i))}">${escudo(i, 21)}<span class="solo-ancho-i">${nomT(i)}</span></a>${m.eq[i].pos.map((v, k) => `<span class="c" data-tip="${esc(nom(i))}, ${k + 1}.º: ${pc(v)}" style="${v >= 0.005 ? `background:color-mix(in srgb,var(--${mio(i) ? 'yo' : 'dato'}) ${Math.round(12 + 88 * Math.min(1, v / 0.6))}%,var(--papel))` : ''}"></span>`).join('')}`).join('')}</div><p class="nota">Cuanto más intenso, más probable. Toca una casilla para ver el porcentaje.</p>`)}
+  ${panel(`Entre ${primeros()}`, `<div>${las(sube)}</div><p class="nota">${reglas()}. Es lo que sale al jugar ${m.n.toLocaleString('es-ES')} veces lo que falta de liga, según lo que marca y encaja cada uno. No sabe de lesiones ni de fichajes.</p>`)}
+  ${LIGA.baja ? panel('Entre los que descienden', `<div>${las(cae)}</div>`) : ''}
+  ${panel('En qué puesto acaba cada uno', `<div class="calor fino" style="grid-template-columns:auto repeat(${IDS.length},minmax(0,1fr))"><span></span>${Array.from({ length: IDS.length }, (_, k) => `<span class="h">${k + 1}</span>`).join('')}${o.map(i => `<a class="r${mio(i) ? ' yo' : ''}" href="#equipo-${i}" aria-label="${esc(nom(i))}">${escudo(i, 21)}<span class="solo-ancho-i">${nomT(i)}</span></a>${m.eq[i].pos.map((v, k) => `<span class="c" data-tip="${esc(nom(i))}, ${k + 1}.º: ${pc(v)}" style="${v >= 0.005 ? `background:color-mix(in srgb,var(--${mio(i) ? 'yo' : 'dato'}) ${Math.round(12 + 88 * Math.min(1, v / 0.6))}%,var(--papel))` : ''}"></span>`).join('')}`).join('')}</div><p class="nota">Cuanto más intenso, más probable. Toca una casilla para ver el porcentaje.</p>`)}
 </div><div class="col">
   ${panel('Puntos al final', '<div data-graf="int"></div><p class="nota">La barra cubre ocho de cada diez finales; el círculo y el número, la media.</p>')}
   ${fin ? '' : panel(`El calendario ayuda ${esc(al(cal[0][0]))}`, `<p>Puntos de más o de menos que daría a un equipo medio lo que le queda a cada uno.</p>${diverge(cal)}`)}
@@ -35,8 +36,8 @@ export function animar() {
   const escala = l => { const lo0 = Math.min(base, ...l.map(x => x.mal)), hi0 = Math.max(base, ...l.map(x => x.bien)), ho = (hi0 - lo0) * 0.22 || 0.1, lo = lo0 - ho, hi = hi0 + ho; return n => `${(100 * (n - lo) / (hi - lo)).toFixed(2)}%`; }, XS = [escala(mios), escala(otros)];
   const rango = (x, X = XS[+!mios.includes(x)]) => `<span class="rango" style="--a:${X(Math.min(x.mal, base))};--h:${X(base)};--b:${X(Math.max(x.bien, base))}"><i class="mal"></i><i class="bien"></i><u></u><span class="x">${pc(x.mal)}</span><span class="y">${pc(x.bien)}</span></span>`;
   const filaA = x => `<a class="anima" href="#partido-${x.p.id}">${x.con ? escudo(x.con, 44) : `<span class="par">${escudo(x.p.a, 26)}${escudo(x.p.b, 26)}</span>`}<span class="q"><b class="${x.con === i ? 'yo' : ''}">${x.con ? nomT(x.con) : `${nomT(x.p.a)} y ${nomT(x.p.b)}`}</b><span>${x.con ? `si gana ${esc(al(x.contra))}` : 'si empatan'}${mios.includes(x) ? '' : ` (${pc(x.prob)})`}, ${fCorta(x.p.f)}</span></span>${rango(x)}</a>`;
-  // Con quién se juega las plazas que quedan entre los cinco primeros
-  const m = sim(), top = mt.k === 'top5', fijos = IDS.filter(k => m.eq[k].top5 >= 0.85), pelean = IDS.filter(k => m.eq[k].top5 > 0.03 && m.eq[k].top5 < 0.85), pl = 5 - fijos.length, lucha = top && pelean.includes(i) && pl > 0 && pelean.length > 1;
+  // Con quién se juega las plazas que quedan: las de arriba o las de los que se salvan
+  const top = mt.corte > 1, T = k => entre(k, mt.corte), fijos = IDS.filter(k => T(k) >= 0.85), pelean = IDS.filter(k => T(k) > 0.03 && T(k) < 0.85), pl = mt.corte - fijos.length, lucha = top && pelean.includes(i) && pl > 0 && pelean.length > 1;
   const cerca = (lucha ? pelean.filter(k => k !== i) : IDS.filter(k => k !== i && A.delante[k] > 0.03 && A.delante[k] < 0.97)).sort((a, b) => A.delante[b] - A.delante[a]).slice(0, 8);
   const dir = N.orden(S.partidos.filter(p => !N.jugado(p) && ((p.a === i && cerca.includes(p.b)) || (p.b === i && cerca.includes(p.a)))));
   const h1 = quieto ? base > 0.5 ? 'Casi seguro' : 'Casi imposible' : con.length ? `Esta jornada, con ${esc(enLista(con.slice(0, 3).map(nomT)))}` : 'Esta jornada solo cuenta lo suyo';
@@ -49,7 +50,7 @@ export function animar() {
   ${igual.length ? panel('Estos dan igual', `${lista(N.orden(igual.map(x => x.p)), p => fila(p))}<p class="nota">Gane quien gane, sus opciones cambian menos de un punto.</p>`) : ''}`}
 </div><div class="col">
   ${A.cara - A.cruz >= 0.02 ? panel(`Si todo sale de cara, ${pc(A.cara)}`, `${cifras([[pc(A.cruz), 'todo en contra'], [pc(base), 'hoy'], [pc(A.cara), 'todo de cara']], 3).replace('--m:3', '--n:3;--m:3')}<p class="nota">Contando los ${mios.length + otros.length + igual.length} partidos que quedan hasta el final de la jornada ${px.j}, el suyo incluido. Que salga todo a la vez es casi imposible.</p><div class="bots"><a class="bot sec" href="#quiniela">Probar resultados</a></div>`) : ''}
-  ${cerca.length ? panel(lucha ? `${pl === 1 ? 'Queda una plaza' : `Quedan ${NUME[pl]} plazas`} para ${NUME[pelean.length] || pelean.length} equipos` : 'Quién puede acabar por delante', `${lucha && fijos.length ? `<p>${esc(enLista(fijos.map(nomT)))} ${fijos.length > 1 ? 'acaban' : 'acaba'} casi siempre entre los cinco primeros. Con estos se juega ${Q} lo que queda:</p>` : ''}<div>${cerca.map(k => barraEq(k, A.delante[k], 1, pc(A.delante[k]))).join('')}</div><p class="nota">Veces que cada uno acaba por delante ${esc(del(i))}.</p>`) : ''}
+  ${cerca.length ? panel(lucha ? `${pl === 1 ? 'Queda una plaza' : `Quedan ${NUME[pl]} plazas`} para ${NUME[pelean.length] || pelean.length} equipos` : 'Quién puede acabar por delante', `${lucha && fijos.length && mt.corte === LIGA.corte ? `<p>${esc(enLista(fijos.map(nomT)))} ${fijos.length > 1 ? 'acaban' : 'acaba'} casi siempre entre ${primeros()}. Con estos se juega ${Q} lo que queda:</p>` : ''}<div>${cerca.map(k => barraEq(k, A.delante[k], 1, pc(A.delante[k]))).join('')}</div><p class="nota">Veces que cada uno acaba por delante ${esc(del(i))}.</p>`) : ''}
   ${dir.length ? panel(`Le ${dir.length === 1 ? 'queda' : 'quedan'} ${NUME[dir.length] || dir.length} ${dir.length === 1 ? 'duelo directo' : 'duelos directos'}`, lista(dir, p => suyo(p, i))) : ''}
 </div></div>`;
   return { titulo: 'A quién animar', nav: 'prevision', html };
@@ -62,7 +63,7 @@ export function tablaQuiniela(j) {
 }
 export function resumenQuiniela() {
   const M = marcas(), ks = Object.keys(M).filter(k => S.porId[k]), pen = ks.filter(k => !N.jugado(S.porId[k])), mt = metaDe(S.yo);
-  const v = pen.length ? N.simular({ partidos: S.partidos, ids: IDS, modelo: S.modelo, n: 5000, fijos: M }).eq[S.yo][mt.k] : mt.v;
+  const v = pen.length ? hasta(N.simular({ partidos: S.partidos, ids: IDS, modelo: S.modelo, n: 5000, fijos: M }).eq[S.yo], mt.corte) : mt.v;
   return `<b>${pc(v)}</b><span>${pen.length ? `Opciones ${esc(del(S.yo))} ${mt.de} si se ${pen.length === 1 ? 'cumple tu marca' : `cumplen tus ${pen.length} marcas`}. Hoy, ${pc(mt.v)}.` : `Opciones ${esc(del(S.yo))} ${mt.de}. Marca resultados y mira cómo cambian.`}</span>`;
 }
 function aciertos() {
@@ -86,9 +87,9 @@ export function quiniela(arg) {
 export function comparar(arg) {
   if (IDS.includes(arg)) { ui.da = arg; ui.db = arg === S.yo ? null : S.yo; }
   const riv = S.prox ? (S.prox.a === S.yo ? S.prox.b : S.prox.a) : S.tabla[0].id, a = ui.da ||= S.yo, b = ui.db && ui.db !== a ? ui.db : ui.db = a === riv ? S.yo : riv;
-  const ent = S.partidos.filter(p => (p.a === a && p.b === b) || (p.a === b && p.b === a)), qa = N.pronostico(S.modelo, a, b), qb = N.pronostico(S.modelo, b, a), xa = sim().eq[a], xb = sim().eq[b];
+  const ent = S.partidos.filter(p => (p.a === a && p.b === b) || (p.a === b && p.b === a)), qa = N.pronostico(S.modelo, a, b), qb = N.pronostico(S.modelo, b, a), xa = entre(a), xb = entre(b);
   const html = `${titulo('Cara a cara', '', { pest: pestanas(PEST, 'comparar'), antes: '' })}
-<div class="cuerpo dos"><div class="col">${panel('', `<div class="careo"><span><a href="#equipo-${a}" aria-label="${esc(nom(a))}">${escudo(a, 92)}</a>${selector('da', a, { rotulo: '<span class="sr">Primer equipo</span>' })}</span><span><a href="#equipo-${b}" aria-label="${esc(nom(b))}">${escudo(b, 92)}</a>${selector('db', b, { rotulo: '<span class="sr">Segundo equipo</span>' })}</span></div>${comparacion(a, b)}<div class="frente" style="${colores(a, b)}"><div class="l" style="border-top:1px solid var(--linea2)"><b class="${xa.top5 < xb.top5 ? 'peor' : ''}">${pc(xa.top5)}</b><span class="t">Acabar entre los cinco primeros<span class="v"><i style="width:${100 * xa.top5}%"></i><i style="width:${100 * xb.top5}%"></i></span></span><b class="${xb.top5 < xa.top5 ? 'peor' : ''}">${pc(xb.top5)}</b></div></div>`)}</div>
+<div class="cuerpo dos"><div class="col">${panel('', `<div class="careo"><span><a href="#equipo-${a}" aria-label="${esc(nom(a))}">${escudo(a, 92)}</a>${selector('da', a, { rotulo: '<span class="sr">Primer equipo</span>' })}</span><span><a href="#equipo-${b}" aria-label="${esc(nom(b))}">${escudo(b, 92)}</a>${selector('db', b, { rotulo: '<span class="sr">Segundo equipo</span>' })}</span></div>${comparacion(a, b)}<div class="frente" style="${colores(a, b)}"><div class="l" style="border-top:1px solid var(--linea2)"><b class="${xa < xb ? 'peor' : ''}">${pc(xa)}</b><span class="t">Acabar entre ${primeros()}<span class="v"><i style="width:${100 * xa}%"></i><i style="width:${100 * xb}%"></i></span></span><b class="${xb < xa ? 'peor' : ''}">${pc(xb)}</b></div></div>`)}</div>
 <div class="col">${panel('Si jugaran hoy', `<h3>En el campo ${esc(del(a))}</h3>${reparto({ a, b }, qa)}<h3 style="margin-top:10px">En el campo ${esc(del(b))}</h3>${reparto({ a: b, b: a }, qb)}`)}${panel('Esta temporada', lista(N.orden(ent), p => fila(p, { barra: false, fecha: true })))}</div></div>`;
   return { titulo: `${nom(a)} y ${nom(b)}, cara a cara`, nav: 'prevision', html };
 }

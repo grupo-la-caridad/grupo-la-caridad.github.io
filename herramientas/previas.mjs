@@ -3,7 +3,7 @@
 // Uso: node herramientas/previas.mjs [--fijas]   (--fijas rehace el icono de la pestaña y la imagen general, que se guardan en web/img; los app-*.png son el logo que mandó el dueño)
 import fs from 'node:fs';
 import path from 'node:path';
-import { ruta, direccion, datos } from './comun.mjs';
+import { ruta, direccion, ligas, carpeta } from './comun.mjs';
 import { sirve } from './sirve.mjs';
 import { abre } from './chrome.mjs';
 import * as L from '../web/js/liga.js';
@@ -17,16 +17,20 @@ try {
     console.log('Icono de la pestaña e imagen general rehechos en web/img.');
   } else {
     const c = await abre(1200, 630); if (!c) { console.log('::warning::No hay Chrome: se quedan sin vista previa propia los partidos.'); process.exitCode = 0; } else {
-      const j = path.join(dist, 'datos', 'liga.json'), d = JSON.parse(fs.readFileSync(j, 'utf8')); L.pon(d); const { S, N } = L, l = S.partidos.filter(p => p.j === S.ult || p.j === S.jSig || (!N.jugado(p) && p.j <= S.jSig)), hechas = [];
-      for (const p of l) {
-        const t = N.jugado(p) ? `${L.nom(p.a)} ${p.x}–${p.y} ${L.nom(p.b)}` : `${L.nom(p.a)} – ${L.nom(p.b)}`, q = N.jugado(p) ? null : L.pron(p), txt = q ? `${L.fLarga(p.f)}${L.provisional(p) ? '' : ` a las ${p.h}`}. Gana ${L.nom(p.a)} ${L.pc(q.p1)}, empate ${L.pc(q.px)}, gana ${L.nom(p.b)} ${L.pc(q.p2)}.` : `Jornada ${p.j}, ${L.fLarga(p.f)}.`, T = txt[0].toUpperCase() + txt.slice(1);
-        await c.foto(`${s.url}previa.html?id=${p.id}`, path.join(dist, 'img', 'p', `${p.id}.png`)); fs.mkdirSync(path.join(dist, 'p', p.id), { recursive: true });
-        // El sello en la imagen hace que WhatsApp no enseñe la de antes cuando cambia el resultado
-        const v = N.jugado(p) ? `${p.x}-${p.y}` : `${p.f}-${p.h.replace(':', '')}-${Math.round(q.p1 * 100)}`;
-        fs.writeFileSync(path.join(dist, 'p', p.id, 'index.html'), `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${esc(t)}</title><meta name="description" content="${esc(T)}"><meta property="og:type" content="website"><meta property="og:title" content="${esc(t)}"><meta property="og:description" content="${esc(T)}"><meta property="og:image" content="${web}img/p/${p.id}.png?${v}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="${web}p/${p.id}/"><meta name="twitter:card" content="summary_large_image"><meta http-equiv="refresh" content="0;url=../../#partido-${p.id}"><link rel="canonical" href="${web}#partido-${p.id}"></head><body><p><a href="../../#partido-${p.id}">${esc(t)}</a></p><script>location.replace('../../#partido-${p.id}')</script></body></html>`);
-        hechas.push(p.id);
+      let total = 0;
+      for (const liga of ligas()) {
+        const j = path.join(dist, 'datos', carpeta(liga), 'liga.json'), d = JSON.parse(fs.readFileSync(j, 'utf8')), en = `${liga === 'g3' ? '' : `?liga=${liga}`}#partido-`; L.pon(d); const { S, N } = L, l = S.partidos.filter(p => p.j === S.ult || p.j === S.jSig || (!N.jugado(p) && p.j <= S.jSig)), hechas = [];
+        for (const p of l) {
+          const t = N.jugado(p) ? `${L.nom(p.a)} ${p.x}–${p.y} ${L.nom(p.b)}` : `${L.nom(p.a)} – ${L.nom(p.b)}`, q = N.jugado(p) ? null : L.pron(p), txt = q ? `${L.fLarga(p.f)}${L.provisional(p) ? '' : ` a las ${p.h}`}. Gana ${L.nom(p.a)} ${L.pc(q.p1)}, empate ${L.pc(q.px)}, gana ${L.nom(p.b)} ${L.pc(q.p2)}.` : `Jornada ${p.j}, ${L.fLarga(p.f)}.`, T = txt[0].toUpperCase() + txt.slice(1);
+          await c.foto(`${s.url}previa.html?liga=${liga}&id=${p.id}`, path.join(dist, 'img', 'p', `${p.id}.png`)); fs.mkdirSync(path.join(dist, 'p', p.id), { recursive: true });
+          // El sello en la imagen hace que WhatsApp no enseñe la de antes cuando cambia el resultado
+          const v = N.jugado(p) ? `${p.x}-${p.y}` : `${p.f}-${p.h.replace(':', '')}-${Math.round(q.p1 * 100)}`;
+          fs.writeFileSync(path.join(dist, 'p', p.id, 'index.html'), `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${esc(t)}</title><meta name="description" content="${esc(T)}"><meta property="og:type" content="website"><meta property="og:title" content="${esc(t)}"><meta property="og:description" content="${esc(T)}"><meta property="og:image" content="${web}img/p/${p.id}.png?${v}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="${web}p/${p.id}/"><meta name="twitter:card" content="summary_large_image"><meta http-equiv="refresh" content="0;url=../../${en}${p.id}"><link rel="canonical" href="${web}${en}${p.id}"></head><body><p><a href="../../${en}${p.id}">${esc(t)}</a></p><script>location.replace('../../${en}${p.id}')</script></body></html>`);
+          hechas.push(p.id);
+        }
+        d.previas = hechas; fs.writeFileSync(j, JSON.stringify(d)); total += hechas.length;
       }
-      await c.cierra(); d.previas = hechas; fs.writeFileSync(j, JSON.stringify(d)); console.log(`${hechas.length} vistas previas de partidos.`);
+      await c.cierra(); console.log(`${total} vistas previas de partidos.`);
     }
   }
 } finally { s.cierra(); fs.rmSync(aux, { force: true }); }

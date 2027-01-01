@@ -1,6 +1,6 @@
 // Arranque, rutas y acciones.
 import { dobles } from './jugadores.js';
-import { S, N, EQUIPOS, pon, sigue, guarda, jornada, pron, nom, alDia } from './liga.js';
+import { S, N, EQUIPOS, CASA, LIGA, LIGAS, al, pon, sigue, guarda, jornada, pron, nom, alDia } from './liga.js';
 import { simbolos, usaOficiales } from './escudos.js';
 import { tinte, icono, oscuro } from './piezas.js';
 import { monta, globos } from './graficos.js';
@@ -26,9 +26,12 @@ let ahora = null, vuelo = null;
 function marco() {
   $('#nav').innerHTML = NAV.map(([k, t, h]) => `<a href="#${h}" data-nav="${k}">${t}</a>`).join('');
   $('#pie-nav').innerHTML = NAV.map(([k, t, h]) => `<a href="#${h}" data-nav="${k}">${icono(k)}${t}</a>`).join('');
+  // El botón de la categoría: dice cuál se ve y despliega las demás
+  const otras = S.ligas.length > 1; $('#cual').hidden = !otras; $('#cual').innerHTML = otras ? `<b>${LIGA.c}</b>${LIGA.g && `<span>${LIGA.g}</span>`}${icono('abajo')}` : '';
+  $('#cuales').innerHTML = S.ligas.map(k => `<a href="./?liga=${k}"${LIGAS[k] === LIGA ? ' aria-current="true"' : ''}><b>${LIGAS[k].c}</b><span>${LIGAS[k].g}</span></a>`).join('');
   $('#lupa').innerHTML = `${icono('lupa')}<span>Buscar</span>`;
   $('#cuando').textContent = alDia() ? `Datos revisados ${alDia()}.` : '';
-  raiz.style.setProperty('--yo', S.yo === 'car' ? 'var(--rojo)' : tinte(S.yo));
+  raiz.style.setProperty('--yo', S.yo === CASA ? 'var(--rojo)' : tinte(S.yo));
 }
 
 /* ---------- rutas ---------- */
@@ -41,7 +44,7 @@ function leer() {
 function centra() { for (const e of $$('.pest [aria-current],.fichas:not(.envuelve) [aria-pressed=true]')) { const c = e.parentElement, a = e.getBoundingClientRect(), b = c.getBoundingClientRect(); c.scrollLeft += a.left - b.left - (b.width - a.width) / 2; } }
 function pinta(r) {
   const v = PAGINAS[r.n](r.a) || PAGINAS.inicio(); ahora = r; if (CON_ACTAS.includes(r.n) && !actas) pideActas();
-  $('#vista').innerHTML = v.html; monta($('#vista'), v.graf || {}); document.title = r.n === 'inicio' ? 'Grupo de La Caridad' : `${v.titulo} | Grupo de La Caridad`;
+  $('#vista').innerHTML = v.html; monta($('#vista'), v.graf || {}); const web = CASA ? 'Grupo de La Caridad' : LIGA.n; document.title = r.n === 'inicio' ? web : `${v.titulo} | ${web}`;
   for (const a of $$('[data-nav]')) if (a.dataset.nav === v.nav) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   centra();
 }
@@ -86,7 +89,7 @@ document.addEventListener('click', e => {
   }
   if (d.ics) { e.preventDefault(); return (ganchos.calendario || calendario)(d.ics); }
   if (b.id === 'tema') return tema(true);
-  if (d.sigue) { sigue(d.sigue); marco(); avisa(d.sigue === 'car' ? 'La portada vuelve a ser la de La Caridad.' : `La portada ahora sigue ${nom(d.sigue).startsWith('L') && /^(La|Los) /.test(nom(d.sigue)) ? 'a' : 'al'} ${nom(d.sigue)}.`); return repinta(); }
+  if (d.sigue) { sigue(d.sigue); marco(); avisa(d.sigue === CASA ? 'La portada vuelve a ser la de La Caridad.' : `La portada ahora sigue ${al(d.sigue)}.`); if (ahora.n === 'equipos') { location.hash = ''; return; } return repinta(); }
   if (d.sede) { ui.sede = d.sede; return repinta(); }
   if ('vista' in d) { ui.toda = !ui.toda; guarda('toda', ui.toda); return repinta(); }
   if (d.evo) { ui.evo = d.evo; return repinta(); }
@@ -114,12 +117,13 @@ document.addEventListener('change', e => {
 
 /* ---------- datos ---------- */
 let visto = Date.now();
-export async function trae() { const pronto = await window.PRONTO; window.PRONTO = null; const r = pronto || await fetch('datos/liga.json', { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status); return r.json(); }
+const dato = f => `datos/${LIGA === LIGAS.g3 ? '' : `${LIGA.id}/`}${f}.json`;
+export async function trae() { const pronto = await window.PRONTO; window.PRONTO = null; const r = pronto || await fetch(dato('liga'), { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status); return r.json(); }
 // Las actas van aparte, para que la web abra igual de rápido: se piden al entrar en la primera página que las usa
 let actas = null;
 function pideActas() {
   if (window.LIGA || !S.conActa.size) return;
-  actas ??= fetch('datos/actas.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => { S.actas = dobles(d.partidos); }).catch(() => { actas = null; S.actas ??= {}; }).then(() => { if (CON_ACTAS.includes(ahora?.n)) repinta(); });
+  actas ??= fetch(dato('actas'), { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => { S.actas = dobles(d.partidos); }).catch(() => { actas = null; S.actas ??= {}; }).then(() => { if (CON_ACTAS.includes(ahora?.n)) repinta(); });
 }
 async function refresca() { // al volver a la web después de un rato, por si hay resultados nuevos
   if (window.LIGA || document.hidden || Date.now() - visto < 12e4) return; visto = Date.now();

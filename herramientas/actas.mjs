@@ -3,8 +3,10 @@
 // El marcador no se lee de allí, porque el que recibe un programa no es el de verdad: manda siempre el de aquí, y sirve para comprobar los goles.
 import { corto, deQuien, letras } from './lee.mjs';
 import { UA, espera } from './red.mjs';
+import { LIGA } from './fuentes.mjs';
+import { dobles, jugadores } from '../web/js/jugadores.js';
 
-const WEB = (process.env.ACTAS || 'https://www.asturfutbol.es').replace(/\/+$/, ''), GRUPO = 'cod_primaria=1000120&CodCompeticion=22880347&CodGrupo=23036378&CodTemporada=22&Sch_Codigo_Delegacion=1';
+const WEB = (process.env.ACTAS || 'https://www.asturfutbol.es').replace(/\/+$/, ''), GRUPO = `cod_primaria=1000120&CodCompeticion=${LIGA.fed[0]}&CodGrupo=${LIGA.fed[1]}&CodTemporada=22&Sch_Codigo_Delegacion=1`;
 export const JORNADA = j => `${WEB}/pnfg/NPcd/NFG_CmpJornada?${GRUPO}&CodJornada=${j}`, ACTA = c => `${WEB}/pnfg/NPcd/NFG_CmpPartido?cod_primaria=1000120&CodActa=${c}&cod_acta=${c}`;
 
 /* ---------- sin red: interpretar ---------- */
@@ -98,12 +100,17 @@ export const cercanas = (partidos, hoy = Date.now()) => [...new Set(partidos.fil
 export async function pideHoras(partidos, equipos, { hoy = Date.now(), aviso = () => {} } = {}) {
   const o = {};
   for (const j of cercanas(partidos, hoy)) {
-    try { const l = horasDe(await pagina(JORNADA(j)), equipos), ids = partidos.filter(p => p.j === j), bien = l.filter(x => ids.some(p => (x.a === p.a && x.b === p.b) || (x.a === p.b && x.b === p.a))); if (bien.length < 6) throw new Error(`solo se reconocen ${bien.length} partidos`); o[j] = l; }
+    try { const l = horasDe(await pagina(JORNADA(j)), equipos), ids = partidos.filter(p => p.j === j), bien = l.filter(x => ids.some(p => (x.a === p.a && x.b === p.b) || (x.a === p.b && x.b === p.a))); if (bien.length < ids.length * .75) throw new Error(`solo se reconocen ${bien.length} partidos`); o[j] = l; }
     catch (e) { aviso(`Horarios de la federación, jornada ${j}: ${e.message}`); break; } // si no quiere contestar, no se insiste
   }
   return o;
 }
 const DIA = 864e5, V = 3; // al cambiar lo que se saca de un acta se sube V, y se vuelven a leer todas
+// Los goleadores, donde no los da La Mina: { equipos: { tin: [['Nombre', 9], …], … } }
+export function goleadoresDe(actas, partidos) {
+  const o = {}; for (const j of Object.values(jugadores(dobles(structuredClone(actas.partidos)), partidos))) if (j.g) (o[j.e] ||= []).push([j.n, j.g]);
+  for (const e in o) o[e].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'es')); return { equipos: o };
+}
 // antes: { mirado: { jornada: día }, partidos: { id: acta } }. Pide solo las que faltan, las más nuevas primero y con un tope en cada pasada
 export async function pideActas(partidos, equipos, antes, { tope = 30, hoy = Date.now(), aviso = () => {} } = {}) {
   const o = { v: V, mirado: antes?.v === V ? { ...antes.mirado } : {}, partidos: { ...antes?.partidos } }, nuevas = [], falta = p => !o.partidos[p.id]?.g || o.partidos[p.id].v !== V, jug = partidos.filter(p => p.x !== null); let n = 0, fallos = 0;

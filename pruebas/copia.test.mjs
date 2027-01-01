@@ -10,8 +10,9 @@ import { ruta } from '../herramientas/comun.mjs';
 import { construye } from '../herramientas/construye.mjs';
 
 const corta = t => createHash('sha256').update(t).digest('hex').slice(0, 12), fuente = fs.readFileSync(ruta('web', 'sw.js'), 'utf8');
-const programa = web => { const l = JSON.stringify(Object.fromEntries(Object.entries(web).map(([u, t]) => [u, corta(t)]))); return fuente.replace("'__VERSION__'", JSON.stringify(corta(l))).replace("'__ARCHIVOS__'", l); };
-class Copia { m = new Map(); async match(u) { return this.m.get(u)?.clone(); } async put(u, r) { this.m.set(u, r); } }
+const OTROS = { 'escudos/m/lan.webp': corta('Langreo'), 'escudos/m/can.webp': corta('Candás nuevo') }; // los de otras categorías
+const programa = web => { const l = JSON.stringify(Object.fromEntries(Object.entries(web).map(([u, t]) => [u, corta(t)]))); return fuente.replace("'__VERSION__'", JSON.stringify(corta(l))).replace("'__ARCHIVOS__'", l).replace("'__OTROS__'", JSON.stringify(OTROS)); };
+class Copia { m = new Map(); async match(u) { return this.m.get(u)?.clone(); } async put(u, r) { this.m.set(u, r); } async keys() { return [...this.m.keys()].map(u => ({ url: `https://web/${u}` })); } }
 // Instala el programa de `web` en un móvil que ya tiene `copias` y con un servidor que da `hay`; devuelve lo que ha tenido que bajar
 async function instala(copias, web, hay = web) {
   const pide = [], oye = {}, caches = { keys: async () => [...copias.keys()], delete: async k => copias.delete(k), open: async k => copias.get(k) ?? copias.set(k, new Copia()).get(k) };
@@ -24,8 +25,9 @@ const UNA = { './': 'página', 'js/a.js': 'a', 'js/b.js': 'b', 'css/web.css': 'v
 
 test('la primera vez se baja todo, y con una versión nueva solo lo que ha cambiado', async () => {
   const movil = new Map(); assert.deepEqual(await instala(movil, UNA), Object.keys(UNA).sort()); assert.deepEqual(await tiene(movil), UNA);
-  [...movil.values()][0].m.set('datos/liga.json', new Response('datos de ayer'));
-  assert.deepEqual(await instala(movil, OTRA), ['./', 'js/b.js', 'js/c.js']); assert.deepEqual(await tiene(movil), { ...OTRA, 'datos/liga.json': 'datos de ayer' });
+  const suyo = { 'datos/liga.json': 'datos de ayer', 'datos/rfef/liga.json': 'datos de la otra', 'escudos/m/lan.webp': 'Langreo' }, c = [...movil.values()][0].m; // y el escudo que ha cambiado no se queda
+  for (const u in suyo) c.set(u, new Response(suyo[u])); c.set('escudos/m/can.webp', new Response('Candás')); c.set('huellas', new Response(JSON.stringify({ ...JSON.parse(await c.get('huellas').clone().text()), 'escudos/m/can.webp': corta('Candás') })));
+  assert.deepEqual(await instala(movil, OTRA), ['./', 'js/b.js', 'js/c.js']); assert.deepEqual(await tiene(movil), { ...OTRA, ...suyo });
 });
 test('si algún archivo llega mal o todavía es el de antes, el móvil sigue con la versión que tenía', async () => {
   const movil = new Map(); await instala(movil, UNA);

@@ -1,5 +1,5 @@
 // Portada: el próximo partido, la clasificación, la jornada y los titulares.
-import { S, N, CASA, nom, nomT, puesto, plural, fCorta, pron, jornada } from '../liga.js';
+import { S, N, CASA, lee, nom, nomT, puesto, plural, fCorta, pron, jornada } from '../liga.js';
 import { esc, panel, enlace, duelo, cuandoTxt, reparto, porDias, lista, fila, insignia, icono } from '../piezas.js';
 import { elTiempo } from '../cielo.js';
 import { tablaCorta, botonVista } from './tabla.js';
@@ -22,7 +22,7 @@ export function inicio() {
   const cab = p ? duelo(p, { h1: `<h1 class="sr">Próximo partido: ${nom(p.a)} – ${nom(p.b)}</h1>`, dentro: `<p class="cuando">${cuandoTxt(p)}</p>${elTiempo(p)}${reparto(p, pron(p), true)}<div class="bots"><a class="bot" style="flex:1" href="#partido-${p.id}">Ver el partido</a><button class="bot sec" data-comparte="partido" data-id="${p.id}" aria-label="Compartir el partido" title="Compartir">${icono('comparte')}</button></div>` })
     : insignia(i, `<h1>${nomT(i)}, ${puesto(f.pos)}</h1><p>La liga ha terminado: ${plural(f.pts, 'punto', 'puntos')} en ${f.pj} partidos.</p>`);
   const pend = N.orden(S.partidos.filter(x => !N.jugado(x) && x.j <= (p?.j ?? 0))), apl = pend.some(x => x.j < p?.j);
-  const html = `${cab}${i !== CASA ? `<div class="marco"><div class="ancho" style="padding-block:0 14px;text-align:center"><button class="enlace" data-sigue="${CASA}" style="min-height:44px">Volver a la portada de La Caridad</button></div></div>` : ''}
+  const html = `${cab}${CASA && i !== CASA ? `<div class="marco"><div class="ancho" style="padding-block:0 14px;text-align:center"><button class="enlace" data-sigue="${CASA}" style="min-height:44px">Volver a la portada de La Caridad</button></div></div>` : !CASA && !lee('equipo', null) ? '<div class="marco"><div class="ancho" style="padding-block:0 14px;text-align:center"><a class="enlace" href="#equipos-mio" style="display:inline-flex;align-items:center;min-height:44px">Elige tu equipo para la portada</a></div></div>' : ''}
 <div class="cuerpo dos mezcla">
   <div class="col">
     ${pend.length ? panel(apl ? 'Próximos partidos' : `Jornada ${p.j}`, porDias(pend), { mas: enlace(`#partidos-j${p.j}`, `Jornada ${p.j}`), cl: 'o3' }) : ''}

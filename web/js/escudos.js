@@ -1,4 +1,4 @@
-// Escudos de los 16 equipos. Se enseña el de cada club si está en escudos/; mientras falte, este dibujo propio hecho con sus colores.
+// Escudos de los equipos. Se enseña el de cada club si está en escudos/; mientras falte, este dibujo propio hecho con sus colores.
 // Si un club cede el suyo, basta con guardarlo en web/escudos/<equipo>.svg o .png y la web lo usa en su lugar (ver README).
 
 // Perfiles, en un lienzo de 120 × 140
@@ -55,8 +55,9 @@ export const ESCUDO = {
   esp: { f: 'heater', b: '#f2c029', l: '#17181b', d: () => caja(0, 0, 120, 140, '#1d1d20') + poli('0,112 60,82 120,112 120,122 60,92 0,122', '#f5c52b') + poli('0,132 60,102 120,132 120,142 60,112 0,142', '#f5c52b') + letra('E', 60, 49, 46, '#f5c52b') },
   bar: { f: 'redondo', b: '#10231a', d: () => caja(0, 0, 120, 140, '#1fae4b') + caja(0, 46, 120, 48, '#10231a') + caja(0, 41, 120, 3, '#fff') + caja(0, 96, 120, 3, '#fff') + letra('B', 60, 70, 34, '#fff') }
 };
+const GRIS = { f: 'heater', b: '#53636e', d: () => caja(0, 0, 120, 140, '#93a1ab') }, de = i => ESCUDO[i] || GRIS; // los de las otras categorías tienen todos el suyo
 export const dibujo = (i, p = 'e') => {
-  const e = ESCUDO[i], f = FORMA[e.f];
+  const e = de(i), f = FORMA[e.f];
   return `${e.antes || ''}<clipPath id="${p}c-${i}"><path d="${f}"/></clipPath><g clip-path="url(#${p}c-${i})">${e.d()}<path d="M60 0H120V140H60Z" fill="#000" opacity=".09"/><path d="${f}" fill="none" stroke="${e.l || '#fff'}" stroke-width="15"/><path d="${f}" fill="none" stroke="${e.b}" stroke-width="9"/></g>`;
 };
 export const simbolos = () => `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${Object.keys(ESCUDO).map(i => `<symbol id="e-${i}" viewBox="0 0 120 140">${dibujo(i)}</symbol>`).join('')}</svg>`;
@@ -67,6 +68,6 @@ export const esOficial = i => oficiales.has(i);
 export const archivo = (i, t) => `escudos/${t > 72 ? '' : 'm/'}${i}.webp`; // el pequeño basta hasta 72 px de ancho, también en pantallas de móvil
 export const escudo = (i, t = 28, cl = '') => esOficial(i) ? `<img class="esc of ${cl}" src="${archivo(i, t)}" alt="" decoding="sync" style="--t:${t}px">` : `<svg class="esc ${cl}" viewBox="0 0 120 140" style="--t:${t}px" aria-hidden="true"><use href="#e-${i}"/></svg>`;
 // El escudo grande sobre la tela, con un ribete blanco para que se despegue de ella. Mientras llega el grande se ve el pequeño.
-export const cosido = (i, cl = '') => esOficial(i) ? `<img class="cosido of ${cl}" src="${archivo(i, 999)}" alt="" decoding="sync" style="background-image:url(${archivo(i, 0)})">` : `<svg class="cosido ${cl}" viewBox="0 0 120 140" aria-hidden="true"><path d="${FORMA[ESCUDO[i].f]}" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><use href="#e-${i}"/></svg>`;
+export const cosido = (i, cl = '') => esOficial(i) ? `<img class="cosido of ${cl}" src="${archivo(i, 999)}" alt="" decoding="sync" style="background-image:url(${archivo(i, 0)})">` : `<svg class="cosido ${cl}" viewBox="0 0 120 140" aria-hidden="true"><path d="${FORMA[de(i).f]}" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><use href="#e-${i}"/></svg>`;
 // El dibujo suelto, para pintarlo en una imagen
 export const escudoSVG = i => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140" width="600" height="700">${dibujo(i, 's')}</svg>`;
