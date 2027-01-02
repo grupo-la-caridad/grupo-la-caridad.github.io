@@ -114,10 +114,10 @@ body:has(#cuales:popover-open) #cual svg { rotate: 180deg; }
 .fichas { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--lado) * -1); padding: 3px var(--lado); }
 .ficha { flex: none; min-width: 44px; min-height: 44px; padding: 0 14px; border-radius: var(--radio); box-shadow: inset 0 0 0 1px var(--linea); font-weight: 650; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; background: var(--papel); }
 .ficha[aria-pressed=true], .ficha[aria-current] { background: var(--tinta); color: var(--papel); box-shadow: none; }
-/* cinco botones que caben siempre: el texto largo va en dos líneas y, en los móviles más estrechos, en dos filas */
-.cinco { display: flex; gap: 4px; } .cinco .ficha { flex: 1 1 min-content; min-height: 50px; padding: 4px 5px; line-height: 1.15; text-align: center; }
-@media (max-width: 379px) { .cinco .ficha { font-size: 14px; padding-inline: 3px; } }
-@media (max-width: 350px) { .cinco { display: grid; grid-template-columns: repeat(6, 1fr); } .cinco .ficha { grid-column: span 2; } .cinco .ficha:nth-child(n + 4) { grid-column: span 3; } }
+/* seis botones que caben siempre: en el móvil, en dos filas */
+.seis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .seis .ficha { min-height: 48px; padding: 4px 5px; line-height: 1.15; text-align: center; text-wrap: balance; }
+@media (max-width: 350px) { .seis .ficha { font-size: 14px; } }
+@media (min-width: 620px) { .seis { grid-template-columns: repeat(6, 1fr); } }
 /* el once probable, sobre el campo. Los nombres largos se estrechan para que quepan cinco */
 .elige { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; } .elige .ficha { min-height: 48px; padding: 0 8px; }
 .once { position: relative; display: grid; gap: 20px; margin-inline: calc(var(--lado) * -1); padding: 20px 4px 24px; background: var(--piz); color: #fff; overflow: hidden; } .once > div { position: relative; display: flex; justify-content: space-evenly; }

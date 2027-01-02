@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { deduce, coloca } from '../web/js/colocar.js';
 import { actasDe, leeActa, encaja, horasDe, ponHoras, cercanas, toca } from '../herramientas/actas.mjs';
 import { corto } from '../herramientas/lee.mjs';
-import { jugadores, empareja, porCuartos, dobles, coincide, deSuplente, porOrden, enDos, conApellido, onceProbable, onceIdeal, aciertoOnce, porSancion } from '../web/js/jugadores.js';
+import { dePortero, jugadores, empareja, porCuartos, dobles, coincide, deSuplente, porOrden, enDos, conApellido, onceProbable, onceIdeal, aciertoOnce, porSancion } from '../web/js/jugadores.js';
 import { leeJson, conMina } from '../herramientas/comun.mjs';
 import * as L from '../web/js/liga.js';
 import { deQuienEs } from '../web/js/piezas.js';
@@ -137,4 +137,13 @@ test('los puestos: los que dicen, los dichos; si no, por el dorsal y los goles',
   assert.deepEqual(sin(2), [[9, 11, 20], [6, 10, 7], [3, 4, 5, 8]]);
   const m = coloca(ids, actas, h, { def: [9] }); assert.ok(m.aprox && m.filas[2].includes(9)); // uno que no se sabe no mueve a los que sí
   for (const j of deduce(actas, h).values()) assert.ok(Math.abs(j.p.reduce((a, b) => a + b) - 1) < 1e-6);
+});
+test('portero es el primero del once, quien entra por él y, si lo expulsan, quien ya lo ha sido; el suplente que sale a jugar de campo, no', () => {
+  const once = (...l) => l.map((id, k) => [k + 1, `J${id}`, id]), P = (j, x, y) => ({ id: `${j}-car-his`, j, a: 'car', b: 'his', x, y }), de = (x, c = [], t = [], g = []) => ({ v: 3, g, c, t, l: [[once(...x), once(...[1, 2, 3, 4].filter(i => !x.includes(i)))], [once(9), []]] });
+  const J = jugadores({
+    '1-car-his': de([1, 3], [[60, 0, 'J2', 'J1', 2, 1]], [], [[20, 1, 'J9', '', 9], [70, 1, 'J9', '', 9], [80, 1, 'J9', '', 9]]), // entra por el portero
+    '2-car-his': de([2, 3], [[30, 0, 'J1', 'J3', 1, 3]], [], [[50, 1, 'J9', '', 9]]), // el otro portero entra de campo
+    '3-car-his': de([1, 3], [[41, 0, 'J2', 'J3', 2, 3], [70, 0, 'J4', 'J2', 4, 2]], [[40, 0, 'r', 'J1', 1]], []) // expulsan al portero
+  }, [P(1, 0, 3), P(2, 0, 1), P(3, 0, 0)]);
+  assert.deepEqual(dePortero(J[1]), { n: 2, min: 100, g: 1 }); assert.deepEqual(dePortero(J[2]), { n: 3, min: 149, g: 3 }); assert.equal(dePortero(J[3]).n, 0); assert.equal(dePortero(J[4]).n, 0);
 });
