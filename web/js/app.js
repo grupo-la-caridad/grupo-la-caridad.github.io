@@ -15,7 +15,7 @@ import { buscar, hallado } from './paginas/buscar.js';
 import { favoritosPag as favoritos, ligasFavoritas } from './paginas/favoritos.js';
 import { ponResumen, todas } from './resumenes.js';
 import { goles, rachas, listaGoles, listaTarjetas } from './paginas/estadisticas.js';
-import { goleadores, listaGoleadores } from './paginas/goleadores.js';
+import { goleadores, listaGoleadores, listaJugadores } from './paginas/goleadores.js';
 import { prevision, animar, quiniela, comparar, tablaQuiniela, resumenQuiniela } from './paginas/prevision.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], raiz = document.documentElement;
@@ -106,8 +106,10 @@ document.addEventListener('click', e => {
   if (d.evo) { ui.evo = d.evo; return repinta(); }
   if (d.sel) { const k = ui.sel.indexOf(d.sel); if (k >= 0) { if (ui.sel.length > 1) ui.sel.splice(k, 1); } else { ui.sel.push(d.sel); if (ui.sel.length > 4) ui.sel.splice(ui.sel[0] === S.yo ? 1 : 0, 1); } return repinta(); }
   if (d.metrica) { ui.metrica = d.metrica; $$('[data-metrica]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#lista-goles').innerHTML = listaGoles(); return centra(); }
-  if (d.gole != null || 'goltodos' in d) { if (d.gole != null) ui.golE = d.gole; else ui.golTodos = true; $$('[data-gole]').forEach(x => x.setAttribute('aria-pressed', x.dataset.gole === ui.golE)); $('#lista-gol').innerHTML = listaGoleadores(); return centra(); }
-  if (d.tare != null || 'tartodos' in d) { if (d.tare != null) ui.tarE = d.tare; else ui.tarTodos = true; $$('[data-tare]').forEach(x => x.setAttribute('aria-pressed', x.dataset.tare === ui.tarE)); $('#lista-tar').innerHTML = listaTarjetas(); return centra(); }
+  if (d.gole != null || 'goltodos' in d || 'tartodos' in d) {
+    if (d.gole != null) ui.golE = d.gole; else if ('goltodos' in d) ui.golTodos = true; else ui.tarTodos = true; $$('[data-gole]').forEach(x => x.setAttribute('aria-pressed', x.dataset.gole === ui.golE));
+    for (const [k, f] of [['gol', listaGoleadores], ['tar', listaTarjetas], ['jug', () => listaJugadores(ahora.a)]]) { const c = $(`#lista-${k}`); if (c) c.innerHTML = f(); } return centra();
+  }
   if (d.once) { ui.once = d.once; return repinta(); }
   if ('pltodos' in d) { ui.plTodos = true; return repinta(); }
   if (d.qj) { ui.qj = +d.qj; ahora = { ...ahora, a: '' }; return repinta(); }
