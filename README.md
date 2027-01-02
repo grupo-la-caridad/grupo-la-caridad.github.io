@@ -11,7 +11,7 @@ Web con los resultados, la clasificación, las estadísticas y las previsiones d
 - **Inicio**: el próximo partido, la clasificación, la jornada y los titulares. En las otras categorías, el partido es el del equipo favorito de cada uno y, si no tiene, no sale ninguno.
 - **Partidos**: todas las jornadas, con el pronóstico de los que faltan y lo más llamativo de los jugados. Cada partido tiene su ficha, con la previa, el once probable y el pronóstico si está por jugar, y con el minuto a minuto y las alineaciones si ya se ha jugado, y se puede compartir como imagen.
 - **Tabla**: total, en casa, fuera y últimas cinco, con los cinco últimos resultados de cada equipo por colores, y la evolución por jornadas.
-- **Estadísticas**: goles de cada equipo, las listas de jugadores (goles, tarjetas, minutos, minutos por gol, goles saliendo del banquillo y porteros menos goleados) y las rachas más largas partido a partido.
+- **Estadísticas**: goles y tarjetas de cada equipo, las listas de jugadores (goles, tarjetas, minutos, minutos por gol, goles saliendo del banquillo y porteros menos goleados) y las rachas más largas partido a partido.
 - **Previsión**: cómo puede acabar la liga, a quién animar esta jornada, qué pasaría si… y un cara a cara.
 - **Equipos**: ficha de cada uno, con su resumen, sus partidos, su plantilla con el once que más ha jugado y sus cifras, camisetas, campos y kilómetros de cada viaje.
 - La lupa de arriba busca equipos y jugadores de todas las categorías desde cualquier página.

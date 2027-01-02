@@ -16,17 +16,19 @@ const LISTAS = {
   contra: { t: 'En contra', asc: 1, v: i => S.fila[i].gc, x: (v, i) => `${v}<small>${por(v, i)}</small>`, h: (q, n) => `${q} ${n > 1 ? 'encajan' : 'encaja'} menos que nadie`, d: 'Goles encajados y, al lado, por partido. Primero, quien menos encaja.' },
   cero: { t: 'Portería a cero', v: i => C(i).aCero, x: (v, i) => `${v}<small>de ${S.fila[i].pj}</small>`, h: (q, n, v) => `${q}, ${plural(v, 'partido', 'partidos')} sin encajar`, d: 'Partidos que ha acabado sin recibir un gol.' },
   seco: { t: 'Sin marcar', v: i => C(i).sinMarcar, x: (v, i) => `${v}<small>de ${S.fila[i].pj}</small>`, h: (q, n, v) => `${q}, ${plural(v, 'partido', 'partidos')} sin marcar`, d: 'Partidos en los que se ha quedado a cero.' },
+  limpio: { t: 'Menos tarjetas', asc: 1, ancho: 82, v: i => suyas(i).am + suyas(i).ex, x: (v, i) => cartas(suyas(i)), h: (q, n) => `${q} ${n > 1 ? 'ven' : 've'} menos tarjetas que nadie`, d: () => `Amarillas y expulsiones de cada equipo, según los comunicados hasta la jornada ${S.tarjetas.hasta}. Primero, quien menos lleva.` }
 };
+const suyas = i => { const t = tarjetas(i); return t ? { am: t.am, ex: t.dob + t.roj } : { am: 0, ex: 0 }; };
 export function listaGoles() {
   const g = LISTAS[ui.metrica], V = Object.fromEntries(IDS.map(i => [i, g.v(i)])), o = [...IDS].sort((a, b) => (g.asc ? V[a] - V[b] : V[b] - V[a]) || S.fila[a].pos - S.fila[b].pos), top = o.filter(i => V[i] === V[o[0]]), mx = Math.max(...Object.values(V));
-  return `<h2>${esc(g.h(enLista(top.slice(0, 3).map(nom)), top.length, V[o[0]], o[0]))}</h2><p class="nota">${g.d}</p><div class="en-dos" style="--v:74px">${o.map(i => barraEq(i, V[i], mx, g.x(V[i], i))).join('')}</div>`;
+  return `<h2>${esc(g.h(enLista(top.slice(0, 3).map(nom)), top.length, V[o[0]], o[0]))}</h2><p class="nota">${typeof g.d === 'function' ? g.d() : g.d}</p><div class="en-dos" style="--v:${g.ancho || 74}px">${o.map(i => barraEq(i, V[i], mx, g.x(V[i], i))).join('')}</div>`;
 }
 export function goles() {
   const js = S.partidos.filter(N.jugado);
   const porJ = Array.from({ length: S.jug }, (_, k) => { const l = js.filter(p => p.j === k + 1), v = l.reduce((a, p) => a + p.x + p.y, 0); return { x: `J${k + 1}`, v, tip: `Jornada ${k + 1}: ${v} goles en ${plural(l.length, 'partido', 'partidos')}` }; }), mj = [...porJ].sort((a, b) => b.v - a.v)[0];
   const html = `${titulo('Estadísticas', '', { pest: pestanas(PEST, 'goles') })}
 <div class="cuerpo">
-${panel('', `<div class="fichas" role="group" aria-label="Qué se compara">${Object.entries(LISTAS).map(([k, v]) => `<button class="ficha" data-metrica="${k}" aria-pressed="${k === ui.metrica}">${v.t}</button>`).join('')}</div><div id="lista-goles" style="display:grid;gap:10px">${listaGoles()}</div>`)}
+${panel('', `<div class="cinco" role="group" aria-label="Qué se compara">${Object.entries(LISTAS).filter(([k]) => k !== 'limpio' || S.tarjetas?.hasta).map(([k, v]) => `<button class="ficha" data-metrica="${k}" aria-pressed="${k === ui.metrica}">${v.t}</button>`).join('')}</div><div id="lista-goles" style="display:grid;gap:10px">${listaGoles()}</div>`)}
 ${panel(`La ${mj.x} fue la de más goles: ${mj.v}`, '<div data-graf="gj"></div>')}
 </div>`;
   return { titulo: 'Estadísticas', nav: 'goles', html, graf: { gj: barras(porJ.map(x => ({ ...x, on: x === mj })), { alto: 210, titulo: 'Goles por jornada' }) } };
@@ -61,10 +63,10 @@ function conNombres() {
 </div></div>`;
 }
 export function vTarjetas() {
-  const T = IDS.map(i => ({ i, ...tarjetas(i) })).filter(t => t.por).sort((a, b) => b.porP - a.porP || b.puntos - a.puntos); if (!T.length) return null;
-  const am = T.reduce((a, t) => a + t.am, 0), ex = T.reduce((a, t) => a + t.dob + t.roj, 0), u = T[T.length - 1], suyas = ganchos.tarjetas?.(), ba = T.filter(t => t.bajas || t.aper).sort((a, b) => b.bajas - a.bajas || b.aper - a.aper);
-  const html = `${titulo('Tarjetas', `${am} amarillas y ${ex} expulsiones en ${S.tarjetas.hasta} jornadas. ${nomT(T[0].i)} es el equipo más castigado y ${nomT(u.i)} el más limpio.`, { pest: pestanas(PEST, 'goleadores') })}
+  const T = IDS.map(i => ({ i, ...tarjetas(i) })).filter(t => t.por); if (!T.length) return null;
+  const am = T.reduce((a, t) => a + t.am, 0), ex = T.reduce((a, t) => a + t.dob + t.roj, 0), propias = ganchos.tarjetas?.(), ba = T.filter(t => t.bajas || t.aper).sort((a, b) => b.bajas - a.bajas || b.aper - a.aper);
+  const html = `${titulo('Tarjetas', `${am} amarillas y ${ex} expulsiones en ${S.tarjetas.hasta} jornadas.`, { pest: pestanas(PEST, 'goleadores') })}
 <div class="cuerpo solo">${panel('', botones('tarjetas'))}</div>
-${suyas ? `<div class="cuerpo par">${suyas.map(c => `<div class="col">${c}</div>`).join('')}</div>` : S.castigos.length ? conNombres() : `<div class="cuerpo">${panel('Bajas para el próximo partido', `<table><thead><tr><th class="l">Equipo</th><th>Sancionados</th><th>A una amarilla</th></tr></thead><tbody>${ba.map(t => `<tr><td class="l"><a style="display:flex;gap:9px;align-items:center;font-weight:600${mio(t.i) ? ';color:var(--yo)' : ''}" href="#equipo-${t.i}">${conEsc(t.i)}</a></td><td>${t.bajas || '–'}</td><td>${t.aper || '–'}</td></tr>`).join('')}</tbody></table><p class="nota">Cinco amarillas son un partido de sanción. Calculado con los comunicados publicados: un recurso o un cambio del comité puede variarlo. Aquí no salen nombres, solo cuántos son.</p>`)}</div>`}`;
+${propias ? `<div class="cuerpo par">${propias.map(c => `<div class="col">${c}</div>`).join('')}</div>` : S.castigos.length ? conNombres() : `<div class="cuerpo">${panel('Bajas para el próximo partido', `<table><thead><tr><th class="l">Equipo</th><th>Sancionados</th><th>A una amarilla</th></tr></thead><tbody>${ba.map(t => `<tr><td class="l"><a style="display:flex;gap:9px;align-items:center;font-weight:600${mio(t.i) ? ';color:var(--yo)' : ''}" href="#equipo-${t.i}">${conEsc(t.i)}</a></td><td>${t.bajas || '–'}</td><td>${t.aper || '–'}</td></tr>`).join('')}</tbody></table><p class="nota">Cinco amarillas son un partido de sanción. Calculado con los comunicados publicados: un recurso o un cambio del comité puede variarlo. Aquí no salen nombres, solo cuántos son.</p>`)}</div>`}`;
   return { titulo: 'Tarjetas', nav: 'goles', html };
 }
