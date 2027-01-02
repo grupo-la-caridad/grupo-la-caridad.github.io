@@ -17,14 +17,15 @@ const minutos = ([en, sa]) => Math.max(1, Math.min(90, Math.floor(sa)) - Math.mi
 
 // Todos los jugadores, por su número de ficha: { id, n nombre, e equipo, d dorsal, l: [un partido en el que estuvo convocado], y los totales }
 export function jugadores(actas, partidos) {
-  const J = {};
-  for (const p of partidos) {
-    const A = actas?.[p.id]; if (!A || !(A.v >= 3)) continue;
+  const J = {}, leidos = partidos.filter(p => actas?.[p.id]?.v >= 3), porteros = new Set(leidos.flatMap(p => actas[p.id].l.map(l => l[0][0]?.[2])));
+  for (const p of leidos) {
+    const A = actas[p.id];
     A.l.forEach((lado, s) => lado.forEach((grupo, k) => { for (const [d, n, id] of grupo) {
       if (!id) continue; const j = J[id] ||= { id, n, l: [], dor: {} }, r = rato(id, !k, A), dentro = g => r && g[0] >= r[0] && g[0] <= r[1], [gf, gc] = s ? [p.y, p.x] : [p.x, p.y];
       if (n.length > j.n.length) j.n = n; j.e = s ? p.b : p.a; if (d) j.dor[d] = (j.dor[d] || 0) + 1; // a veces el acta trae solo el mote: vale el nombre más completo
       const g = A.g || [], suyos = g.filter(x => x[4] === id), tar = A.t.filter(t => t[4] === id), ex = tar.filter(t => t[2] !== 'a');
       j.l.push({ p, casa: !s, e: j.e, rival: s ? p.a : p.b, tit: !k, r, min: r ? minutos(r) : 0, g: suyos.filter(x => x[3] !== 'o').length, pen: suyos.filter(x => x[3] === 'p').length, pp: suyos.filter(x => x[3] === 'o').length,
+        por: k ? !!r && (A.c.some(c => c[4] === id && c[5] === lado[0][0]?.[2]) || (porteros.has(id) && A.t.some(t => t[4] === lado[0][0]?.[2] && t[2] !== 'a' && t[0] <= r[0]))) : id === grupo[0][2], // el acta pone al portero el primero del once. Del banquillo lo es quien entra por él o, si lo expulsan, quien ya lo ha sido otro día: a veces el portero suplente sale de jugador de campo
         am: ex.some(t => t[2] === 'd') ? 0 : tar.length - ex.length, ro: ex.length, hechos: [...suyos.map(x => [x[0], x[3] === 'o' ? 'o' : 'g']), ...tar.map(t => [t[0], t[2]])], res: gf > gc ? 'G' : gf < gc ? 'P' : 'E', con: g.filter(x => x[1] === s && dentro(x)).length, contra: g.filter(x => x[1] !== s && dentro(x)).length });
     } }));
   }
@@ -45,6 +46,8 @@ export function porCuartos(actas, historial) {
 
 // Los goles que marcó saliendo del banquillo y en cuántos partidos salió
 export const deSuplente = j => { const l = j.l.filter(m => !m.tit && m.r); return { n: l.length, g: l.reduce((a, m) => a + m.g, 0) }; };
+// Los partidos en los que jugó de portero, los minutos y los goles que le metieron
+export const dePortero = j => { const l = j.l.filter(m => m.por), s = k => l.reduce((a, m) => a + m[k], 0); return { n: l.length, min: s('min'), g: s('contra') }; };
 // De mejor a peor, con el puesto de cada uno; los que empatan lo comparten
 export function porOrden(l, valor, menosEsMejor) {
   const o = l.map(j => ({ j, v: valor(j) })).sort((a, b) => (menosEsMejor ? a.v - b.v : b.v - a.v) || a.j.pj - b.j.pj || a.j.n.localeCompare(b.j.n, 'es'));
