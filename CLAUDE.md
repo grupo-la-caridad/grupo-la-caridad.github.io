@@ -61,7 +61,7 @@ Hacen falta Node 22 o más nuevo y Chrome. No hay dependencias ni nada que compi
   - en Estadísticas → Equipos (antes «Goles»), los goleadores (tienen su apartado), «Gol a gol», «En casa», «Fuera» y «Racha marcando»;
   - en la ficha de un partido ya jugado, los cinco anteriores de cada equipo y «Los dos equipos, hoy»; en los que faltan, los cinco últimos (los de los dos equipos juntos) y «Cómo llegan» siguen (30 de diciembre de 2026);
   - en Previsión, «Cómo han cambiado las opciones»;
-  - la frase debajo del título en Clasificación, Estadísticas → Equipos, «Cómo puede acabar» y Equipos (30 de diciembre de 2026: no le gustaba cómo quedaba). En Estadísticas → Equipos, el título es «Estadísticas» y no «3,9 goles por partido». En Jugadores → Goles, el título es «Goleadores», sin frase: no quiere nombres de jugadores en los títulos (2 de enero de 2027; antes ponía quién era el máximo goleador y quién le seguía).
+  - la frase debajo del título en Clasificación, Estadísticas → Equipos, «Cómo puede acabar» y Equipos (30 de diciembre de 2026: no le gustaba cómo quedaba). En Estadísticas → Equipos, el título es «Estadísticas» y no «3,9 goles por partido». En Equipos, los botones son A favor, En contra, Portería a cero, Sin marcar y «Menos tarjetas», que pidió el 2 de enero de 2027: por número de tarjetas, sin puntos ni pesos. En Jugadores → Goles, el título es «Goleadores», sin frase: no quiere nombres de jugadores en los títulos (2 de enero de 2027; antes ponía quién era el máximo goleador y quién le seguía).
 
 ## Los datos
 
