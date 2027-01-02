@@ -4,7 +4,7 @@ import { esc, titulo, pestanas, panel, barraEq, conEsc, mio, racha } from '../pi
 import { barras } from '../graficos.js';
 import { escudo } from '../escudos.js';
 import { ui, ganchos } from '../ui.js';
-import { PEST, botones } from './goleadores.js';
+import { PEST, botones, deQueEquipo } from './goleadores.js';
 import { adonde } from './jugador.js';
 
 const C = i => N.cifras(S.hist[i]), por = (v, i) => n1(v / (S.fila[i].pj || 1));
@@ -50,8 +50,8 @@ export function rachas() {
 const amonestado = (x, r) => `<a class="suyo gol${mio(x.e) ? ' mio' : ''}" href="${adonde(x)}">${escudo(x.e, 28)}<span class="q"><b>${esc(x.n)}</b><span>${nomT(x.e)}</span></span>${r}</a>`;
 const cartas = x => `<span class="cartas">${x.am ? `<span><i class="tar"></i>${x.am}<span class="sr"> ${x.am === 1 ? 'amarilla' : 'amarillas'}</span></span>` : ''}${x.ex ? `<span><i class="tar r"></i>${x.ex}<span class="sr"> ${x.ex === 1 ? 'expulsión' : 'expulsiones'}</span></span>` : ''}</span>`;
 export function listaTarjetas() {
-  const e = ui.tarE, l = S.castigos.filter(x => !e || x.e === e), n = e || ui.tarTodos ? l.length : 15;
-  return `<div class="lista">${l.slice(0, n).map(x => amonestado(x, cartas(x))).join('')}</div>${n < l.length ? `<div class="bots"><button class="bot sec" data-tartodos>Ver los ${l.length}</button></div>` : ''}`;
+  const e = ui.golE, l = S.castigos.filter(x => !e || x.e === e), n = e || ui.tarTodos ? l.length : 15;
+  return `${l.length ? `<div class="lista">${l.slice(0, n).map(x => amonestado(x, cartas(x))).join('')}</div>` : '<p>Todavía no hay ninguna.</p>'}${n < l.length ? `<div class="bots"><button class="bot sec" data-tartodos>Ver los ${l.length}</button></div>` : ''}`;
 }
 function conNombres() {
   const b = S.castigos.filter(x => x.pend).sort((a, c) => c.pend - a.pend), a = S.castigos.filter(x => x.aper), nota = '<p class="nota">Calculado con los comunicados publicados: un recurso o un cambio del comité puede variarlo.</p>';
@@ -59,7 +59,7 @@ function conNombres() {
   ${panel('Bajas para el próximo partido', `${b.length ? `<div class="lista">${b.map(x => amonestado(x, `<span class="r p">${plural(x.pend, 'partido', 'partidos')}</span>`)).join('')}</div>` : '<p>No hay nadie sancionado.</p>'}${nota}`)}
   ${a.length ? panel('A una amarilla de la sanción', `<div class="lista">${a.map(x => amonestado(x, cartas({ am: x.am }))).join('')}</div><p class="nota">Cinco amarillas son un partido de sanción.</p>`) : ''}
 </div><div class="col">
-  ${panel('Quién lleva más tarjetas', `<div class="fichas" role="group" aria-label="De qué equipo"><button class="ficha" data-tare="" aria-pressed="${!ui.tarE}">Todos</button>${[S.yo, ...S.tabla.map(r => r.id).filter(i => i !== S.yo)].filter(i => S.castigos.some(x => x.e === i)).map(i => `<button class="ficha esc-f" data-tare="${i}" aria-pressed="${ui.tarE === i}" aria-label="${esc(nom(i))}" title="${esc(nom(i))}">${escudo(i, 26)}</button>`).join('')}</div><div id="lista-tar" style="display:grid;gap:10px">${listaTarjetas()}</div>`)}
+  ${panel('Quién lleva más tarjetas', `${deQueEquipo()}<div id="lista-tar" style="display:grid;gap:10px">${listaTarjetas()}</div>`)}
 </div></div>`;
 }
 export function vTarjetas() {
